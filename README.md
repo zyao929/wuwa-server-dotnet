@@ -235,6 +235,13 @@ curl -X POST http://127.0.0.1:5500/admin/mail/send \
 - 第 1–13 轮审计报告首轮整改见 [docs/AUDIT_REMEDIATION.md](docs/AUDIT_REMEDIATION.md)：协议解码异常帧、Seq 防重放、登录身份默认值、未注册 handler 异常、管理发信存档检查、任务节点/根节点校验与存档失败回滚。
 - 本机回归：security 31/31、quest 17/17 + 6/6、encryption 5/5、mail 30/30 + 2/2、drop audit 40/40；尚未完成官方客户端端到端验证。
 
+## 六点七、第二轮审计整改（基线 c4076ca）
+
+- Seq 防重放修复：仅 Int32Max 回绕、拒绝 Seq=0、前向跳变上限（待官方验证）、64 帧窗口边界自测 `WUWA_SELFTEST_SEQ=1`（23/23）。
+- 任务节点校验与全任务接口存档回滚；新增 `scripts/quest_save_failure_regression.py`（7/7）、`scripts/login_hmac_regression.py`（5/5）；安全回归 34/34。
+- 默认严格骨架：未实现接口返回 Exception 帧，`WUWA_LEGACY_SKELETON=1` 可回退旧默认/回显；可选 `WUWA_LOGIN_SECRET` HMAC 登录；CRC 模式按会话首帧锁定，`WUWA_ALLOW_ZERO_CRC=1` 回退。
+- 详情见 [docs/AUDIT_REMEDIATION.md](docs/AUDIT_REMEDIATION.md)、[docs/SECURITY_AES_ASSESSMENT.md](docs/SECURITY_AES_ASSESSMENT.md)。
+
 ## 七、已知边界
 
 1. **通用骨架仍覆盖部分补全接口**：本版完整实现了登录/进世界、抽卡、角色养成、背包与兑换、商店、武器养成、声骸养成/洗练/精炼、副本结算、社交基础、世界基础等核心域；原 Node 版中约 60 个“补全世界化”的小接口（大量只回默认值/回显）仍由 `handler_plan.json` 驱动的通用骨架响应（`Q4n=0` + 同名字段回显）。它们不会再出现崩溃/无限刷，但没有逐个迁移其配表映射语义。若需要，可按同样的 handler 模式逐个补齐。

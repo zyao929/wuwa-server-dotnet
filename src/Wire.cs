@@ -136,7 +136,9 @@ public sealed class FrameParser
             var real = Crc32.Compute(f.Payload);
             if (f.Crc == 0)
             {
-                if (!AcceptZeroCrc) { Consume(total); CrcBad++; continue; }
+                // CRC32 of an empty payload is 0, which is a valid checksum even for CRC-enabled
+                // clients; only non-empty zero-CRC frames indicate a client with DisableCrc.
+                if (!AcceptZeroCrc && f.Payload.Length != 0) { Consume(total); CrcBad++; continue; }
                 CrcOk++;
             }
             else if (f.Crc != real)

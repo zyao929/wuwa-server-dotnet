@@ -119,6 +119,23 @@ public static class LoginHttpServer
         var userName = ctx.Request.Query["userName"].FirstOrDefault();
         if (string.IsNullOrEmpty(userName)) userName = userId;
         var traceId = ctx.Request.Query["loginTraceId"].FirstOrDefault() ?? "local";
+        // Optional trusted-login mode for deployments: HMAC-SHA256(secret, userId|ts). The stock 3.8
+        // launcher only submits userId, so this stays opt-in via WUWA_LOGIN_SECRET and is not claimed
+        // as official account authentication.
+        var loginSecret = Environment.GetEnvironmentVariable("WUWA_LOGIN_SECRET");
+        if (!string.IsNullOrEmpty(loginSecret))
+        {
+            var tsRaw = ctx.Request.Query["ts"].FirstOrDefault() ?? "";
+            var sign = ctx.Request.Query["sign"].FirstOrDefault() ?? "";
+            if (!long.TryParse(tsRaw, out var ts)) { return new JsonObject { ["code"] = 401, ["success"] = false, ["msg"] = "invalid login ts" }; }
+            if (ts > 100000000000L) ts /= 1000;
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            if (Math.Abs(now - ts) > 300) { return new JsonObject { ["code"] = 401, ["success"] = false, ["msg"] = "login ts expired" }; }
+            var expect = Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(loginSecret), Encoding.UTF8.GetBytes(userId + "|" + tsRaw))).ToLowerInvariant();
+            var got = sign.ToLowerInvariant();
+            if (got.Length != expect.Length || !CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(got), Encoding.ASCII.GetBytes(expect)))
+                return new JsonObject { ["code"] = 401, ["success"] = false, ["msg"] = "invalid login signature" };
+        }
         if (userId.Length is < 1 or > 32 || !userId.All(ch => char.IsLetterOrDigit(ch) || ch is '_' or '-'))
         {
             return new JsonObject { ["code"] = 1, ["success"] = false, ["msg"] = "invalid userId" };

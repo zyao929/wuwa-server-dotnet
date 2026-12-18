@@ -34,6 +34,9 @@ python3 scripts/encryption_regression.py   # 5 项：默认 h5n=2 握手 + 双�
 python3 scripts/e2e_stress.py              # 13 项：生产模式登录→拉表→9 路加密并发→重启恢复；详见 docs/E2E_STRESS_REPORT.md
 python3 scripts/mail_regression.py          # 32 项：邮件 4 请求+3 推送、错误码、过期扫描；详见 docs/MAIL_SYSTEM.md
 python3 scripts/quest_regression.py         # 23 项：主线状态机/行为树/奖励/重启恢复；详见 docs/QUEST_SYSTEM.md
+python3 scripts/quest_save_failure_regression.py # 7 项：任务存档失败回滚/重试
+python3 scripts/login_hmac_regression.py    # 5 项：可选 HMAC 登录
+WUWA_SELFTEST_SEQ=1 dotnet bin/Release/net9.0/wuwa-server.dll # 23 项：Seq 窗口自测
 python3 scripts/test_drop_rewards.py        # 40 项：掉落奖励包审计/递归/诊断；详见 docs/DROP_REWARD_AUDIT.md
 ```
 
@@ -71,7 +74,7 @@ python3 scripts/test_drop_rewards.py        # 40 项：掉落奖励包审计/递
 
 ## 5. 不可回归的约束（改代码前先看）
 
-0. **审计整改**：见 `docs/AUDIT_REMEDIATION.md`；`/api/login` 必须带 `userId`（`userName` 缺省=userId）；Seq 64 帧防重放；解码失败/未注册 handler 发 Exception 帧；21759/17608 存档失败快照回滚。
+0. **审计整改**：见 `docs/AUDIT_REMEDIATION.md`（含第二轮）；默认严格骨架，`WUWA_LEGACY_SKELETON=1` 回退；可选 `WUWA_LOGIN_SECRET` HMAC 登录；CRC 首帧锁定，`WUWA_ALLOW_ZERO_CRC=1` 回退；`WUWA_SELFTEST_SEQ=1` 运行 Seq 自测；`/api/login` 必须带 `userId`（`userName` 缺省=userId）；Seq 64 帧防重放；解码失败/未注册 handler 发 Exception 帧；21759/17608 存档失败快照回滚。
 1. **鉴权**：103 只能用 `TokenStore.Resolve` 的 token（或仅 dev 模式下的 `WUWA_DEV_TOKEN`）；角色只按账号查找；105/107 只用 `session.PlayerId` 并校验 `accountId`；生产模式 101 一账号一角色。不要恢复按 `J9n` 名字绑定或请求 playerId 入游戏。
 2. **存档**：`PlayerStore.Create` 必须启动扫描全部 `*.json` 取 `max+1`、写 `next_id.txt`、跳过已存在槽位、临时文件+rename 原子写。`100000001` 被覆盖就是回归。
 3. **邮件**：见 `docs/MAIL_SYSTEM.md`；4 请求（20227/15409/20816/23960）+ 3 推送（20632/21273/29079）；状态位 bit0 已读 / bit1 已领 / bit2 收藏；错误码按客户端枚举；邮件 ID 全局唯一递增（int32，`data/mail_next_id.txt`）；运营发信 `POST /admin/mail/send`（需 `WUWA_ADMIN_TOKEN`）；过期扫描 `WUWA_MAIL_SWEEP_MS`（默认 15000ms，推送 29079）。

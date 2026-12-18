@@ -23,3 +23,44 @@
 - **ECON/INV/MAIL/ROLE/WEAPON/ECHO/GACHA/SHOP/COMBAT/EVENT/STAMINA/ACHIEVE/COLLECTION/EXPLORE**：报告列出的成本硬编码、最终属性聚合、原子事务、抽卡规则、战斗状态机、活动/体力/成就/探索闭环等均保留为待整改。
 - **配置**：运行时版本/哈希校验、重复表审计清单、严格 CSV 校验仍待做；drop 奖励专项已在本轮之前单独复核（`docs/DROP_REWARD_AUDIT.md`，40/40 测试）。
 - **测试性质**：仓库脚本重跑属于本机隔离动态验证，仍非官方客户端对照，不能据此宣称 3.8 LIVE 官服一致。
+
+
+## 第二轮整改（基于 `c4076ca`，2026-12-19）
+
+### 1. NET-02 Seq 防重放复核与修复
+- 原实现缺陷：回绕条件为 `RecvSeqMax > 0x7FFFFFFF && cur < 10000`，任意较大 Seq（或伪造到最大值的 Seq）可使 `cur<10000` 的帧重置窗口；`seq=0` 也接受；窗口边界 `diff>=64` 正确但缺少前向跳变上限。
+- 新实现（`src/Net.cs`）：`seq=0` 拒绝；首帧接受非 0；`RecvSeqMax==0x7FFFFFFF` 才允许按客户端 `OX()` 回绕；前向跳变 >1,000,000 拒绝（安全上限，待官方验证）；64 帧窗口保留乱序/重发容忍。
+- 协议依据：3.8 客户端 `Net.js OX()`：Seq 从 1 开始递增，到 `Int32Max` 回 1；KCP stream 有序。真实服务端边界仍标记待验证。
+- 并发：`UdpKcpServer.OnDatagram/ReceiveLoop/Tick` 均在 `_gate` 锁下串行调用 `Drain→OnFrame`，`AcceptSeq` 目前无并发竞争；若未来引入其他调用通道需补锁。
+- 回归：`WUWA_SELFTEST_SEQ=1` 自测 23/23（首帧、0、重复、64 边界、回绕、伪造远跳）；`security_check.js` 增加窗口边界与远端跳变实测（仅 150/87/151 被处理）。
+
+### 2. QUEST-01/02/03 节点校验
+- `21759`/`17608`：校验任务状态必须 `Q_PROGRESS`、节点必须在当前任务定义中、状态必须 `N_ACTIVE`、节点类型必须 `ChildQuest`、非根节点父节点必须存在且 `N_ACTIVE`；不能跳过快照外的节点直接完成后续节点。
+- `17608` 增加 `ChildQuest` 类型校验；客户端只在 `AwakeAndLoadEntity` 条件节点调用 17608（`AwakeAndLoadEntityNode.js`），但服务端是否进一步限制 `Condition.Type` 仍待官方验证（当前测试使用 ReachArea 节点验证 17608 路径，未强制 CondType）。
+- 重复提交：节点进入 `N_SUCCESS` 后再次提交返回 `500033`；任务树完成后移除，再提交返回 `600067`；奖励只在 `FinishQuest` 发放一次。
+- 未知节点类型：`ActivateNode` 默认分支由成功改为失败并 WARN。
+- `StartTree`：RootId 缺失时不再创建任务树/标记进行中。
+
+### 3. QUEST-04 存档失败回滚（全部任务接口）
+- `21759/17608` 使用完整玩家快照，`Store.Save` 失败恢复快照并返回非 0，且不发送推送。
+- 其余所有会改状态的 quest 请求（`26774/25878/16174/15853/25258/23749/28280/27030/15909`）也统一快照 + `Commit`（Save 失败恢复并返回 1），成功后才响应/推送。
+- 目标：奖励/状态/追踪/专注/放弃均具备“保存成功才确认”语义。`17217/19428/23000/29936/18051` 仍为固定成功无状态（待实现/待验证）。
+- 回归：`scripts/quest_save_failure_regression.py`（新增 7/7）：将 players 目录替换为普通文件模拟 Save 失败，21759 返回错误、状态回滚、恢复后同节点重试成功推进；16174 同样失败不生效、恢复后成功；失败重试未重复发奖。
+
+### 4. 安全与协议骨架
+- AES/CRC 评估见 `docs/SECURITY_AES_ASSESSMENT.md`：不改动客户端 AES/XOR/帧格式；会话首帧锁定 CRC 模式（空 payload CRC=0 合法）；`WUWA_ALLOW_ZERO_CRC=1` 可回退。未改协议部分标记待验证。
+- HTTP 登录：仍保留默认 launcher 的 userId 提交模式（官方账号票据不在本仓库）；新增可选 `WUWA_LOGIN_SECRET` 模式：要求 `userId|ts` 的 HMAC-SHA256 `sign`、ts 在 ±300s 内，错误/过期/篡改返回 code=401。`login_hmac_regression.py` 5/5。默认模式信用问题仍待官方登录协议/账号系统验证。
+- 协议骨架：默认改为**严格模式**，只剩骨架的请求返回 `TYPE_EXCEPTION`（`not implemented: reqId`），不再用默认值/同名回显制造假成功；设置 `WUWA_LEGACY_SKELETON=1` 可恢复旧行为（兼容风险：部分依赖假成功的界面会显示网络异常）。
+- 持久化审计：本轮覆盖任务全接口（见上）；其余关键系统（角色/武器/声骸/背包/邮件/抽卡/商店/世界副本）中大量 `rt.Store.Save(p)` 仍忽略返回值，需要后续统一快照/事务改造。
+
+### 5. 本轮实际运行（新构建 DLL / 最终发布产物）
+- `python3 scripts/security_regression.py` → **34/34**
+- `python3 scripts/quest_regression.py` → **17/17 + 6/6**
+- `python3 scripts/quest_save_failure_regression.py` → **7/7**
+- `python3 scripts/login_hmac_regression.py` → **5/5**
+- `python3 scripts/encryption_regression.py` → **5/5**
+- `python3 scripts/mail_regression.py` → **30/30 + 2/2**
+- `python3 scripts/e2e_stress.py` → **7/7 + 6/6**
+- `WUWA_SELFTEST_SEQ=1 dotnet bin/Release/net9.0/wuwa-server.dll` → **23/23**
+- `python3 scripts/test_drop_rewards.py` → **40/40**
+- 默认严格骨架下原协议链路（exit 0）：enter-world 18/0、inventory 7/0、role 10/0、shop 9/0、social 6/0、task 8/0、world 7/0、dungeon 5/0、core-domains 17/0。

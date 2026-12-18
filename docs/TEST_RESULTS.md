@@ -26,7 +26,7 @@
 
 ## 2. 生产模式安全/规则回归（`scripts/security_regression.py`）
 
-一个**非 DEV** 隔离实例（`WUWA_ENCRYPT_TYPE=0` 仅为让明文协议测试客户端可读；鉴权、绑定、经济规则均为生产逻辑），2 个预置存档：**27 通过 / 0 失败**：
+一个**非 DEV** 隔离实例（`WUWA_ENCRYPT_TYPE=0` 仅为让明文协议测试客户端可读；鉴权、绑定、经济规则均为生产逻辑），2 个预置存档：**34 通过 / 0 失败**（首轮 27 项 + 第二轮新增 7 项：登录缺 userId/userName 缺省、重复 Seq、畸形 Protobuf Exception、Seq 64 帧窗口/远跳、CRC 模式锁定）：
 
 - HTTP `/api/login`：随机且互异 token；非法 userId（`../../x`）被拒。
 - 103 无效 token → `Cvs=7`。
@@ -118,3 +118,18 @@
 - 修复并回归：NET-01 解码失败改发 Exception 帧；NET-02 Session Seq 64 帧滑动窗口防重放；NET-05/06 `/api/login` 要求 userId、userName 缺省=userId；NET-09 未注册/异常 handler 发 Exception；NET-11 管理发信 Save 失败返回 500；QUEST-01/02/03/04/21 节点校验、未知类型失败、RootId 缺失不启动、21759/17608 存档失败回滚。
 - 回归结果：security **31/31**、quest **17/17 + 6/6**、encryption **5/5**、mail **30/30 + 2/2**、drop audit **40/40**。
 - 详细逐项状态与仍待整改项见 `docs/AUDIT_REMEDIATION.md`。
+
+
+## 11. 第二轮审计整改回归（2026-12-19，基线 c4076ca）
+
+- `python3 scripts/security_regression.py` → **34/34**（负责人独立运行最终发布产物；退出码 0）
+- `python3 scripts/quest_regression.py` → **17/17 + 6/6**（退出码 0）
+- `python3 scripts/quest_save_failure_regression.py` → **7/7**（新增存档失败回滚：players 目录模拟不可写、21759/16174 失败回滚、重试不重复发奖）
+- `python3 scripts/login_hmac_regression.py` → **5/5**（WUWA_LOGIN_SECRET 模式：缺签/错签/过期/篡改 401、正确签名成功）
+- `python3 scripts/encryption_regression.py` → **5/5**
+- `python3 scripts/mail_regression.py` → **30/30 + 2/2**
+- `python3 scripts/e2e_stress.py` → **7/7 + 6/6**
+- `WUWA_SELFTEST_SEQ=1 dotnet bin/Release/net9.0/wuwa-server.dll` → **23/23**（Seq 0/首帧/重复/64 边界/回绕/远跳）
+- `python3 scripts/test_drop_rewards.py` → **40/40**
+- 默认严格骨架模式已启用（未实现请求返回 Exception 帧）；`WUWA_LEGACY_SKELETON=1` 可回退。
+- 默认严格骨架下复跑原协议链路（Node 协议客户端 → dev 模式 C# 服务端，`WUWA_DEV_MODE=1 WUWA_DEV_TOKEN=tok WUWA_ENCRYPT_TYPE=0`）：enter-world 18/0、inventory 7/0、role 10/0、shop 9/0、social 6/0、task 8/0、world 7/0、dungeon 5/0、core-domains 17/0（全部退出码 0）。

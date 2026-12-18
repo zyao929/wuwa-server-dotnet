@@ -1,5 +1,8 @@
 using Wuwa;
 
+if (Environment.GetEnvironmentVariable("WUWA_SELFTEST_SEQ") == "1")
+    return SeqWindowSelfTest.Run();
+
 var cts = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
 AppDomain.CurrentDomain.ProcessExit += (_, _) => cts.Cancel();

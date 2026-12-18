@@ -16,18 +16,33 @@ public sealed class Session
     public FrameParser Parser = new();
     public SessionCipher? Cipher;
     public uint SendSeq;
-    // Client request Seq replay window (64-frame sliding window; seq wraps at int32 max in the official client).
+    // Client request Seq replay window. Protocol evidence (3.8 client Core/Net/Net.js):
+    //   OX(): SeqNo = hX < Int32Max ? ++hX : (hX = 1); first request SeqNo is 1; wraps 2147483647 -> 1.
+    // Upside frames travel over an ordered KCP stream, so the normal case is strictly increasing by 1.
+    // The server additionally tolerates small gaps/out-of-order resend inside a 64-frame window.
+    // Seq 0 is never sent by the client and is rejected. A forward gap is capped at 1,000,000 as a
+    // safety bound (not an official server rule; mark pending official verification) to stop a forged
+    // far-future Seq from resetting the replay window.
+    public const long SeqWrapMax = 0x7FFFFFFFL;
+    public const uint SeqMaxForwardGap = 1_000_000;
     public long RecvSeqMax = -1;
     public ulong RecvSeqMask;
     public long ReplayRejected;
     public bool AcceptSeq(uint seq)
     {
+        if (seq == 0) return false;
         long cur = seq;
         if (RecvSeqMax < 0) { RecvSeqMax = cur; RecvSeqMask = 1; return true; }
-        if (RecvSeqMax > 0x7FFFFFFFL && cur < 10000) { RecvSeqMax = cur; RecvSeqMask = 1; return true; }
+        // Official client wraps exactly at Int32Max and continues at 1 (or a small gap after KCP loss).
+        if (RecvSeqMax == SeqWrapMax && cur < SeqWrapMax)
+        {
+            if (cur > SeqMaxForwardGap) return false;
+            RecvSeqMax = cur; RecvSeqMask = 1; return true;
+        }
         if (cur > RecvSeqMax)
         {
             var shift = cur - RecvSeqMax;
+            if (shift > SeqMaxForwardGap) return false;
             RecvSeqMask = shift >= 64 ? 1UL : ((RecvSeqMask << (int)shift) | 1UL);
             RecvSeqMax = cur;
             return true;
@@ -97,7 +112,7 @@ public sealed class Dispatcher
     public GameConfig Config { get; }
     public Dictionary<int, int> ReqToResp { get; } = new();
     public Dictionary<int, Action<Ctx>> Handlers { get; } = new();
-    public long Received, Handled, Unhandled;
+    public long Received, Handled, Unhandled, SkeletonHandled;
 
     public Dispatcher(PbSchema pb, GameConfig config)
     {
@@ -152,8 +167,18 @@ public sealed class Dispatcher
             }
             if (echo.Count > 0) echoedGroups++;
             var echoCopy = echo.ToArray();
+            // Default strict: unimplemented requests must not look successful. Set WUWA_LEGACY_SKELETON=1
+            // to restore the old default/echo response for compatibility with clients/tests that relied
+            // on fake successes (official server behavior for unimplemented requests is unverified).
+            var strictSkeleton = Environment.GetEnvironmentVariable("WUWA_LEGACY_SKELETON") != "1";
             Register(reqId, ctx =>
             {
+                SkeletonHandled++;
+                if (strictSkeleton)
+                {
+                    ctx.Exception($"not implemented: {reqId}");
+                    return;
+                }
                 var req = ctx.Req;
                 var outObj = (JsonObject)defaults.DeepClone();
                 foreach (var name in echoCopy)
@@ -208,6 +233,11 @@ public sealed class GameLink
             s.ReplayRejected++; ReplayRejected++;
             return;
         }
+        // Lock the CRC mode from the first frame: CRC-enabled clients must keep non-zero CRC for the
+        // session; clients with DisableCrc start with a zero CRC. Client evidence: Net.js reads the
+        // DisableCrc switch and passes it to KCP connect. Official server behavior is not yet verified.
+        if (s.FramesIn == 1 && Environment.GetEnvironmentVariable("WUWA_ALLOW_ZERO_CRC") != "1")
+            s.Parser.AcceptZeroCrc = f.Crc == 0;
         byte[] plain;
         try { plain = s.OpenFrame(f); }
         catch (Exception e) { DecryptFail++; Log.Warn($"[link] decrypt fail msgId={f.MsgId}: {e.Message}"); return; }
@@ -472,4 +502,55 @@ public sealed class UdpKcpServer
         }
     }
     public bool HasSession(Session s) { lock (_gate) return _sessions.TryGetValue(s.Key, out var cur) && ReferenceEquals(cur, s); }
+}
+
+
+/// <summary>Deterministic self-test for Session.AcceptSeq; run with WUWA_SELFTEST_SEQ=1.</summary>
+public static class SeqWindowSelfTest
+{
+    public static int Run()
+    {
+        int pass = 0, fail = 0;
+        void Expect(Session s, uint seq, bool want, string name)
+        {
+            var got = s.AcceptSeq(seq);
+            if (got == want) { pass++; Console.WriteLine($"  ok   {name}"); }
+            else { fail++; Console.WriteLine($"  FAIL {name} seq={seq} want={want} got={got}"); }
+        }
+        // first frame, zero, duplicate
+        var a = new Session();
+        Expect(a, 0, false, "seq 0 rejected");
+        Expect(a, 1, true, "first seq 1 accepted");
+        Expect(a, 1, false, "duplicate seq 1 rejected");
+        Expect(a, 2, true, "seq 2 accepted");
+        // 64-frame boundary: max=1064, diff 63 accepted once, diff 64 rejected, duplicate of 63 rejected
+        var b = new Session();
+        Expect(b, 1000, true, "boundary first seq 1000");
+        Expect(b, 1064, true, "forward gap 64 accepted");
+        Expect(b, 1001, true, "diff 63 out-of-order accepted");
+        Expect(b, 1001, false, "diff 63 duplicate rejected");
+        Expect(b, 1000, false, "diff 64 old seq rejected");
+        // wrap: Int32Max -> 1, stale pre-wrap values cannot reset/advance window
+        var c = new Session();
+        Expect(c, 2147483646, true, "pre-wrap first");
+        Expect(c, 2147483647, true, "Int32Max accepted");
+        Expect(c, 1, true, "wrap to seq 1 accepted");
+        Expect(c, 2, true, "post-wrap seq 2 accepted");
+        Expect(c, 2147483647, false, "stale pre-wrap max rejected after wrap");
+        Expect(c, 1, false, "post-wrap duplicate seq 1 rejected");
+        Expect(c, 3, true, "post-wrap seq 3 accepted");
+        // forged far-future seq cannot reset window
+        var d = new Session();
+        Expect(d, 10, true, "jump first");
+        Expect(d, 2000010, false, "forward gap > 1,000,000 rejected");
+        Expect(d, 11, true, "normal seq 11 after rejected jump");
+        Expect(d, 11, false, "duplicate seq 11 rejected");
+        // stale pre-wrap seq after wrap cannot jump the window
+        var e = new Session();
+        Expect(e, 2147483647, true, "wrap first max");
+        Expect(e, 1, true, "wrap first 1");
+        Expect(e, 900000001, false, "stale high seq after wrap (gap > cap) rejected");
+        Console.WriteLine($"[seq-selftest] {pass} 通过 / {fail} 失败");
+        return fail == 0 ? 0 : 1;
+    }
 }

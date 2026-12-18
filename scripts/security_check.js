@@ -200,6 +200,43 @@ const get = (frames, msgId) => (frames.find(x => x.f.msgId === msgId) || {}).o;
     const exc = g.inbox.slice(beforeBad).find(f => f.type === 3 && f.rpcId === 9101);
     ok('Protobuf 解码失败返回 Exception 帧而非空对象派发', !!exc && Buffer.from(exc.payload).toString('utf8') === 'decode error', exc ? Buffer.from(exc.payload).toString('utf8') : 'no exception');
     g.close();
+
+    // Seq 64-frame window boundaries + old seq + far-future jump cap
+    const h = new KcpClient(); await h.start();
+    h.seq = 100; // first frame at seq 100
+    await h.call(111, { wVn: true, g7n: 'sec-window' }, 250);
+    const beforeH = h.inbox.length;
+    const sendRaw = (seq, rpc) => {
+      h.kcp.send(wire.encodeFrame({ type: wire.TYPE_REQUEST, seq, rpcId: rpc, msgId: 22643, payload: proto.encode(22643, { brl: 0 }) }));
+      h.kcp.update(Date.now() >>> 0);
+    };
+    sendRaw(150, 9201);      // accepted (gap 50)
+    sendRaw(85, 9202);       // rejected (diff 65)
+    sendRaw(86, 9203);       // rejected (diff 64, window boundary)
+    sendRaw(87, 9204);       // accepted (diff 63)
+    sendRaw(87, 9205);       // rejected (duplicate 63-behind)
+    sendRaw(100, 9206);      // rejected (duplicate handshake seq)
+    sendRaw(1500150, 9207);  // rejected (forward gap > 1,000,000 cap)
+    sendRaw(151, 9208);      // accepted (next normal)
+    await sleep(300);
+    const winResp = h.inbox.slice(beforeH).filter(f => f.type === wire.TYPE_RESPONSE && f.msgId === rspId);
+    ok('Seq 窗口：64 帧边界/重复/旧帧/远跳重置均正确（仅 150/87/151 被处理）', winResp.length === 3, `responses=${winResp.length}`);
+    h.close();
+
+    // Per-session CRC mode: non-empty zero-CRC request is dropped after a CRC-enabled first frame.
+    const k = new KcpClient(); await k.start();
+    await k.call(111, { wVn: true, g7n: 'sec-crc' }, 250);
+    const beforeK = k.inbox.length;
+    const zeroSeq = k.seq++;
+    k.kcp.send(wire.encodeFrame({ type: wire.TYPE_REQUEST, seq: zeroSeq, rpcId: 9301, msgId: 103, payload: proto.encode(103, { X9n: login.token }), crcForce: 0 }));
+    k.kcp.update(Date.now() >>> 0);
+    await sleep(100);
+    const r0 = k.inbox.slice(beforeK).filter(f => f.type === wire.TYPE_RESPONSE);
+    ok('CRC 已启用会话拒绝非空零 CRC 帧', r0.length === 0, `responses=${r0.length}`);
+    k.seq = zeroSeq + 1;
+    const rNormal = await k.call(103, { X9n: login.token }, 300);
+    ok('CRC 已启用会话正常非空 CRC 帧仍可登录', (get(rNormal, 104) || {}).Cvs === 0, JSON.stringify(get(rNormal, 104) || {}).slice(0, 60));
+    k.close();
   }
 
   console.log(`\n[security] ${pass} 通过 / ${fail} 失败`);

@@ -815,6 +815,13 @@ public static class QuestService
         foreach (var (key, val) in snapshot) target[key] = val?.DeepClone();
     }
 
+    private static bool Commit(GameRuntime rt, JsonObject p, JsonObject snapshot)
+    {
+        if (rt.Store.Save(p)) return true;
+        RestorePlayer(p, snapshot);
+        return false;
+    }
+
     private static bool ValidSubmit(JsonObject p, int questId, JsonObject tr, NodeDef nd, out int err)
     {
         err = OK;
@@ -875,12 +882,13 @@ public static class QuestService
             if (tr is null) { ctx.Respond(new JsonObject { ["Q4n"] = ERR_TREE_NOT_FOUND }); return; }
             var nd = Node(questId, nodeId);
             if (nd is null || NodeStatus(tr, nodeId) != N_ACTIVE) { ctx.Respond(new JsonObject { ["Q4n"] = ERR_NODE_NOT_ACTIVE }); return; }
+            if (nd.Type != "ChildQuest") { ctx.Respond(new JsonObject { ["Q4n"] = ERR_NODE_NOT_FIND }); return; }
             if (!ValidSubmit(p, questId, tr, nd, out var verr)) { ctx.Respond(new JsonObject { ["Q4n"] = verr }); return; }
             var snapshot = (JsonObject)p.DeepClone();
             var pushes = new List<PushItem>();
             CompleteNode(cfg, p, questId, tr, nodeId, true, pushes);
             if (!Trees(p).ContainsKey(questId.ToString())) pushes.AddRange(Provision(cfg, p, true));
-            if (!rt.Store.Save(p)) { RestorePlayer(p, snapshot); ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
+            if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
             ctx.Respond(new JsonObject { ["Q4n"] = OK });
             Flush(ctx, pushes);
         });
@@ -894,6 +902,7 @@ public static class QuestService
             if (p is null) { ctx.Respond(resp); return; }
             var st = StateOf(p, qid);
             if (st == Q_INACTIVE || st == Q_DELETED) { resp["BEs"] = 1; ctx.Respond(resp); return; }
+            var snapshot = (JsonObject)p.DeepClone();
             var q = Root(p);
             if (mode == 1)
             {
@@ -901,7 +910,7 @@ public static class QuestService
                 q["trackSeq"] = new JsonObject { ["questId"] = qid, ["seq"] = ctx.Req["gHn"]?.DeepClone() };
             }
             else if (J.Int(q["tracked"]) == qid) q["tracked"] = 0;
-            Save(rt, p);
+            if (!Commit(rt, p, snapshot)) { resp["BEs"] = 1; ctx.Respond(resp); return; }
             resp["BEs"] = OK;
             ctx.Respond(resp);
         }
@@ -916,8 +925,9 @@ public static class QuestService
             if (p is null) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
             var st = StateOf(p, qid);
             if (st != Q_PROGRESS && st != Q_READY) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
+            var snapshot = (JsonObject)p.DeepClone();
             Root(p)["focus"] = qid;
-            Save(rt, p);
+            if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
             ctx.Respond(new JsonObject { ["Q4n"] = OK });
             ctx.Push(28873, new JsonObject { ["x9n"] = 1, ["eH1"] = qid });
         });
@@ -925,8 +935,9 @@ public static class QuestService
         {
             var p = ctx.OwnPlayer();
             if (p is null) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
+            var snapshot = (JsonObject)p.DeepClone();
             Root(p)["focus"] = 0;
-            Save(rt, p);
+            if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
             ctx.Respond(new JsonObject { ["Q4n"] = OK });
             ctx.Push(28873, new JsonObject { ["x9n"] = 1, ["eH1"] = 0 });
         });
@@ -940,19 +951,21 @@ public static class QuestService
             var st = StateOf(p, qid);
             var focus = J.Int(Root(p)["focus"]);
             if (focus != 0 && focus != qid) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
+            var snapshot = (JsonObject)p.DeepClone();
             var pushes = new List<PushItem>();
             if (st == Q_READY) startAgain(cfg, p, qid, def, pushes);
             else if (st != Q_PROGRESS) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
+            if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
             ctx.Respond(new JsonObject { ["Q4n"] = OK });
-            Save(rt, p);
             Flush(ctx, pushes);
         });
         d.Register(23749, ctx =>
         {
             var p = ctx.OwnPlayer();
             if (p is null) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
+            var snapshot = (JsonObject)p.DeepClone();
             Root(p)["deter"] = J.Bool(ctx.Req["p6u"]);
-            Save(rt, p);
+            if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
             ctx.Respond(new JsonObject { ["Q4n"] = OK });
         });
 
@@ -962,9 +975,10 @@ public static class QuestService
             var p = ctx.OwnPlayer();
             var qid = J.Int(ctx.Req["B5n"]);
             if (p is null) { ctx.Respond(new JsonObject { ["BEs"] = 1 }); return; }
+            var snapshot = (JsonObject)p.DeepClone();
             var rd = (JsonObject)Root(p)["redDots"]!;
             rd[qid.ToString()] = J.Int(ctx.Req["gHn"]) != 0;
-            Save(rt, p);
+            if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { ["BEs"] = 1 }); return; }
             ctx.Respond(new JsonObject { ["BEs"] = OK });
         });
 
@@ -976,6 +990,7 @@ public static class QuestService
             if (p is null) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
             var st = StateOf(p, qid);
             if (st != Q_PROGRESS) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
+            var snapshot = (JsonObject)p.DeepClone();
             var pushes = new List<PushItem>();
             var trees = Trees(p);
             if (trees.TryGetPropertyValue(qid.ToString(), out var tv) && tv is JsonObject tr)
@@ -986,8 +1001,8 @@ public static class QuestService
             SetState(p, qid, Q_DELETED);
             pushes.Add(new PushItem(25205, new JsonObject { ["B5n"] = qid, ["Y4n"] = Q_DELETED }));
             if (J.Int(Root(p)["tracked"]) == qid) Root(p)["tracked"] = 0;
+            if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
             ctx.Respond(new JsonObject { ["Q4n"] = OK });
-            Save(rt, p);
             Flush(ctx, pushes);
         });
 
@@ -1002,10 +1017,13 @@ public static class QuestService
             if (p is null) { ctx.Respond(new JsonObject { ["BEs"] = 1 }); return; }
             TreeByTreeId(p, treeId, out var qid, out var tr);
             if (tr is null) { ctx.Respond(new JsonObject { ["BEs"] = ERR_TREE_NOT_FOUND }); return; }
-            ctx.Respond(new JsonObject { ["BEs"] = OK });
+            var nid = J.Int(ctx.Req["b5n"]);
+            if (Node(qid, nid) is null) { ctx.Respond(new JsonObject { ["BEs"] = ERR_NODE_NOT_FIND }); return; }
+            var snapshot = (JsonObject)p.DeepClone();
             var pushes = new List<PushItem>();
-            ActivateNode(cfg, p, qid, tr, J.Int(ctx.Req["b5n"]), pushes);
-            Save(rt, p);
+            ActivateNode(cfg, p, qid, tr, nid, pushes);
+            if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { ["BEs"] = 1 }); return; }
+            ctx.Respond(new JsonObject { ["BEs"] = OK });
             Flush(ctx, pushes);
         });
         d.Register(29936, ctx => ctx.Respond(new JsonObject { ["BEs"] = OK }));
