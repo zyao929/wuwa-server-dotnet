@@ -1,0 +1,71 @@
+using System.Text.Json.Nodes;
+
+namespace Wuwa;
+
+public sealed class GameRuntime
+{
+    public PbSchema Pb { get; }
+    public GameConfig Config { get; }
+    public PlayerStore Store { get; }
+    public TokenStore Tokens { get; } = new();
+    public Dispatcher Dispatcher { get; }
+    public GameLink Link { get; private set; } = null!;
+    public UdpKcpServer? Kcp { get; private set; }
+    public object Gate { get; } = new();
+    public bool DevMode { get; }
+    public string? DevToken { get; }
+    public int EncryptType { get; }
+    public string Host { get; }
+    public string HttpBind { get; }
+    public string KcpBind { get; }
+    public int HttpPort { get; }
+    public int HttpsPort { get; }
+    public int GatewayPort { get; }
+    public int KcpPort { get; }
+    public bool HttpsEnabled { get; }
+    public bool LegacyPorts { get; }
+    public int LoginRpm { get; }
+
+    public GameRuntime()
+    {
+        DevMode = Environment.GetEnvironmentVariable("WUWA_DEV_MODE") == "1";
+        DevToken = Environment.GetEnvironmentVariable("WUWA_DEV_TOKEN");
+        // Secure default: AES handshake in production; plaintext only in dev/test mode or when explicitly set to 0.
+        var encEnv = Environment.GetEnvironmentVariable("WUWA_ENCRYPT_TYPE");
+        EncryptType = encEnv == "2" ? 2 : encEnv == "0" ? 0 : (DevMode ? 0 : 2);
+        Host = Environment.GetEnvironmentVariable("WUWA_HOST") ?? "127.0.0.1";
+        HttpBind = Environment.GetEnvironmentVariable("WUWA_HTTP_BIND") ?? "127.0.0.1";
+        KcpBind = Environment.GetEnvironmentVariable("WUWA_KCP_BIND") ?? "127.0.0.1";
+        HttpPort = ParsePort("WUWA_HTTP_PORT", 5500);
+        HttpsPort = ParsePort("WUWA_HTTPS_PORT", 443);
+        GatewayPort = ParsePort("WUWA_GW_PORT", 10012);
+        KcpPort = ParsePort("WUWA_KCP_PORT", 13100);
+        HttpsEnabled = Environment.GetEnvironmentVariable("WUWA_HTTPS") != "0" && File.Exists(Path.Combine(Paths.DataDir, "cert", "login.pfx"));
+        LegacyPorts = Environment.GetEnvironmentVariable("WUWA_LEGACY_PORTS") == "1";
+        LoginRpm = int.TryParse(Environment.GetEnvironmentVariable("WUWA_LOGIN_RPM"), out var rpm) ? rpm : 30;
+
+        Pb = PbSchema.Load(Path.Combine(Paths.ProtocolDir, "protocol_schema.json"));
+        Config = new GameConfig();
+        Store = new PlayerStore();
+        Dispatcher = new Dispatcher(Pb, Config);
+        Log.Info($"[boot] proto {Pb.Messages.Count} messages / config {Config.TableCount} tables / players {Store.AllIds.Count}");
+        Dispatcher.InstallSkeletons();
+        Services.RegisterAll(this);
+        Log.Info($"[boot] handlers registered: {Dispatcher.Handlers.Count}");
+    }
+
+    private static int ParsePort(string env, int def) => int.TryParse(Environment.GetEnvironmentVariable(env), out var v) && v > 0 ? v : def;
+
+    public void Start()
+    {
+        Link = new GameLink(Dispatcher, Pb, this);
+        Kcp = new UdpKcpServer(this, KcpPort);
+        Kcp.Start();
+        Log.Info($"[boot] mode={(DevMode ? "dev" : "prod")} encryption={(EncryptType == 2 ? "AES-256-ECB" : "plain")} host={Host} http(local)={HttpPort} fetchHost={Host} legacyPorts={LegacyPorts}");
+    }
+
+    public void Stop()
+    {
+        try { Kcp?.Stop(); } catch { }
+    }
+}

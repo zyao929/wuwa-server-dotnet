@@ -1,0 +1,65 @@
+# 测试结果（2026-12-18，Linux arm64 容器）
+
+被测对象：`dist/linux-arm64/wuwa-server`（.NET 9 自包含单文件，最终构建）
+说明：原 Node 版回归客户端仅作为**协议客户端**连接 C# 服务端；测试环境用 `WUWA_DEV_MODE=1 WUWA_DEV_TOKEN=tok WUWA_ENCRYPT_TYPE=0`（仅测试模式，生产默认 AES h5n=2 / 仅本机监听）。“C# 服务端”列是真实结果。
+
+## 1. 协议/链路回归（Node 协议客户端 → C# 服务端）
+
+| 套件 | 结果 | 备注 |
+|---|---|---|
+| `test_enter_world.js` | 18 / 0（12 帧） | 角色列表→BasicInfo→属性→JoinScene→AfterJoinScene 顺序与字段通过 |
+| `test_inventory_chain.js` | 7 / 0 | 列表、使用扣减、推送、武器/声骸列表 |
+| `test_role_chain.js` | 10 / 0 | 突破/预览/升级/材料不足/技能升级/技能点不足 |
+| `test_shop_chain.js` | 9 / 0 | 商店查询、官方价购买扣 1500、发货 |
+| `test_social_chain.js` | 6 / 0 | 好友、战令、礼包、聊天 |
+| `test_task_chain.js` | 8 / 0 | 任务/活动/成就接口响应 |
+| `test_world_chain.js` | 7 / 0 | 区域、世界状态、队伍、导航、切换角色 |
+| `test_dungeon_chain.js` | 5 / 0 | 肉鸽、进副本、结算、离开、重试 |
+| `test_gacha_chain.js` | 扣费正确 | 50001=100 → 99 |
+| `test_core_domains.js` | 17 / 0 | 抽卡池 24、角色 1402 详情/属性（秧秧 Atk=20）、背包 4 项、兑换 6 行、39 商店/566 商品、商店 121 的 38 件 |
+| `test_skeleton_payload.js` | 有内容 7 / 空包 1 / 无响应 0 | 骨架响应 payload 合法 |
+| `test_handler_sweep.js` | exit 0 | 667 个 service handler 普查；无响应 3（15013、15067、25581，属于未实现且不返回的特殊接口）；编码失败 0 |
+| `test_repeated_guard.js` | 666 个响应通过 | 无 repeated 字段类型错误 |
+| `test_handler_audit.js` | 669 个 handler：有数据 616、空包 47、配对错误/解码失败 0 | 登录类 6 个跳过 |
+
+> `test_gacha_chain.js` / `test_shop_chain.js` 内部直接用 Node 版 `data/players` 读文件断言，因此运行时把 `WUWA_PLAYERS_DIR` 临时指向原 Node 版存档目录；测试后原目录已恢复为原始备份（43 个 `.json` + 嵌套旧副本）。
+
+## 2. 生产模式安全/规则回归（`scripts/security_regression.py`）
+
+一个**非 DEV** 隔离实例（`WUWA_ENCRYPT_TYPE=0` 仅为让明文协议测试客户端可读；鉴权、绑定、经济规则均为生产逻辑），2 个预置存档：**27 通过 / 0 失败**：
+
+- HTTP `/api/login`：随机且互异 token；非法 userId（`../../x`）被拒。
+- 103 无效 token → `Cvs=7`。
+- 105 未登录 → `Cvs=32`；107 未登录 → `Q4n=26`；已登录 107 他人 ID 被拒；已登录本人重连成功。
+- 103 有效 token + 他人角色名 `VictimName` → 仍绑定本人账号 `100000001`。
+- 15211 `m9n=-100` → `G9n=1`，50001 保持 100。
+- 16929 无消耗规则 → `Q4n=2`；29332 → `Q4n=1`。
+- 17476 无材料谐振 → `Q4n=4`，`hOs=1` 未升级。
+- 25666 超额材料 → 拒绝；单次 `wxu` → `Q4n=0` 且 60000012 按官方曲线升到 Lv3（不是旧代码的错误 Lv2/满级）。
+- 19232 过期限定池 100088 → `Q4n=40`；任意池 999999 → `Q4n=1`；常驻武器池 31 十连 → 10 件全部是 `weaponconf` 武器。
+- 25904 未进入副本结算 → `Q4n=3`。
+- 22643 → `vjn=8`；29438 → `Q4n=0`，Q6n=1402，秧秧，Atk=20。
+- 新账号 101 → 新角色 ID `100000003`（预置 100000001/2 未被覆盖）；生产模式同账号第二角色 → `Cvs=28`。
+- 动态 `index.json`：解密后 LoginUrl=`http://127.0.0.1:15550`，UdpPort=13250，明文不含 `10.110.3.108`。
+
+脚本输出：`/tmp/wuwa_security_regression.log`；服务端日志：`/tmp/wuwa_security_server.log`。
+
+## 3. 默认加密模式验证（`scripts/encryption_regression.py`）
+
+不设置 `WUWA_ENCRYPT_TYPE`、`WUWA_DEV_MODE`（生产默认），**5 通过 / 0 失败**：
+
+- 112 明文返回 `h5n=2` 与 32 字节 `Z4n`；
+- 客户端用会话密钥加密 103 → 服务端解密并返回加密的 104；客户端解密成功，`Cvs=0`、`p7n=100000001`。
+
+脚本输出：`/tmp/wuwa_encryption_regression.log`。
+
+## 4. 独立产物验证
+
+- `dist/linux-arm64/wuwa-server` 在不设任何 `DOTNET_*` 环境变量的情况下启动成功：`proto 3919 messages / config 2054 tables`、1324 handler、角色名预加载 90 条（620ms）、HTTP `/api/ping` 返回 `{"code":0,"msg":"ok"}`。
+- 默认监听日志：`[kcp] ... bind 127.0.0.1`、`[http] ... 127.0.0.1:15564`（隔离端口测试）。
+
+## 5. 未执行/未验证
+
+- 原版 `test_full_smoke.js`（1072 接口全量冒烟）未在新服务端重跑；当前已完成 core-domains、链路与 handler 审计。
+- 真实 Android/PC 客户端联调与 `pakchunk999` 注入未进行（环境无真机；与上一轮审计一致）。
+- 旧 TCP 10012/30001/30002 通道未实现（已按安全策略默认移除）。

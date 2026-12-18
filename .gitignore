@@ -1,0 +1,24 @@
+# build outputs
+bin/
+obj/
+dist/
+
+# large / proprietary runtime data (not stored in Git)
+Tables/
+
+# runtime state / player saves
+data/players/*.json
+data/players/next_id.txt
+data/players/players/
+
+# private certificate + passphrase
+data/cert/
+
+# logs / temp
+*.log
+*.tmp
+.DS_Store
+
+# python cache
+__pycache__/
+*.pyc

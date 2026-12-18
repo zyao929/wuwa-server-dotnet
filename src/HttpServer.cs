@@ -1,0 +1,266 @@
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace Wuwa;
+
+public sealed class LoginRateLimiter
+{
+    private readonly object _gate = new();
+    private readonly Dictionary<string, (int N, long Reset)> _map = new();
+    private readonly int _limit;
+    public LoginRateLimiter(int perMinute) => _limit = perMinute;
+
+    public bool Limited(string ip)
+    {
+        if (_limit <= 0) return false;
+        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        lock (_gate)
+        {
+            if (!_map.TryGetValue(ip, out var rec) || now >= rec.Reset)
+            {
+                _map[ip] = (1, now + 60000);
+                if (_map.Count > 10000) { foreach (var k in _map.Where(kv => kv.Value.Reset <= now).Select(kv => kv.Key).ToList()) _map.Remove(k); }
+                return false;
+            }
+            rec.N++;
+            _map[ip] = rec;
+            return rec.N > _limit;
+        }
+    }
+}
+
+public static class LoginHttpServer
+{
+    private static readonly byte[] IndexKey = Convert.FromHexString("b7e004bb9486769cf4eada26a276a32cc6aef402609b24ef561cfd56d19fd7ed");
+    private static readonly byte[] IndexIv = Convert.FromHexString("7e9adce65056003401eed8a6d11d89c5");
+    private static JsonObject? _officialIndex;
+    private static readonly object HttpGate = new();
+
+    private static string HostBase(GameRuntime rt) => $"http://{rt.Host}:{rt.HttpPort}";
+
+    private static byte[] AesCbc(bool encrypt, byte[] data)
+    {
+        using var aes = Aes.Create();
+        aes.Key = IndexKey; aes.IV = IndexIv; aes.Mode = CipherMode.CBC; aes.Padding = PaddingMode.PKCS7;
+        using var t = encrypt ? aes.CreateEncryptor() : aes.CreateDecryptor();
+        return t.TransformFinalBlock(data, 0, data.Length);
+    }
+
+    private static JsonObject? LoadOfficialIndex()
+    {
+        if (_officialIndex != null) return _officialIndex;
+        var f = Path.Combine(Paths.DataDir, "cdn_cache", "index_official.b64");
+        if (!File.Exists(f)) return null;
+        try
+        {
+            var b64 = File.ReadAllText(f).Trim();
+            var plain = AesCbc(false, Convert.FromBase64String(b64));
+            _officialIndex = JsonNode.Parse(Encoding.UTF8.GetString(plain)) as JsonObject;
+        }
+        catch (Exception e) { Log.Warn($"[cdn] official index decrypt failed: {e.Message}"); }
+        return _officialIndex;
+    }
+
+    private static string BuildEncryptedIndex(GameRuntime rt, string urlPath)
+    {
+        var doc = LoadOfficialIndex();
+        if (doc is null) return "";
+        var d = doc["default"] as JsonObject ?? doc;
+        var baseUrl = HostBase(rt);
+        var oldLogin = d["LoginServers"] as JsonArray;
+        var oldFirst = oldLogin is { Count: > 0 } ? oldLogin[0] as JsonObject : null;
+        var loginId = oldFirst?["id"]?.ToString() ?? "local";
+        var loginName = oldFirst?["name"]?.ToString() ?? "鸣潮";
+        d["LoginServers"] = new JsonArray
+        {
+            new JsonObject
+            {
+                ["LoginUrl"] = new JsonArray(JsonValue.Create(baseUrl)),
+                ["PingUrl"] = rt.Host,
+                ["id"] = loginId,
+                ["ip"] = baseUrl,
+                ["name"] = loginName,
+            }
+        };
+        d["CdnUrl"] = new JsonArray { new JsonObject { ["url"] = $"{baseUrl}/prod/client/", ["weight"] = 1 } };
+        d["SecondaryUrl"] = new JsonArray();
+        d["UdpPort"] = new JsonArray(JsonValue.Create((long)rt.KcpPort));
+        d["UdpDelay"] = new JsonObject { ["CN"] = new JsonObject { ["Probe"] = new JsonArray(), ["ProbeInterval"] = 60, ["ProbeOpen"] = false } };
+        d["MixUri"] ??= "kbPMKpDKmsKhEOtqa6C87q4MzxVaWQmc";
+        d["ResUri"] ??= "kbPMKpDKmsKhEOtqa6C87q4MzxVaWQmc";
+        d["ServerTimeUrl"] = new JsonArray(JsonValue.Create($"{baseUrl}/api/ping"));
+        d["NoticeUrl"] = baseUrl;
+        foreach (var key in new[] { "PackageUpdateDescUrl", "ParallelPackageDescUrl", "PackageUpdateUrl" })
+            if (d[key] is JsonObject) d[key] = new JsonObject { ["MainUrl"] = $"{baseUrl}/config.json", ["SubUrl"] = $"{baseUrl}/config.json" };
+        if (d["LogReport"] is JsonObject) d["LogReport"] = new JsonObject { ["MainUrl"] = $"{baseUrl}/api/ping", ["SubUrl"] = $"{baseUrl}/api/ping" };
+        d["UrlPath"] = urlPath;
+        doc["ModifyTime"] = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var text = J.ToJson(doc, true);
+        return Convert.ToBase64String(AesCbc(true, Encoding.UTF8.GetBytes(text)));
+    }
+
+    private static JsonObject Login(GameRuntime rt, LoginRateLimiter rl, HttpContext ctx)
+    {
+        var ip = ctx.Connection.RemoteIpAddress?.ToString() ?? "-";
+        if (rl.Limited(ip))
+        {
+            return new JsonObject { ["code"] = 429, ["success"] = false, ["msg"] = "too many login attempts, retry later" };
+        }
+        var userId = ctx.Request.Query["userId"].FirstOrDefault() ?? "100000001";
+        var userName = ctx.Request.Query["userName"].FirstOrDefault() ?? "dev";
+        var traceId = ctx.Request.Query["loginTraceId"].FirstOrDefault() ?? "local";
+        if (userId.Length is < 1 or > 32 || !userId.All(ch => char.IsLetterOrDigit(ch) || ch is '_' or '-'))
+        {
+            return new JsonObject { ["code"] = 1, ["success"] = false, ["msg"] = "invalid userId" };
+        }
+        if (userName.Length > 64) userName = userName[..64];
+        var token = rt.Tokens.Issue(userId, userName, ip);
+        return new JsonObject
+        {
+            ["code"] = 0, ["success"] = true, ["msg"] = "ok", ["token"] = token,
+            ["userData"] = new JsonObject { ["uid"] = userId, ["name"] = userName, ["trace"] = traceId }.ToJsonString(),
+            ["userId"] = userId, ["userName"] = userName,
+            ["udpHosts"] = new JsonArray { new JsonObject { ["host"] = rt.Host, ["port"] = rt.KcpPort } },
+            ["tcpHosts"] = new JsonArray(),
+            ["tcpRatio"] = 0, ["gatewayLatencyConfig"] = new JsonObject(),
+        };
+    }
+
+    public static async Task RunAsync(GameRuntime rt, CancellationToken ct)
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.Logging.ClearProviders();
+        builder.Logging.SetMinimumLevel(LogLevel.Warning);
+        builder.Services.Configure<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>(o =>
+        {
+            o.Limits.MaxRequestBodySize = 64 * 1024;
+            o.Limits.MaxConcurrentConnections = 512;
+            o.AddServerHeader = false;
+        });
+        var bindIp = IPAddress.TryParse(rt.HttpBind, out var parsed) ? parsed : IPAddress.Loopback;
+        var httpsPort = rt.HttpsPort;
+        builder.WebHost.ConfigureKestrel(o =>
+        {
+            o.Listen(bindIp, rt.HttpPort);
+            if (rt.HttpsEnabled)
+            {
+                var pfx = Path.Combine(Paths.DataDir, "cert", "login.pfx");
+                var passFile = Path.Combine(Paths.DataDir, "cert", "pass.txt");
+                var pass = Environment.GetEnvironmentVariable("WUWA_PFX_PASS");
+                if (string.IsNullOrEmpty(pass) && File.Exists(passFile)) pass = File.ReadAllText(passFile).Trim();
+                if (!string.IsNullOrEmpty(pass))
+                {
+                    try
+                    {
+                        if (httpsPort < 1024 && !CanBind(httpsPort)) httpsPort = 8443;
+                        o.Listen(bindIp, httpsPort, l => l.UseHttps(pfx, pass));
+                        Log.Info($"[https] listen {bindIp}:{httpsPort}");
+                    }
+                    catch (Exception e) { Log.Warn($"[https] disabled: {e.Message}"); }
+                }
+            }
+        });
+        var app = builder.Build();
+        var rl = new LoginRateLimiter(rt.LoginRpm);
+        app.Run(async ctx =>
+        {
+            var path = ctx.Request.Path.Value ?? "/";
+            var method = ctx.Request.Method;
+            ctx.Response.Headers["Cache-Control"] = "no-store";
+            if (method != "GET")
+            {
+                ctx.Response.StatusCode = 405;
+                await WriteJson(ctx, new JsonObject { ["code"] = 405, ["msg"] = "method not allowed" });
+                return;
+            }
+            if (path == "/api/ping")
+            {
+                await WriteJson(ctx, new JsonObject { ["code"] = 0, ["msg"] = "ok", ["data"] = new JsonObject { ["time"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() } });
+                return;
+            }
+            if (path == "/api/login" || path == "/api/CopyUserLogin")
+            {
+                var o = Login(rt, rl, ctx);
+                ctx.Response.StatusCode = J.Int(o["code"]) == 429 ? 429 : 200;
+                await WriteJson(ctx, o);
+                return;
+            }
+            if (path == "/health")
+            {
+                await WriteJson(ctx, new JsonObject { ["code"] = 0, ["msg"] = "ok", ["sessions"] = rt.Kcp?.SessionCount ?? 0, ["players"] = rt.Store.AllIds.Count });
+                return;
+            }
+            if (path == "/api/getResourcePackageInfo")
+            {
+                await WriteJson(ctx, new JsonObject { ["code"] = 0, ["success"] = true, ["msg"] = "ok", ["data"] = new JsonObject { ["packages"] = new JsonArray() } });
+                return;
+            }
+            if (path == "/config.json" || (path.EndsWith("/Android/config.json") && path.Count(c => c == '/') == 3))
+            {
+                var baseUrl = HostBase(rt);
+                await WriteJson(ctx, new JsonObject
+                {
+                    ["PackageVersion"] = "3.8.0", ["ChangeList"] = 9371049,
+                    ["ResVersions"] = new JsonObject { ["launcher"] = "3.8.4", ["resource"] = "3.8.0", ["zh"] = "3.8.0", ["en"] = "3.8.0" },
+                    ["CdnUrl"] = baseUrl,
+                    ["LoginServers"] = new JsonArray { new JsonObject { ["LoginUrl"] = baseUrl, ["Name"] = "local" } },
+                });
+                return;
+            }
+            // /prod/client/{UrlPath}/index.json or /{UrlPath}/index.json
+            var idxPath = path.StartsWith("/prod/client/", StringComparison.Ordinal) ? path["/prod/client/".Length..] : path.TrimStart('/');
+            var parts = idxPath.Split('/');
+            if (parts.Length == 2 && parts[1] == "index.json" && parts[0].Length is >= 8 and <= 64 && parts[0].All(char.IsLetterOrDigit))
+            {
+                string b64;
+                lock (HttpGate) b64 = BuildEncryptedIndex(rt, parts[0]);
+                if (b64.Length > 0)
+                {
+                    ctx.Response.ContentType = "application/json; charset=utf-8";
+                    await ctx.Response.WriteAsync(b64);
+                    return;
+                }
+                var baseUrl = HostBase(rt);
+                await WriteJson(ctx, new JsonObject
+                {
+                    ["LoginServers"] = new JsonArray { new JsonObject { ["LoginUrl"] = new JsonArray(JsonValue.Create(baseUrl)), ["PingUrl"] = rt.Host, ["ip"] = baseUrl, ["name"] = "鸣潮" } },
+                    ["LoginUrl"] = baseUrl, ["UdpPort"] = new JsonArray(JsonValue.Create((long)rt.KcpPort)),
+                    ["ResUri"] = $"{baseUrl}/prod/client/", ["MixUri"] = $"{baseUrl}/prod/client/",
+                    ["CdnUrl"] = new JsonArray { new JsonObject { ["url"] = $"{baseUrl}/prod/client/", ["weight"] = 1 } },
+                    ["UrlPath"] = parts[0], ["PackageVersion"] = "3.8.0", ["ChangeList"] = 9371049,
+                });
+                return;
+            }
+            ctx.Response.StatusCode = 404;
+            await WriteJson(ctx, new JsonObject { ["code"] = 404, ["msg"] = $"no route {path}" });
+        });
+        app.Lifetime.ApplicationStopping.Register(() => rt.Stop());
+        Log.Info($"[http] listen {rt.HttpBind}:{rt.HttpPort}（/api/ping, /api/login, /health, CDN index）");
+        await app.RunAsync(ct);
+    }
+
+    private static async Task WriteJson(HttpContext ctx, JsonObject o)
+    {
+        ctx.Response.ContentType = "application/json; charset=utf-8";
+        await ctx.Response.WriteAsync(J.ToJson(o));
+    }
+
+    private static bool CanBind(int port)
+    {
+        try
+        {
+            using var l = new System.Net.Sockets.TcpListener(IPAddress.Any, port);
+            l.Start();
+            l.Stop();
+            return true;
+        }
+        catch { return false; }
+    }
+}
