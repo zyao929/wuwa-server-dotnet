@@ -113,8 +113,11 @@ public static class LoginHttpServer
         {
             return new JsonObject { ["code"] = 429, ["success"] = false, ["msg"] = "too many login attempts, retry later" };
         }
-        var userId = ctx.Request.Query["userId"].FirstOrDefault() ?? "100000001";
-        var userName = ctx.Request.Query["userName"].FirstOrDefault() ?? "dev";
+        var userId = ctx.Request.Query["userId"].FirstOrDefault();
+        if (string.IsNullOrEmpty(userId))
+            return new JsonObject { ["code"] = 1, ["success"] = false, ["msg"] = "userId required" };
+        var userName = ctx.Request.Query["userName"].FirstOrDefault();
+        if (string.IsNullOrEmpty(userName)) userName = userId;
         var traceId = ctx.Request.Query["loginTraceId"].FirstOrDefault() ?? "local";
         if (userId.Length is < 1 or > 32 || !userId.All(ch => char.IsLetterOrDigit(ch) || ch is '_' or '-'))
         {
@@ -318,6 +321,7 @@ public static class LoginHttpServer
         JsonObject? mail = null;
         int err = 0;
         var playerFound = false;
+        var saved = true;
         lock (rt.Gate)
         {
             var p = rt.Store.Get(playerId);
@@ -325,8 +329,14 @@ public static class LoginHttpServer
             {
                 playerFound = true;
                 mail = MailService.Send(p, spec, out err);
-                if (mail is not null) rt.Store.Save(p);
+                if (mail is not null) saved = rt.Store.Save(p);
             }
+        }
+        if (mail is not null && !saved)
+        {
+            ctx.Response.StatusCode = 500;
+            await WriteJson(ctx, new JsonObject { ["code"] = 500, ["msg"] = "save failed", ["playerId"] = playerId });
+            return;
         }
         if (!playerFound)
         {

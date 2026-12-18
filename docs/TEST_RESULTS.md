@@ -111,3 +111,10 @@
 - 结论与边界见 `docs/DROP_REWARD_AUDIT.md`：7511 包（6192 固定预览 / 1319 预览为空）、4869 vs 6192 差异（1323 个包含缺失 value 字段，官方默认 0）、DropPlan 表只有 Id、DropGroup.UnitId→dropunit.Id 仅 29/13348、111 个空包有同号 DropGroup 候选（10 候选解析 / 101 未解析）、57 条循环、解析失败 0。
 - 174 个空预览任务实际只引用 14 个包（1001 等），未定性为绝对空奖励。
 - `python3 scripts/quest_regression.py` 仍为 **17/17 + 6/6**（QuestService 兼容 audit v2 并跳过 value=0 条目）。
+
+
+## 10. 第 1–13 轮审计报告首轮整改（2026-12-19）
+
+- 修复并回归：NET-01 解码失败改发 Exception 帧；NET-02 Session Seq 64 帧滑动窗口防重放；NET-05/06 `/api/login` 要求 userId、userName 缺省=userId；NET-09 未注册/异常 handler 发 Exception；NET-11 管理发信 Save 失败返回 500；QUEST-01/02/03/04/21 节点校验、未知类型失败、RootId 缺失不启动、21759/17608 存档失败回滚。
+- 回归结果：security **31/31**、quest **17/17 + 6/6**、encryption **5/5**、mail **30/30 + 2/2**、drop audit **40/40**。
+- 详细逐项状态与仍待整改项见 `docs/AUDIT_REMEDIATION.md`。

@@ -71,6 +71,7 @@ python3 scripts/test_drop_rewards.py        # 40 项：掉落奖励包审计/递
 
 ## 5. 不可回归的约束（改代码前先看）
 
+0. **审计整改**：见 `docs/AUDIT_REMEDIATION.md`；`/api/login` 必须带 `userId`（`userName` 缺省=userId）；Seq 64 帧防重放；解码失败/未注册 handler 发 Exception 帧；21759/17608 存档失败快照回滚。
 1. **鉴权**：103 只能用 `TokenStore.Resolve` 的 token（或仅 dev 模式下的 `WUWA_DEV_TOKEN`）；角色只按账号查找；105/107 只用 `session.PlayerId` 并校验 `accountId`；生产模式 101 一账号一角色。不要恢复按 `J9n` 名字绑定或请求 playerId 入游戏。
 2. **存档**：`PlayerStore.Create` 必须启动扫描全部 `*.json` 取 `max+1`、写 `next_id.txt`、跳过已存在槽位、临时文件+rename 原子写。`100000001` 被覆盖就是回归。
 3. **邮件**：见 `docs/MAIL_SYSTEM.md`；4 请求（20227/15409/20816/23960）+ 3 推送（20632/21273/29079）；状态位 bit0 已读 / bit1 已领 / bit2 收藏；错误码按客户端枚举；邮件 ID 全局唯一递增（int32，`data/mail_next_id.txt`）；运营发信 `POST /admin/mail/send`（需 `WUWA_ADMIN_TOKEN`）；过期扫描 `WUWA_MAIL_SWEEP_MS`（默认 15000ms，推送 29079）。

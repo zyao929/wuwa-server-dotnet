@@ -230,6 +230,11 @@ curl -X POST http://127.0.0.1:5500/admin/mail/send \
 - 模板与限制配置：`data/mail_templates.json`、`data/mail_config.json`；`compensation` 模板使用官服 `multitext` 文案 `Mail_400037_*`。
 - 邮件回归：`python3 scripts/mail_regression.py`（30 + 2 项）。
 
+## 六点五、审计报告整改记录
+
+- 第 1–13 轮审计报告首轮整改见 [docs/AUDIT_REMEDIATION.md](docs/AUDIT_REMEDIATION.md)：协议解码异常帧、Seq 防重放、登录身份默认值、未注册 handler 异常、管理发信存档检查、任务节点/根节点校验与存档失败回滚。
+- 本机回归：security 31/31、quest 17/17 + 6/6、encryption 5/5、mail 30/30 + 2/2、drop audit 40/40；尚未完成官方客户端端到端验证。
+
 ## 七、已知边界
 
 1. **通用骨架仍覆盖部分补全接口**：本版完整实现了登录/进世界、抽卡、角色养成、背包与兑换、商店、武器养成、声骸养成/洗练/精炼、副本结算、社交基础、世界基础等核心域；原 Node 版中约 60 个“补全世界化”的小接口（大量只回默认值/回显）仍由 `handler_plan.json` 驱动的通用骨架响应（`Q4n=0` + 同名字段回显）。它们不会再出现崩溃/无限刷，但没有逐个迁移其配表映射语义。若需要，可按同样的 handler 模式逐个补齐。

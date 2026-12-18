@@ -171,6 +171,37 @@ const get = (frames, msgId) => (frames.find(x => x.f.msgId === msgId) || {}).o;
     ok('index.json 动态指向配置 HTTP 地址', dd.LoginServers && dd.LoginServers[0] && dd.LoginServers[0].LoginUrl[0] === base, (dd.LoginServers || [{}])[0].LoginUrl);
     ok('index.json 动态写入 KCP 端口且无旧 IP', Array.isArray(dd.UdpPort) && Number(dd.UdpPort[0]) === KCP_PORT && !plain.includes('10.110.3.108'), 'UdpPort=' + JSON.stringify(dd.UdpPort));
   }
+
+  // 9) protocol guard: login requires userId, duplicate Seq rejected, malformed protobuf returns Exception frame
+  {
+    const noUser = await (await fetch(`http://127.0.0.1:${HTTP_PORT}/api/login`)).json();
+    ok('login 缺少 userId 被拒（不共享默认身份）', noUser.code !== 0, JSON.stringify(noUser).slice(0, 80));
+    const named = await (await fetch(`http://127.0.0.1:${HTTP_PORT}/api/login?userId=defaultnameuser`)).json();
+    ok('login 未传 userName 时使用 userId 而非 dev', named.code === 0 && named.userName === 'defaultnameuser', String(named.userName));
+
+    const g = new KcpClient(); await g.start();
+    await g.call(111, { wVn: true, g7n: 'sec-guard' }, 250);
+    const raw = (seq, rpc, id, obj) => wire.encodeFrame({ type: wire.TYPE_REQUEST, seq, rpcId: rpc, msgId: id, payload: proto.encode(id, obj || {}) });
+    const before = g.inbox.length;
+    const dupSeq = g.seq++;
+    const rspId = REQ2RSP.get(22643) || 0;
+    g.kcp.send(raw(dupSeq, 9001, 22643, { brl: 0 }));
+    g.kcp.send(raw(dupSeq, 9002, 22643, { brl: 0 }));
+    g.kcp.update(Date.now() >>> 0);
+    await sleep(180);
+    const dupResp = g.inbox.slice(before).filter(f => f.type === wire.TYPE_RESPONSE && f.msgId === rspId);
+    ok('重复 Seq 请求只处理一次（防重放）', dupResp.length === 1, `responses=${dupResp.length}`);
+
+    const beforeBad = g.inbox.length;
+    const badSeq = g.seq++;
+    g.kcp.send(wire.encodeFrame({ type: wire.TYPE_REQUEST, seq: badSeq, rpcId: 9101, msgId: 22643, payload: Buffer.from([0xff, 0xff, 0xff]) }));
+    g.kcp.update(Date.now() >>> 0);
+    await sleep(120);
+    const exc = g.inbox.slice(beforeBad).find(f => f.type === 3 && f.rpcId === 9101);
+    ok('Protobuf 解码失败返回 Exception 帧而非空对象派发', !!exc && Buffer.from(exc.payload).toString('utf8') === 'decode error', exc ? Buffer.from(exc.payload).toString('utf8') : 'no exception');
+    g.close();
+  }
+
   console.log(`\n[security] ${pass} 通过 / ${fail} 失败`);
   process.exit(fail === 0 ? 0 : 1);
 })().catch(e => { console.error('ERR', e); process.exit(2); });

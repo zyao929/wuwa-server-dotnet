@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace Wuwa;
@@ -15,6 +16,29 @@ public sealed class Session
     public FrameParser Parser = new();
     public SessionCipher? Cipher;
     public uint SendSeq;
+    // Client request Seq replay window (64-frame sliding window; seq wraps at int32 max in the official client).
+    public long RecvSeqMax = -1;
+    public ulong RecvSeqMask;
+    public long ReplayRejected;
+    public bool AcceptSeq(uint seq)
+    {
+        long cur = seq;
+        if (RecvSeqMax < 0) { RecvSeqMax = cur; RecvSeqMask = 1; return true; }
+        if (RecvSeqMax > 0x7FFFFFFFL && cur < 10000) { RecvSeqMax = cur; RecvSeqMask = 1; return true; }
+        if (cur > RecvSeqMax)
+        {
+            var shift = cur - RecvSeqMax;
+            RecvSeqMask = shift >= 64 ? 1UL : ((RecvSeqMask << (int)shift) | 1UL);
+            RecvSeqMax = cur;
+            return true;
+        }
+        var diff = RecvSeqMax - cur;
+        if (diff >= 64) return false;
+        var bit = 1UL << (int)diff;
+        if ((RecvSeqMask & bit) != 0) return false;
+        RecvSeqMask |= bit;
+        return true;
+    }
     public long LastActive;
     public string? AccountId;
     public long PlayerId;
@@ -50,6 +74,7 @@ public sealed class Ctx
     public Dispatcher D = null!;
     public Action<JsonObject> Respond = _ => { };
     public Action<int, JsonObject> Push = (_, _) => { };
+    public Action<string> Exception = _ => { };
     public GameConfig Config = null!;
     public PlayerStore Store = null!;
     public PbSchema Pb = null!;
@@ -148,6 +173,7 @@ public sealed class Dispatcher
         if (!Handlers.TryGetValue(ctx.MsgId, out var fn))
         {
             Unhandled++;
+            ctx.Exception($"unhandled request {ctx.MsgId}");
             return;
         }
         Handled++;
@@ -155,6 +181,7 @@ public sealed class Dispatcher
         catch (Exception e)
         {
             Log.Warn($"[dispatch] msg {ctx.MsgId} error: {e.Message}");
+            ctx.Exception($"handler error {ctx.MsgId}: {e.Message}");
         }
     }
 }
@@ -164,7 +191,7 @@ public sealed class GameLink
     private readonly Dispatcher _d;
     private readonly PbSchema _pb;
     private readonly GameRuntime _rt;
-    public long DecodeFail, DecryptFail, BadType;
+    public long DecodeFail, DecryptFail, BadType, ReplayRejected;
 
     public GameLink(Dispatcher d, PbSchema pb, GameRuntime rt) { _d = d; _pb = pb; _rt = rt; }
 
@@ -174,6 +201,11 @@ public sealed class GameLink
         if (f.Type != Wire.TYPE_REQUEST)
         {
             BadType++;
+            return;
+        }
+        if (!s.AcceptSeq(f.Seq))
+        {
+            s.ReplayRejected++; ReplayRejected++;
             return;
         }
         byte[] plain;
@@ -186,7 +218,9 @@ public sealed class GameLink
         {
             DecodeFail++;
             Log.Warn($"[link] decode {f.MsgId} fail: {e.Message}");
-            req = new JsonObject();
+            var errRid = _d.ResponseOf(f.MsgId); if (errRid == 0) errRid = f.MsgId;
+            s.SendFrame(Wire.TYPE_EXCEPTION, (ushort)errRid, f.RpcId, Encoding.UTF8.GetBytes("decode error"));
+            return;
         }
 
         var ctx = new Ctx
@@ -208,6 +242,11 @@ public sealed class GameLink
                 try { body = _pb.Encode(id, obj); }
                 catch (Exception e) { Log.Warn($"[link] encode push {id} fail: {e.Message}"); return; }
                 s.SendFrame(Wire.TYPE_PUSH, (ushort)id, 0, body);
+            },
+            Exception = msg =>
+            {
+                var rid = _d.ResponseOf(f.MsgId); if (rid == 0) rid = f.MsgId;
+                s.SendFrame(Wire.TYPE_EXCEPTION, (ushort)rid, f.RpcId, Encoding.UTF8.GetBytes(msg));
             },
         };
         lock (_rt.Gate)

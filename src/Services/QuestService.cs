@@ -386,7 +386,8 @@ public static class QuestService
                     break;
                 }
             default:
-                CompleteNode(cfg, p, questId, tree, nid, true, pushes);
+                Log.Warn($"[quest] unknown node type '{nd.Type}' quest={questId} node={nid}; failing node");
+                CompleteNode(cfg, p, questId, tree, nid, false, pushes);
                 break;
         }
     }
@@ -685,6 +686,12 @@ public static class QuestService
     {
         var trees = Trees(p);
         if (trees.ContainsKey(questId.ToString())) return true;
+        var rootId = RootId(questId);
+        if (rootId == 0)
+        {
+            Log.Warn($"[quest] quest {questId} has no root node (RootId missing); not starting");
+            return false;
+        }
         var q = Root(p);
         long id = J.Long(q["nextTreeId"]) + 1;
         q["nextTreeId"] = id;
@@ -695,9 +702,8 @@ public static class QuestService
         };
         trees[questId.ToString()] = tree;
         SetState(p, questId, Q_PROGRESS);
-        var rootId = RootId(questId);
         var local = new List<PushItem>();
-        if (rootId != 0) ActivateNode(cfg, p, questId, tree, rootId, local);
+        ActivateNode(cfg, p, questId, tree, rootId, local);
         var stillThere = trees.TryGetPropertyValue(questId.ToString(), out var cur) && ReferenceEquals(cur, tree);
         pushes.Add(new PushItem(25205, new JsonObject { ["B5n"] = questId, ["Y4n"] = Q_PROGRESS }));
         if (stillThere)
@@ -802,6 +808,25 @@ public static class QuestService
 
     private static void Save(GameRuntime rt, JsonObject p) { try { rt.Store.Save(p); } catch (Exception e) { Log.Warn($"[quest] save: {e.Message}"); } }
 
+    private static void RestorePlayer(JsonObject target, JsonObject snapshot)
+    {
+        foreach (var key in target.Select(kv => kv.Key).ToList())
+            if (!snapshot.ContainsKey(key)) target.Remove(key);
+        foreach (var (key, val) in snapshot) target[key] = val?.DeepClone();
+    }
+
+    private static bool ValidSubmit(JsonObject p, int questId, JsonObject tr, NodeDef nd, out int err)
+    {
+        err = OK;
+        if (StateOf(p, questId) != Q_PROGRESS) { err = ERR_TREE_NOT_FOUND; return false; }
+        if (nd.Parent != 0)
+        {
+            var parent = Node(questId, nd.Parent);
+            if (parent is null || NodeStatus(tr, nd.Parent) != N_ACTIVE) { err = ERR_NODE_NOT_ACTIVE; return false; }
+        }
+        return true;
+    }
+
     public static void Register(GameRuntime rt)
     {
         var d = rt.Dispatcher;
@@ -822,12 +847,20 @@ public static class QuestService
             if (nd is null) { ctx.Respond(new JsonObject { ["BEs"] = ERR_NODE_NOT_FIND, ["C9n"] = treeId, ["b5n"] = nodeId, ["d9n"] = owner }); return; }
             if (NodeStatus(tr, nodeId) != N_ACTIVE) { ctx.Respond(new JsonObject { ["BEs"] = ERR_NODE_NOT_ACTIVE, ["C9n"] = treeId, ["b5n"] = nodeId, ["d9n"] = owner }); return; }
             if (nd.Type != "ChildQuest") { ctx.Respond(new JsonObject { ["BEs"] = ERR_NODE_NOT_FIND, ["C9n"] = treeId, ["b5n"] = nodeId, ["d9n"] = owner }); return; }
+            if (!ValidSubmit(p, questId, tr, nd, out var verr))
+            { ctx.Respond(new JsonObject { ["BEs"] = verr, ["C9n"] = treeId, ["b5n"] = nodeId, ["d9n"] = owner }); return; }
+            var snapshot = (JsonObject)p.DeepClone();
             var pushes = new List<PushItem>();
-            ctx.Respond(new JsonObject { ["BEs"] = OK, ["C9n"] = treeId, ["b5n"] = nodeId, ["d9n"] = owner });
             CompleteNode(cfg, p, questId, tr, nodeId, true, pushes);
             if (!Trees(p).ContainsKey(questId.ToString()))
                 pushes.AddRange(Provision(cfg, p, true));
-            Save(rt, p);
+            if (!rt.Store.Save(p))
+            {
+                RestorePlayer(p, snapshot);
+                ctx.Respond(new JsonObject { ["BEs"] = 1, ["C9n"] = treeId, ["b5n"] = nodeId, ["d9n"] = owner });
+                return;
+            }
+            ctx.Respond(new JsonObject { ["BEs"] = OK, ["C9n"] = treeId, ["b5n"] = nodeId, ["d9n"] = owner });
             Flush(ctx, pushes);
         });
 
@@ -842,11 +875,13 @@ public static class QuestService
             if (tr is null) { ctx.Respond(new JsonObject { ["Q4n"] = ERR_TREE_NOT_FOUND }); return; }
             var nd = Node(questId, nodeId);
             if (nd is null || NodeStatus(tr, nodeId) != N_ACTIVE) { ctx.Respond(new JsonObject { ["Q4n"] = ERR_NODE_NOT_ACTIVE }); return; }
+            if (!ValidSubmit(p, questId, tr, nd, out var verr)) { ctx.Respond(new JsonObject { ["Q4n"] = verr }); return; }
+            var snapshot = (JsonObject)p.DeepClone();
             var pushes = new List<PushItem>();
-            ctx.Respond(new JsonObject { ["Q4n"] = OK });
             CompleteNode(cfg, p, questId, tr, nodeId, true, pushes);
             if (!Trees(p).ContainsKey(questId.ToString())) pushes.AddRange(Provision(cfg, p, true));
-            Save(rt, p);
+            if (!rt.Store.Save(p)) { RestorePlayer(p, snapshot); ctx.Respond(new JsonObject { ["Q4n"] = 1 }); return; }
+            ctx.Respond(new JsonObject { ["Q4n"] = OK });
             Flush(ctx, pushes);
         });
 
