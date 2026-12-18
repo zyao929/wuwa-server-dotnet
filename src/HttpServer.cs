@@ -174,6 +174,11 @@ public static class LoginHttpServer
             var path = ctx.Request.Path.Value ?? "/";
             var method = ctx.Request.Method;
             ctx.Response.Headers["Cache-Control"] = "no-store";
+            if (path == "/admin/mail/send")
+            {
+                await HandleAdminSend(rt, ctx);
+                return;
+            }
             if (method != "GET")
             {
                 ctx.Response.StatusCode = 405;
@@ -244,6 +249,105 @@ public static class LoginHttpServer
         app.Lifetime.ApplicationStopping.Register(() => rt.Stop());
         Log.Info($"[http] listen {rt.HttpBind}:{rt.HttpPort}（/api/ping, /api/login, /health, CDN index）");
         await app.RunAsync(ct);
+    }
+
+    private static async Task HandleAdminSend(GameRuntime rt, HttpContext ctx)
+    {
+        var token = Environment.GetEnvironmentVariable("WUWA_ADMIN_TOKEN");
+        if (string.IsNullOrEmpty(token))
+        {
+            ctx.Response.StatusCode = 404;
+            await WriteJson(ctx, new JsonObject { ["code"] = 404, ["msg"] = "admin endpoint disabled" });
+            return;
+        }
+        if (ctx.Request.Method != "POST")
+        {
+            ctx.Response.StatusCode = 405;
+            await WriteJson(ctx, new JsonObject { ["code"] = 405, ["msg"] = "method not allowed" });
+            return;
+        }
+        var given = ctx.Request.Headers["X-Admin-Token"].FirstOrDefault() ?? "";
+        if (!MailService.ConstantTimeEquals(given, token))
+        {
+            ctx.Response.StatusCode = 403;
+            await WriteJson(ctx, new JsonObject { ["code"] = 403, ["msg"] = "forbidden" });
+            return;
+        }
+        string bodyText;
+        using (var sr = new StreamReader(ctx.Request.Body, System.Text.Encoding.UTF8))
+            bodyText = await sr.ReadToEndAsync();
+        JsonObject? req;
+        try { req = JsonNode.Parse(bodyText) as JsonObject; }
+        catch { req = null; }
+        if (req is null)
+        {
+            ctx.Response.StatusCode = 400;
+            await WriteJson(ctx, new JsonObject { ["code"] = 1, ["msg"] = "invalid json body" });
+            return;
+        }
+        var playerId = J.Long(req["playerId"]);
+        if (playerId <= 0)
+        {
+            ctx.Response.StatusCode = 400;
+            await WriteJson(ctx, new JsonObject { ["code"] = 1, ["msg"] = "playerId required" });
+            return;
+        }
+        JsonObject spec;
+        var tplKey = J.Str(req["template"]);
+        if (tplKey.Length > 0)
+        {
+            var tpl = MailService.GetTemplate(tplKey);
+            if (tpl is null)
+            {
+                ctx.Response.StatusCode = 404;
+                await WriteJson(ctx, new JsonObject { ["code"] = 404, ["msg"] = $"mail template not found: {tplKey}" });
+                return;
+            }
+            spec = (JsonObject)tpl.DeepClone();
+            foreach (var key in new[] { "configId", "level", "title", "content", "sender", "attachments", "expireSeconds", "interval" })
+                if (req[key] is { } v) spec[key] = v.DeepClone();
+        }
+        else
+        {
+            spec = (JsonObject)req.DeepClone();
+            spec.Remove("playerId");
+            spec.Remove("template");
+            spec.Remove("push");
+            spec.Remove("reason");
+        }
+        JsonObject? mail = null;
+        int err = 0;
+        var playerFound = false;
+        lock (rt.Gate)
+        {
+            var p = rt.Store.Get(playerId);
+            if (p is not null)
+            {
+                playerFound = true;
+                mail = MailService.Send(p, spec, out err);
+                if (mail is not null) rt.Store.Save(p);
+            }
+        }
+        if (!playerFound)
+        {
+            ctx.Response.StatusCode = 404;
+            await WriteJson(ctx, new JsonObject { ["code"] = 404, ["msg"] = "player not found" });
+            return;
+        }
+        if (mail is null)
+        {
+            await WriteJson(ctx, new JsonObject { ["code"] = err, ["msg"] = "send mail failed", ["playerId"] = playerId });
+            return;
+        }
+        var reason = J.Int(req["reason"], MailService.ADD_REASON_PUBLIC);
+        var push = J.Bool(req["push"], true);
+        var pushed = 0;
+        if (push && rt.Kcp != null) pushed = MailService.PushNewMail(rt, playerId, mail, reason);
+        await WriteJson(ctx, new JsonObject
+        {
+            ["code"] = 0, ["msg"] = "ok", ["playerId"] = playerId, ["mailId"] = J.Str(mail["id"]),
+            ["mail"] = MailService.ToL5s(mail), ["pushed"] = pushed,
+        });
     }
 
     private static async Task WriteJson(HttpContext ctx, JsonObject o)

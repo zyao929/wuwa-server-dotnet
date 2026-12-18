@@ -56,16 +56,49 @@ public sealed class GameRuntime
 
     private static int ParsePort(string env, int def) => int.TryParse(Environment.GetEnvironmentVariable(env), out var v) && v > 0 ? v : def;
 
+    private Timer? _mailSweep;
+
     public void Start()
     {
         Link = new GameLink(Dispatcher, Pb, this);
         Kcp = new UdpKcpServer(this, KcpPort);
         Kcp.Start();
+        var sweepMs = long.TryParse(Environment.GetEnvironmentVariable("WUWA_MAIL_SWEEP_MS"), out var ms) && ms >= 100 ? ms : 15000;
+        _mailSweep = new Timer(_ => SweepExpiredMails(), null, sweepMs, sweepMs);
         Log.Info($"[boot] mode={(DevMode ? "dev" : "prod")} encryption={(EncryptType == 2 ? "AES-256-ECB" : "plain")} host={Host} http(local)={HttpPort} fetchHost={Host} legacyPorts={LegacyPorts}");
+    }
+
+    /// <summary>Periodic mailbox expiry: removes expired mails and notifies online sessions with 29079 (Proto_OverTime).</summary>
+    private void SweepExpiredMails()
+    {
+        try
+        {
+            var kcp = Kcp;
+            if (kcp is null) return;
+            var online = kcp.OnlinePlayerIds();
+            if (online.Count == 0) return;
+            var deleted = new List<(long playerId, string id)>();
+            lock (Gate)
+            {
+                foreach (var pid in online)
+                {
+                    var p = Store.Get(pid);
+                    if (p is null) continue;
+                    var removed = MailService.PurgeExpired(p);
+                    if (removed.Count == 0) continue;
+                    Store.Save(p);
+                    foreach (var id in removed) deleted.Add((pid, id));
+                }
+            }
+            foreach (var (pid, id) in deleted)
+                MailService.PushDeleteNotify(this, pid, id, MailService.DELETE_REASON_OVERTIME);
+        }
+        catch (Exception e) { Log.Warn($"[mail] sweep error: {e.Message}"); }
     }
 
     public void Stop()
     {
+        try { _mailSweep?.Dispose(); } catch { }
         try { Kcp?.Stop(); } catch { }
     }
 }

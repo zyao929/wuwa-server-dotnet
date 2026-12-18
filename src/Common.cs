@@ -12,21 +12,27 @@ public static class J
     public static JsonObject? AsObj(JsonNode? n) => n as JsonObject;
     public static JsonArray? AsArr(JsonNode? n) => n as JsonArray;
 
+    private static bool TryGetNumber(JsonValue v, out double d)
+    {
+        if (v.TryGetValue<double>(out d)) return true;
+        if (v.TryGetValue<float>(out var f)) { d = f; return true; }
+        if (v.TryGetValue<long>(out var l)) { d = l; return true; }
+        if (v.TryGetValue<int>(out var i)) { d = i; return true; }
+        if (v.TryGetValue<uint>(out var ui)) { d = ui; return true; }
+        if (v.TryGetValue<ulong>(out var ul)) { d = ul; return true; }
+        if (v.TryGetValue<short>(out var sh)) { d = sh; return true; }
+        if (v.TryGetValue<ushort>(out var us)) { d = us; return true; }
+        if (v.TryGetValue<byte>(out var by)) { d = by; return true; }
+        if (v.TryGetValue<sbyte>(out var sb)) { d = sb; return true; }
+        if (v.TryGetValue<decimal>(out var de)) { d = (double)de; return true; }
+        if (v.TryGetValue<bool>(out var bo)) { d = bo ? 1 : 0; return true; }
+        if (v.TryGetValue<string>(out var st) && double.TryParse(st, NumberStyles.Float, CultureInfo.InvariantCulture, out d)) return true;
+        d = 0; return false;
+    }
+
     public static double Num(JsonNode? n, double def = 0)
     {
-        if (n is null) return def;
-        try
-        {
-            if (n is JsonValue v)
-            {
-                if (v.TryGetValue<double>(out var d)) return d;
-                if (v.TryGetValue<long>(out var l)) return l;
-                if (v.TryGetValue<int>(out var i)) return i;
-                if (v.TryGetValue<string>(out var s) && double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var pd)) return pd;
-                if (v.TryGetValue<bool>(out var b)) return b ? 1 : 0;
-            }
-        }
-        catch { }
+        if (n is JsonValue v && TryGetNumber(v, out var d)) return d;
         return def;
     }
 
@@ -35,34 +41,23 @@ public static class J
 
     public static string Str(JsonNode? n, string def = "")
     {
-        if (n is null) return def;
-        try
+        if (n is JsonValue v)
         {
-            if (n is JsonValue v)
-            {
-                if (v.TryGetValue<string>(out var s)) return s;
-                if (v.TryGetValue<bool>(out var b)) return b ? "true" : "false";
-                if (v.TryGetValue<double>(out var d)) return d.ToString(CultureInfo.InvariantCulture);
-                if (v.TryGetValue<long>(out var l)) return l.ToString(CultureInfo.InvariantCulture);
-            }
+            if (v.TryGetValue<string>(out var s)) return s;
+            if (v.TryGetValue<bool>(out var b)) return b ? "true" : "false";
+            if (TryGetNumber(v, out var d)) return d.ToString(CultureInfo.InvariantCulture);
         }
-        catch { }
         return def;
     }
 
     public static bool Bool(JsonNode? n, bool def = false)
     {
-        if (n is null) return def;
-        try
+        if (n is JsonValue v)
         {
-            if (n is JsonValue v)
-            {
-                if (v.TryGetValue<bool>(out var b)) return b;
-                if (v.TryGetValue<double>(out var d)) return d != 0;
-                if (v.TryGetValue<string>(out var s)) return s == "1" || s.Equals("true", StringComparison.OrdinalIgnoreCase);
-            }
+            if (v.TryGetValue<bool>(out var b)) return b;
+            if (TryGetNumber(v, out var d)) return d != 0;
+            if (v.TryGetValue<string>(out var s)) return s == "1" || s.Equals("true", StringComparison.OrdinalIgnoreCase);
         }
-        catch { }
         return def;
     }
 

@@ -403,5 +403,34 @@ public sealed class UdpKcpServer
 
     public int SessionCount { get { lock (_gate) return _sessions.Count; } }
     public object Sync => _gate;
+
+    /// <summary>Distinct player ids with at least one authenticated online session.</summary>
+    public List<long> OnlinePlayerIds()
+    {
+        lock (_gate)
+        {
+            return _sessions.Values.Where(s => s.AccountId != null && s.PlayerId > 0)
+                .Select(s => s.PlayerId).Distinct().ToList();
+        }
+    }
+
+    /// <summary>Pushes a server notification to every online session bound to the player. Never call while holding GameRuntime.Gate.</summary>
+    public int PushToPlayer(long playerId, int msgId, JsonObject obj, PbSchema pb)
+    {
+        byte[] body;
+        try { body = pb.Encode(msgId, obj); }
+        catch (Exception e) { Log.Warn($"[push] encode {msgId} failed: {e.Message}"); return 0; }
+        lock (_gate)
+        {
+            var n = 0;
+            foreach (var s in _sessions.Values)
+            {
+                if (s.PlayerId != playerId || s.AccountId is null) continue;
+                try { s.SendFrame(Wire.TYPE_PUSH, (ushort)msgId, 0, body); n++; }
+                catch (Exception e) { Log.Warn($"[push] send {msgId} failed: {e.Message}"); }
+            }
+            return n;
+        }
+    }
     public bool HasSession(Session s) { lock (_gate) return _sessions.TryGetValue(s.Key, out var cur) && ReferenceEquals(cur, s); }
 }

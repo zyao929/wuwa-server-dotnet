@@ -22,3 +22,6 @@ data/cert/
 # python cache
 __pycache__/
 *.pyc
+
+# runtime mail sequence
+data/mail_next_id.txt

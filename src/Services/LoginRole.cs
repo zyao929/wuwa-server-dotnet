@@ -9,6 +9,7 @@ public static class Services
     {
         LoginRoleService.Register(rt);
         RoleService.Register(rt);
+        MailService.Register(rt);
         InventoryService.Register(rt);
         GachaService.Register(rt);
         ShopService.Register(rt);
@@ -131,6 +132,7 @@ public static class LoginRoleService
                     ["incrId"] = incr, ["weaponId"] = 21010013, ["level"] = 1, ["exp"] = 0, ["breach"] = 0, ["refine"] = 1,
                 };
             }
+            MailService.SendAutoTemplates(p);
             p["lastLoginAt"] = S.NowMs();
             rt.Store.Save(p);
             ctx.Session.PlayerId = J.Long(p["playerId"]);
@@ -176,6 +178,8 @@ public static class LoginRoleService
             {
                 ["Q4n"] = OK, ["Nxs"] = J.Long(p["sceneId"], 8), ["Rws"] = S.NowMs(), ["Fxs"] = false, ["Uxs"] = new JsonArray(),
             });
+            // reconnect: resync the mailbox exactly like a fresh enter-world
+            try { ctx.Push(20632, MailService.BuildMailList(p)); } catch (Exception e) { Log.Warn($"[107] mail resync failed: {e.Message}"); }
         });
 
         // heartbeat: no response is expected
@@ -267,6 +271,7 @@ public static class LoginRoleService
             }
         });
         Schedule(rt, s, 240, () => Push(17290, new JsonObject { ["s5n"] = 0 }));
+        Schedule(rt, s, 280, () => Push(20632, MailService.BuildMailList(p)));
         Schedule(rt, s, 320, () =>
         {
             var instId = J.Long(p["sceneId"], 8);

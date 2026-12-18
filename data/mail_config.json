@@ -1,0 +1,9 @@
+{
+  "_comment": "Mail limits. Official client reads mail_size / MailFavoriteSize / mail_take_limit from commonparam (not present in the extracted 3.8 table set); these values are used and can be overridden here.",
+  "mailSize": 1000,
+  "favoriteSize": 100,
+  "takeLimit": 100,
+  "maxAttachments": 20,
+  "maxTitleLength": 128,
+  "maxContentLength": 8192
+}

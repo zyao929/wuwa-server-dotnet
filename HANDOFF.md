@@ -32,6 +32,7 @@ DOTNET_gcServer=0 DOTNET_GCHeapHardLimit=0x40000000 /root/.dotnet/dotnet run -c 
 python3 scripts/security_regression.py     # 27 项：鉴权/越权/经济/抽卡/存档ID/动态index；结果 /tmp/wuwa_security_regression.log
 python3 scripts/encryption_regression.py   # 5 项：默认 h5n=2 握手 + 双向 AES；结果 /tmp/wuwa_encryption_regression.log
 python3 scripts/e2e_stress.py              # 13 项：生产模式登录→拉表→9 路加密并发→重启恢复；详见 docs/E2E_STRESS_REPORT.md
+python3 scripts/mail_regression.py          # 32 项：邮件 4 请求+3 推送、错误码、过期扫描；详见 docs/MAIL_SYSTEM.md
 ```
 
 当前结果见 `docs/TEST_RESULTS.md`（27/27、5/5，以及原协议链测试与审计数据）。
@@ -40,9 +41,9 @@ python3 scripts/e2e_stress.py              # 13 项：生产模式登录→拉�
 
 | 路径 | 内容 |
 |---|---|
-| `src/`、`Program.cs`、`WuwaServer.csproj` | 全部 C#/.NET 9 服务端实现（约 5,400 行） |
+| `src/`、`Program.cs`、`WuwaServer.csproj` | 全部 C#/.NET 9 服务端实现；`src/Services/MailService.cs` 为按官服客户端契约还原的邮件系统 |
 | `ProtocolData/` | `protocol_final.proto`/`.tsv`（3919 条）+ 导出好的 `protocol_schema.json` |
-| `data/` | `netdef.json`、`handler_plan.json`、`dropunit.json`、`phantom_mainprop_real.json`、`vision_recommend_real.json`、`cdn_cache/index_official.b64`、空 `players/` |
+| `data/` | `netdef.json`、`handler_plan.json`、`dropunit.json`、`phantom_mainprop_real.json`、`vision_recommend_real.json`、`cdn_cache/index_official.b64`、`mail_config.json`、`mail_templates.json`、空 `players/` |
 | `vendor/` | 压缩后的运行数据与自包含程序：`tables.tar.gz`（2353 张 CSV，48MB）、`wuwa-linux-arm64.tar.gz`（41MB）、`wuwa-win-x64.tar.gz`（43MB）、`login-cert.tar.gz`（测试证书）与 `SHA256SUMS` |
 | `tools/node_ref_client/` | 从原 Node 版抽出的协议客户端（`proto.js` + `transport/{kcp,wire,crypto}.js` + protobufjs），供自带回归脚本使用 |
 | `scripts/` | `bootstrap.sh`、`run.sh`、`run.cmd`、`deploy.sh`、`package_dist.sh`、`export_schema.js`、`setup_local_data.sh`、回归脚本 |
@@ -70,11 +71,12 @@ python3 scripts/e2e_stress.py              # 13 项：生产模式登录→拉�
 
 1. **鉴权**：103 只能用 `TokenStore.Resolve` 的 token（或仅 dev 模式下的 `WUWA_DEV_TOKEN`）；角色只按账号查找；105/107 只用 `session.PlayerId` 并校验 `accountId`；生产模式 101 一账号一角色。不要恢复按 `J9n` 名字绑定或请求 playerId 入游戏。
 2. **存档**：`PlayerStore.Create` 必须启动扫描全部 `*.json` 取 `max+1`、写 `next_id.txt`、跳过已存在槽位、临时文件+rename 原子写。`100000001` 被覆盖就是回归。
-3. **经济/养成**：所有消耗由服务端配表/内置成本决定；数量必须正数且先汇总校验再扣；`25666/17476/27747/27203/16929/29332/25904` 的安全逻辑见 `docs/SECURITY_FIXES.md`。新增发奖接口时：不能信任请求里的物品 id/数量/成本。
-4. **抽卡**：5★ 概率用自增后的 `pity5`（不要 `+1`）；池类型以 `gachaviewinfo.Type` 判定（武器=3,5,6,8,10,12,14）；池号白名单 + 限定池时间窗；抽到武器写 `p.weapons`。
-5. **传输**：Push 必须 `TYPE_PUSH=4`；Push 头 14 字节，其它 16 字节；帧最大 `0xFFFFF`；加密顺序 AES→xor（`Wire.cs`）；111 的 112 响应发出后再挂 cipher。
-6. **配表**：`GameConfig` 用 RFC4180 解析；`lang_*` 目录优先级最低；`activitysign` 固定 `db_activity`；不要改回 `split(',')`。
-7. **部署**：无硬编码 IP；`WUWA_HTTP_BIND`/`WUWA_KCP_BIND` 默认 `127.0.0.1`；生产默认 AES。证书是沿用原包的测试自签证书（口令在 `pass.txt`），公网部署应替换。
+3. **邮件**：见 `docs/MAIL_SYSTEM.md`；4 请求（20227/15409/20816/23960）+ 3 推送（20632/21273/29079）；状态位 bit0 已读 / bit1 已领 / bit2 收藏；错误码按客户端枚举；邮件 ID 全局唯一递增（int32，`data/mail_next_id.txt`）；运营发信 `POST /admin/mail/send`（需 `WUWA_ADMIN_TOKEN`）；过期扫描 `WUWA_MAIL_SWEEP_MS`（默认 15000ms，推送 29079）。
+4. **经济/养成**：所有消耗由服务端配表/内置成本决定；数量必须正数且先汇总校验再扣；`25666/17476/27747/27203/16929/29332/25904` 的安全逻辑见 `docs/SECURITY_FIXES.md`。新增发奖接口时：不能信任请求里的物品 id/数量/成本。
+5. **抽卡**：5★ 概率用自增后的 `pity5`（不要 `+1`）；池类型以 `gachaviewinfo.Type` 判定（武器=3,5,6,8,10,12,14）；池号白名单 + 限定池时间窗；抽到武器写 `p.weapons`。
+6. **传输**：Push 必须 `TYPE_PUSH=4`；Push 头 14 字节，其它 16 字节；帧最大 `0xFFFFF`；加密顺序 AES→xor（`Wire.cs`）；111 的 112 响应发出后再挂 cipher。
+7. **配表**：`GameConfig` 用 RFC4180 解析；`lang_*` 目录优先级最低；`activitysign` 固定 `db_activity`；不要改回 `split(',')`。
+8. **部署**：无硬编码 IP；`WUWA_HTTP_BIND`/`WUWA_KCP_BIND` 默认 `127.0.0.1`；生产默认 AES。证书是沿用原包的测试自签证书（口令在 `pass.txt`），公网部署应替换。
 
 ## 6. 已知边界 / 待办
 
@@ -82,4 +84,5 @@ python3 scripts/e2e_stress.py              # 13 项：生产模式登录→拉�
 - 真实客户端 `pakchunk999` 注入与真机联调尚未完成（与原项目一致）；传输/协议已用原 Node 协议客户端回归（结果见 `docs/TEST_RESULTS.md`）。
 - 旧 TCP 10012/30001/30002 实验通道已按安全策略移除；`/api/login` 返回 `tcpHosts: []`。
 - 测试证书为本地测试用自签证书（CN=login1-sh.aki-game.com，至 2029-11-16），非生产凭据；请勿用于公网信任。
-- `data/players` 默认空；`next_id.txt` 首次运行时生成。
+- `data/players` 默认空；`next_id.txt`、`mail_next_id.txt` 首次运行时生成。
+- 邮件系统：`docs/MAIL_SYSTEM.md`；运营发信 `POST /admin/mail/send`（需 `WUWA_ADMIN_TOKEN`）；邮件 ID 全局递增（int32），过期扫描 `WUWA_MAIL_SWEEP_MS`（默认 15000ms，推送 29079）。

@@ -167,7 +167,7 @@ WUWA_DEV_MODE=1 WUWA_DEV_TOKEN=tok WUWA_ENCRYPT_TYPE=0 WUWA_KCP_BIND=127.0.0.1 \
 
 已验证（对 C# 服务端跑原 Node 回归客户端，客户端仅用协议）：
 
-- `test_enter_world.js` → **18 通过 / 0 失败（收到 12 帧）**
+- `test_enter_world.js` → **18 通过 / 0 失败（收到 13 帧，含新增 20632 邮件列表推送）**
 - `test_inventory_chain.js` → **7 / 7**
 - `test_role_chain.js` → **10 / 10**
 - `test_shop_chain.js` → **9 / 9**
@@ -183,6 +183,7 @@ WUWA_DEV_MODE=1 WUWA_DEV_TOKEN=tok WUWA_ENCRYPT_TYPE=0 WUWA_KCP_BIND=127.0.0.1 \
 - `test_handler_audit.js` → 669 个 handler：有数据 616 / 空包 47 / 配对错误或解码失败 0
 - `scripts/security_regression.py`（生产鉴权+经济规则）→ **27 / 27**
 - `scripts/encryption_regression.py`（默认 AES 握手）→ **5 / 5**
+- `scripts/mail_regression.py`（邮件 4 请求 + 3 推送 + 过期扫描）→ **30 / 30 + 2 / 2**
 
 > 注意：`test_gacha_chain.js`、`test_shop_chain.js` 里有直接从 Node 版 `data/players` 读存档做断言的代码；对 C# 服务端运行时，需要把 `WUWA_PLAYERS_DIR` 指到同一目录（本报告测试即如此），否则文件断言会读到旧目录。这是测试脚本的路径假设，不是服务端行为差异。
 
@@ -204,6 +205,20 @@ python3 scripts/e2e_stress.py
 - KCP 加密边界：[docs/TRANSPORT_CRYPTO.md](docs/TRANSPORT_CRYPTO.md)（AES-256-ECB 仅作旧客户端协议兼容，不等同强加密；公网建议外层 VPN/TLS）
 
 ---
+
+## 五、邮件系统与管理接口
+
+- 已按 3.8 客户端契约实现邮件系统（20227/15409/20816/23960 + 推送 20632/21273/29079，含过期扫描），文档见 [docs/MAIL_SYSTEM.md](docs/MAIL_SYSTEM.md)。
+- 运营发信接口（设置 `WUWA_ADMIN_TOKEN` 后生效）：
+
+```bash
+curl -X POST http://127.0.0.1:5500/admin/mail/send \
+  -H "X-Admin-Token: $WUWA_ADMIN_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"playerId":100000001,"template":"compensation"}'
+```
+
+- 模板与限制配置：`data/mail_templates.json`、`data/mail_config.json`；`compensation` 模板使用官服 `multitext` 文案 `Mail_400037_*`。
+- 邮件回归：`python3 scripts/mail_regression.py`（30 + 2 项）。
 
 ## 六、已知边界
 

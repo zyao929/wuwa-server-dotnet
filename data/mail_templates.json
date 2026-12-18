@@ -1,0 +1,36 @@
+{
+  "_comment": "Server-side mail templates. When title/content/sender are empty, texts resolve from multitext via Mail_<configId>_Title/_Content/_Sender. attachments = [{itemId,count}].",
+  "compensation": {
+    "configId": 400037,
+    "level": 1,
+    "title": "",
+    "content": "",
+    "sender": "",
+    "attachments": [{ "itemId": 50003, "count": 100 }],
+    "expireSeconds": 2592000,
+    "interval": false,
+    "autoSendOnCreate": false
+  },
+  "plain": {
+    "configId": 6,
+    "level": 1,
+    "title": "系统通知",
+    "content": "亲爱的漂泊者：这是一封测试邮件。",
+    "sender": "《鸣潮》项目组",
+    "attachments": [],
+    "expireSeconds": 2592000,
+    "interval": false,
+    "autoSendOnCreate": false
+  },
+  "welcome": {
+    "configId": 400053,
+    "level": 1,
+    "title": "欢迎来到鸣潮",
+    "content": "亲爱的漂泊者：欢迎来到索拉里斯。祝您旅途愉快。",
+    "sender": "《鸣潮》项目组",
+    "attachments": [{ "itemId": 2, "count": 20000 }],
+    "expireSeconds": 2592000,
+    "interval": false,
+    "autoSendOnCreate": true
+  }
+}
