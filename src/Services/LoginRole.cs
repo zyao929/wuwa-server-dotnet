@@ -10,6 +10,7 @@ public static class Services
         LoginRoleService.Register(rt);
         RoleService.Register(rt);
         MailService.Register(rt);
+        QuestService.Register(rt);
         InventoryService.Register(rt);
         GachaService.Register(rt);
         ShopService.Register(rt);
@@ -178,8 +179,15 @@ public static class LoginRoleService
             {
                 ["Q4n"] = OK, ["Nxs"] = J.Long(p["sceneId"], 8), ["Rws"] = S.NowMs(), ["Fxs"] = false, ["Uxs"] = new JsonArray(),
             });
-            // reconnect: resync the mailbox exactly like a fresh enter-world
+            // reconnect: resync the mailbox and quest trees exactly like a fresh enter-world
             try { ctx.Push(20632, MailService.BuildMailList(p)); } catch (Exception e) { Log.Warn($"[107] mail resync failed: {e.Message}"); }
+            try
+            {
+                var qp = QuestService.BuildSnapshot(rt.Config, p);
+                rt.Store.Save(p);
+                foreach (var pi in qp) ctx.Push(pi.Id, pi.Body);
+            }
+            catch (Exception e) { Log.Warn($"[107] quest resync failed: {e.Message}"); }
         });
 
         // heartbeat: no response is expected
@@ -271,6 +279,22 @@ public static class LoginRoleService
             }
         });
         Schedule(rt, s, 240, () => Push(17290, new JsonObject { ["s5n"] = 0 }));
+        Schedule(rt, s, 260, () =>
+        {
+            try
+            {
+                var cur = rt.Store.Get(pid);
+                if (cur is null) return;
+                List<QuestService.PushItem> qp;
+                lock (rt.Gate)
+                {
+                    qp = QuestService.BuildSnapshot(rt.Config, cur);
+                    if (qp.Count > 0) rt.Store.Save(cur);
+                }
+                foreach (var pi in qp) Push(pi.Id, pi.Body);
+            }
+            catch (Exception e) { Log.Warn($"[enter] quest snapshot failed: {e.Message}"); }
+        });
         Schedule(rt, s, 280, () => Push(20632, MailService.BuildMailList(p)));
         Schedule(rt, s, 320, () =>
         {

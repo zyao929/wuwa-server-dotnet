@@ -1,0 +1,4 @@
+{
+  "_comment": "Quest provisioning. Only main quests (Type 1) are auto-provisioned by default so the client starts with the official main-quest chain; other quest types are activated by their own systems or can be added here. Conditions owned by unimplemented systems (ExploreLevel, OpenDate, PreLevelPlay, SystemState, PreDungeon, Gender) are treated as satisfied; PreQuest/PreChildQuest/Item are enforced strictly.",
+  "provisionTypes": [1]
+}

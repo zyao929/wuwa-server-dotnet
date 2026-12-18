@@ -167,7 +167,7 @@ WUWA_DEV_MODE=1 WUWA_DEV_TOKEN=tok WUWA_ENCRYPT_TYPE=0 WUWA_KCP_BIND=127.0.0.1 \
 
 已验证（对 C# 服务端跑原 Node 回归客户端，客户端仅用协议）：
 
-- `test_enter_world.js` → **18 通过 / 0 失败（收到 13 帧，含新增 20632 邮件列表推送）**
+- `test_enter_world.js` → **18 通过 / 0 失败（收到 16 帧，含新增 20632 邮件列表与 18320/16786/25995 任务推送）**
 - `test_inventory_chain.js` → **7 / 7**
 - `test_role_chain.js` → **10 / 10**
 - `test_shop_chain.js` → **9 / 9**
@@ -184,6 +184,7 @@ WUWA_DEV_MODE=1 WUWA_DEV_TOKEN=tok WUWA_ENCRYPT_TYPE=0 WUWA_KCP_BIND=127.0.0.1 \
 - `scripts/security_regression.py`（生产鉴权+经济规则）→ **27 / 27**
 - `scripts/encryption_regression.py`（默认 AES 握手）→ **5 / 5**
 - `scripts/mail_regression.py`（邮件 4 请求 + 3 推送 + 过期扫描）→ **30 / 30 + 2 / 2**
+- `scripts/quest_regression.py`（主线任务状态机 + 行为树 + 重启恢复）→ **17 / 17 + 6 / 6**
 
 > 注意：`test_gacha_chain.js`、`test_shop_chain.js` 里有直接从 Node 版 `data/players` 读存档做断言的代码；对 C# 服务端运行时，需要把 `WUWA_PLAYERS_DIR` 指到同一目录（本报告测试即如此），否则文件断言会读到旧目录。这是测试脚本的路径假设，不是服务端行为差异。
 
@@ -206,7 +207,16 @@ python3 scripts/e2e_stress.py
 
 ---
 
-## 五、邮件系统与管理接口
+## 五、任务系统
+
+- 已按 3.8 客户端契约实现主线任务与行为树引擎（详情 [docs/QUEST_SYSTEM.md](docs/QUEST_SYSTEM.md)）：
+  - 推送：18320 任务列表、25205 状态更新、17785 完成列表、25995 追踪、28873 专注、16786 创建行为树、23007 节点状态、22070 子任务状态、28831 删除行为树
+  - 请求：21759 提交子任务节点、17608 唤醒节点、26774/25878 追踪、16174/15853/25258/23749 专注、28280 红点、27030 放弃、17217/19428/23000 等
+  - 数据：`Tables/db_QuestData/questdata.csv`（1930 条）+ `Tables/db_QuestNodeData/questnodedata.csv`（27157 节点）+ `data/drop_rewards.json`（官方 droppackage 奖励）
+  - 默认自动接取官方主线起点 `139000025`，完成后按 PreQuest 自动接取 `139000026` 并发放官方奖励包；重启恢复 treeId 与节点状态
+- 回归：`python3 scripts/quest_regression.py`（17 + 6 项）
+
+## 六、邮件系统与管理接口
 
 - 已按 3.8 客户端契约实现邮件系统（20227/15409/20816/23960 + 推送 20632/21273/29079，含过期扫描），文档见 [docs/MAIL_SYSTEM.md](docs/MAIL_SYSTEM.md)。
 - 运营发信接口（设置 `WUWA_ADMIN_TOKEN` 后生效）：
@@ -220,7 +230,7 @@ curl -X POST http://127.0.0.1:5500/admin/mail/send \
 - 模板与限制配置：`data/mail_templates.json`、`data/mail_config.json`；`compensation` 模板使用官服 `multitext` 文案 `Mail_400037_*`。
 - 邮件回归：`python3 scripts/mail_regression.py`（30 + 2 项）。
 
-## 六、已知边界
+## 七、已知边界
 
 1. **通用骨架仍覆盖部分补全接口**：本版完整实现了登录/进世界、抽卡、角色养成、背包与兑换、商店、武器养成、声骸养成/洗练/精炼、副本结算、社交基础、世界基础等核心域；原 Node 版中约 60 个“补全世界化”的小接口（大量只回默认值/回显）仍由 `handler_plan.json` 驱动的通用骨架响应（`Q4n=0` + 同名字段回显）。它们不会再出现崩溃/无限刷，但没有逐个迁移其配表映射语义。若需要，可按同样的 handler 模式逐个补齐。
 2. **客户端真机验证**：服务端传输/协议行为与原 Node 版一致（原回归全部通过），但真实客户端 `pakchunk999` 注入与真机联调仍需按原 `5_文档/真机验证清单.md` 走一遍。默认加密模式为 `h5n=2`（与原版 `WUWA_ENCRYPT_TYPE=2` 相同）；如果 3.8 真机在该模式下握手失败，可设 `WUWA_ENCRYPT_TYPE=0` 回退。
