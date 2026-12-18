@@ -193,6 +193,14 @@ python3 scripts/security_regression.py
 
 `security_regression.py` 会起一个**生产模式（非 DEV）**隔离实例，逐项验证上一轮审计的漏洞已修复：无效 token 被拒、105/107 越权被拒、按角色名绑定被拒、15211 负数被拒、16929/29332 不再发放、17476 无材料被拒、25666 材料不足被拒/升级曲线正确、过期卡池被拒、任意卡池被拒、常驻武器池出武器、25904 未进副本被拒、22643 返回真实场景、29438 属性正确。结果写到 `/tmp/wuwa_security_regression.log`。
 
+```bash
+# 2) 生产模式全链路 + 9 路加密并发 + 重启恢复（详见 docs/E2E_STRESS_REPORT.md）
+python3 scripts/e2e_stress.py
+```
+
+- 实测记录：[docs/E2E_STRESS_REPORT.md](docs/E2E_STRESS_REPORT.md)（9 个 h5n=2 加密客户端、216 个并发请求 531ms/407 req/s、扣费 13/18 与 10/18 精确、杀进程重启后存档一致、新角色 ID=100000002）
+- KCP 加密边界：[docs/TRANSPORT_CRYPTO.md](docs/TRANSPORT_CRYPTO.md)（AES-256-ECB 仅作旧客户端协议兼容，不等同强加密；公网建议外层 VPN/TLS）
+
 ---
 
 ## 六、已知边界
