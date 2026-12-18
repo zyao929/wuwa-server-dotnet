@@ -46,7 +46,7 @@ python3 scripts/e2e_stress.py              # 13 项：生产模式登录→拉�
 | `vendor/` | 压缩后的运行数据与自包含程序：`tables.tar.gz`（2353 张 CSV，48MB）、`wuwa-linux-arm64.tar.gz`（41MB）、`wuwa-win-x64.tar.gz`（43MB）、`login-cert.tar.gz`（测试证书）与 `SHA256SUMS` |
 | `tools/node_ref_client/` | 从原 Node 版抽出的协议客户端（`proto.js` + `transport/{kcp,wire,crypto}.js` + protobufjs），供自带回归脚本使用 |
 | `scripts/` | `bootstrap.sh`、`run.sh`、`run.cmd`、`deploy.sh`、`package_dist.sh`、`export_schema.js`、`setup_local_data.sh`、回归脚本 |
-| `docs/` | `SECURITY_FIXES.md`（审计问题→修复）、`TEST_RESULTS.md`、`E2E_STRESS_REPORT.md`（并发/重启实测）、`TRANSPORT_CRYPTO.md`（AES-ECB 边界）、`MIGRATION_3.6_TECH.md`、`ORIGINAL_AUDIT_REPORT.md` |
+| `docs/` | **`FEATURE_STATUS.md`（官服功能实现/未实现清单 + 缺口交叉核查 + 下一优先级）**、`SECURITY_FIXES.md`（审计问题→修复）、`TEST_RESULTS.md`、`E2E_STRESS_REPORT.md`（并发/重启实测）、`TRANSPORT_CRYPTO.md`（AES-ECB 边界）、`MIGRATION_3.6_TECH.md`、`ORIGINAL_AUDIT_REPORT.md` |
 
 > `Tables/`、`dist/`、`data/cert/` 在 `.gitignore` 中，是为了避免把 370MB 原文/100MB+ 未压缩程序和证书每次提交进 Git；它们的**可恢复副本**都在 `vendor/`。`bootstrap.sh` 会还原到原路径。**改完 `src/` 后**如果发布物也要更新，请执行：
 > ```bash

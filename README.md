@@ -4,6 +4,8 @@
 >
 > 原 Node.js 版本保留在解包审计目录中作为对照；本项目独立构建、独立运行，数据格式（协议、配表、存档、CDN index）与原版兼容。
 
+> **功能实现/未实现清单（必读）**：[docs/FEATURE_STATUS.md](docs/FEATURE_STATUS.md)（含 996 条缺口交叉核查、82 个真实 handler 与 1242 个骨架的边界、下一优先补全项）。
+>
 > **仓库现在是自包含的**：`vendor/` 里以压缩包保存了 2353 张配表（48MB）、Linux/Win 自包含程序（41MB/43MB）与测试证书；克隆后执行 `./scripts/bootstrap.sh` 即可恢复到 `Tables/`、`dist/`、`data/cert/`。下一位接手者先读 [HANDOFF.md](HANDOFF.md)（更短的 Agent 版是 [AGENTS.md](AGENTS.md)）。运行期的 `Tables/`、`dist/`、`data/cert/` 仍被 `.gitignore` 忽略，避免二进制/大数据重复占用 Git 历史。
 
 ---
