@@ -4,7 +4,7 @@
 >
 > 原 Node.js 版本保留在解包审计目录中作为对照；本项目独立构建、独立运行，数据格式（协议、配表、存档、CDN index）与原版兼容。
 
-> **仓库内容说明**：Git 仓库只保存源码、脚本、文档、`ProtocolData/`（协议 + schema）与 `data/` 下的小型配置。`Tables/`（约 370MB 配表）、`dist/`（自包含产物）、`data/cert/`（证书私钥与口令）按体积/安全策略不入库。克隆后先把原备份包解压，执行 `./scripts/setup_local_data.sh <解压后的包根目录>` 补齐运行数据，再按「三、快速开始」构建或打包。
+> **仓库现在是自包含的**：`vendor/` 里以压缩包保存了 2353 张配表（48MB）、Linux/Win 自包含程序（41MB/43MB）与测试证书；克隆后执行 `./scripts/bootstrap.sh` 即可恢复到 `Tables/`、`dist/`、`data/cert/`。下一位接手者先读 [HANDOFF.md](HANDOFF.md)（更短的 Agent 版是 [AGENTS.md](AGENTS.md)）。运行期的 `Tables/`、`dist/`、`data/cert/` 仍被 `.gitignore` 忽略，避免二进制/大数据重复占用 Git 历史。
 
 ---
 
@@ -63,8 +63,11 @@ wuwa-server-dotnet/
 │   ├── players/               # 存档目录（已清空，开服后自动写入）
 │   ├── exchange_costs.json    # 可选：物品兑换消耗规则（未提供时兑换关闭）
 │   └── phantom_costs.json     # 可选：声骸洗练消耗规则（有安全默认值）
-├── scripts/                   # 启动、部署、回归脚本
-├── dist/                      # 自包含发布产物（linux-arm64 / win-x64）
+├── scripts/                   # bootstrap、启动、部署、回归脚本
+├── vendor/                    # 运行数据/自包含程序的压缩归档 + SHA256SUMS
+├── tools/node_ref_client/     # 精简 Node 协议客户端（供自带回归脚本使用）
+├── HANDOFF.md / AGENTS.md     # 下一位 Agent/开发者接手说明
+├── dist/                      # 自包含发布产物（bootstrap 或 package_dist.sh 生成）
 └── docs/
     ├── SECURITY_FIXES.md      # 审计问题 → 修复对照（逐条）
     └── MIGRATION_3.6_TECH.md  # 3.6 技术变更与本次迁移说明
@@ -74,10 +77,18 @@ wuwa-server-dotnet/
 
 ## 三、快速开始
 
+### 第一步：从仓库恢复运行数据（克隆后执行一次）
+
+```bash
+./scripts/bootstrap.sh
+```
+
 ### Linux（构建）
 
 ```bash
 cd wuwa-server-dotnet
+./scripts/bootstrap.sh
+# 需要 .NET 9 SDK
 export DOTNET_gcServer=0            # 仅本容器/低内存环境需要；普通服务器可省略
 export DOTNET_GCHeapHardLimit=0x40000000
 : # 本容器中 dotnet 位于 /root/.dotnet/dotnet；普通环境直接用 dotnet

@@ -2,7 +2,7 @@
 """Starts a production-default server (no WUWA_ENCRYPT_TYPE) and verifies the h5n=2 AES handshake end-to-end."""
 import json, os, shutil, signal, subprocess, sys, tempfile, time, urllib.request, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-NODE_SRC = os.environ.get("WUWA_NODE_REF", "/root/游戏/audit_38_server_20261218/鸣潮3.8私服_服务端_2026-11-18/1_服务端代码/src")
+NODE_SRC = os.environ.get("WUWA_NODE_REF", str(ROOT / "tools" / "node_ref_client"))
 HTTP_PORT, KCP_PORT = "15551", "13251"
 
 def main():
