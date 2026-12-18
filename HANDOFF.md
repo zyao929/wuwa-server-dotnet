@@ -34,6 +34,7 @@ python3 scripts/encryption_regression.py   # 5 项：默认 h5n=2 握手 + 双�
 python3 scripts/e2e_stress.py              # 13 项：生产模式登录→拉表→9 路加密并发→重启恢复；详见 docs/E2E_STRESS_REPORT.md
 python3 scripts/mail_regression.py          # 32 项：邮件 4 请求+3 推送、错误码、过期扫描；详见 docs/MAIL_SYSTEM.md
 python3 scripts/quest_regression.py         # 23 项：主线状态机/行为树/奖励/重启恢复；详见 docs/QUEST_SYSTEM.md
+python3 scripts/test_drop_rewards.py        # 40 项：掉落奖励包审计/递归/诊断；详见 docs/DROP_REWARD_AUDIT.md
 ```
 
 当前结果见 `docs/TEST_RESULTS.md`（27/27、5/5，以及原协议链测试与审计数据）。
@@ -73,7 +74,7 @@ python3 scripts/quest_regression.py         # 23 项：主线状态机/行为树
 1. **鉴权**：103 只能用 `TokenStore.Resolve` 的 token（或仅 dev 模式下的 `WUWA_DEV_TOKEN`）；角色只按账号查找；105/107 只用 `session.PlayerId` 并校验 `accountId`；生产模式 101 一账号一角色。不要恢复按 `J9n` 名字绑定或请求 playerId 入游戏。
 2. **存档**：`PlayerStore.Create` 必须启动扫描全部 `*.json` 取 `max+1`、写 `next_id.txt`、跳过已存在槽位、临时文件+rename 原子写。`100000001` 被覆盖就是回归。
 3. **邮件**：见 `docs/MAIL_SYSTEM.md`；4 请求（20227/15409/20816/23960）+ 3 推送（20632/21273/29079）；状态位 bit0 已读 / bit1 已领 / bit2 收藏；错误码按客户端枚举；邮件 ID 全局唯一递增（int32，`data/mail_next_id.txt`）；运营发信 `POST /admin/mail/send`（需 `WUWA_ADMIN_TOKEN`）；过期扫描 `WUWA_MAIL_SWEEP_MS`（默认 15000ms，推送 29079）。
-4. **任务**：见 `docs/QUEST_SYSTEM.md`；推送 18320/25205/17785/16786/23007/22070/28831；21759/17608 提交节点；错误码 600067/500032/500033；默认 `data/quest_config.json` provisionTypes=[1]（主线）；PreQuest/PreChildQuest/Item 严格、所属未实现系统的条件宽松；奖励读 `data/drop_rewards.json`（物品/武器/角色，溢出走邮件）；`trees` 持久化 treeId 与节点状态。
+4. **任务**：见 `docs/QUEST_SYSTEM.md`；推送 18320/25205/17785/16786/23007/22070/28831；21759/17608 提交节点；错误码 600067/500032/500033；默认 `data/quest_config.json` provisionTypes=[1]（主线）；PreQuest/PreChildQuest/Item 严格、所属未实现系统的条件宽松；奖励读 `data/drop_rewards.json`（audit v2，`items` 为官方 DropPreview 固定奖励，缺失 value=0 跳过；空预览包状态见 `docs/DROP_REWARD_AUDIT.md`；分组奖励仅为候选，尚未确认）；`trees` 持久化 treeId 与节点状态。
 5. **经济/养成**：所有消耗由服务端配表/内置成本决定；数量必须正数且先汇总校验再扣；`25666/17476/27747/27203/16929/29332/25904` 的安全逻辑见 `docs/SECURITY_FIXES.md`。新增发奖接口时：不能信任请求里的物品 id/数量/成本。
 6. **抽卡**：5★ 概率用自增后的 `pity5`（不要 `+1`）；池类型以 `gachaviewinfo.Type` 判定（武器=3,5,6,8,10,12,14）；池号白名单 + 限定池时间窗；抽到武器写 `p.weapons`。
 7. **传输**：Push 必须 `TYPE_PUSH=4`；Push 头 14 字节，其它 16 字节；帧最大 `0xFFFFF`；加密顺序 AES→xor（`Wire.cs`）；111 的 112 响应发出后再挂 cipher。

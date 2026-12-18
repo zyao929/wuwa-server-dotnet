@@ -103,3 +103,11 @@
 - 26774 追踪/取消、16174 专注 + 28873 推送、15853 取消、23749 专注条件、28280 红点全部成功。
 - 杀进程重启：18320 恢复 139000026(state 2)、17785 恢复 139000025、16786 恢复相同 treeId=1002 与活动节点 82；17608 提交成功推进；27030 放弃成功（25205 Y4n=4 + 28831）；旧树提交 → 600067。
 - 存档核对：`states={139000025:3, 139000026:4}`、`trees=[]`、`tracked=0`。
+
+
+## 9. 掉落奖励审计回归（2026-12-19）
+
+- `python3 scripts/test_drop_rewards.py`：**40 通过 / 0 失败**（`data/drop_rewards.json` 静态核查 + 重跑 `scripts/export_drop_rewards.py` 与官方 3.8 `db_drop.db` 逐包比对 + 可选 3.7 官方 BinData JSON 交叉样本）。
+- 结论与边界见 `docs/DROP_REWARD_AUDIT.md`：7511 包（6192 固定预览 / 1319 预览为空）、4869 vs 6192 差异（1323 个包含缺失 value 字段，官方默认 0）、DropPlan 表只有 Id、DropGroup.UnitId→dropunit.Id 仅 29/13348、111 个空包有同号 DropGroup 候选（10 候选解析 / 101 未解析）、57 条循环、解析失败 0。
+- 174 个空预览任务实际只引用 14 个包（1001 等），未定性为绝对空奖励。
+- `python3 scripts/quest_regression.py` 仍为 **17/17 + 6/6**（QuestService 兼容 audit v2 并跳过 value=0 条目）。

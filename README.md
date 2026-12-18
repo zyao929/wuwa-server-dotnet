@@ -212,9 +212,9 @@ python3 scripts/e2e_stress.py
 - 已按 3.8 客户端契约实现主线任务与行为树引擎（详情 [docs/QUEST_SYSTEM.md](docs/QUEST_SYSTEM.md)）：
   - 推送：18320 任务列表、25205 状态更新、17785 完成列表、25995 追踪、28873 专注、16786 创建行为树、23007 节点状态、22070 子任务状态、28831 删除行为树
   - 请求：21759 提交子任务节点、17608 唤醒节点、26774/25878 追踪、16174/15853/25258/23749 专注、28280 红点、27030 放弃、17217/19428/23000 等
-  - 数据：`Tables/db_QuestData/questdata.csv`（1930 条）+ `Tables/db_QuestNodeData/questnodedata.csv`（27157 节点）+ `data/drop_rewards.json`（官方 droppackage 奖励）
+  - 数据：`Tables/db_QuestData/questdata.csv`（1930 条）+ `Tables/db_QuestNodeData/questnodedata.csv`（27157 节点）+ `data/drop_rewards.json`（官方 DropPreview 固定奖励 + DropGroup/DropUnit 候选审计与诊断）
   - 默认自动接取官方主线起点 `139000025`，完成后按 PreQuest 自动接取 `139000026` 并发放官方奖励包；重启恢复 treeId 与节点状态
-- 回归：`python3 scripts/quest_regression.py`（17 + 6 项）
+- 回归：`python3 scripts/quest_regression.py`（17 + 6 项）；`python3 scripts/test_drop_rewards.py`（40 项，掉落奖励审计，详见 [docs/DROP_REWARD_AUDIT.md](docs/DROP_REWARD_AUDIT.md)）
 
 ## 六、邮件系统与管理接口
 

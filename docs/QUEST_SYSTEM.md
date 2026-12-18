@@ -98,6 +98,12 @@
 3. **客户端模拟/未驱动部分**：真实客户端由 `ChildQuest` 本地玩法条件（`ReachArea/Kill/PlayFlow/DoInteract/...`）触发 `21759`/`17608`；本仓库回归用协议客户端模拟提交验证服务端状态机。`PlayFlow` 剧情播放、`DoInteract` 交互、`Kill` 怪物、`ReachArea` 等条件评估仍由客户端完成，服务端未独立计算。
 4. **节点类型近似语义**：`AlwaysFalse`、`ParallelSelect`、`ConditionSelector`、`Repeater`、`Action`、`Condition` 按 `questnodedata` 实际数据形态实现近似语义（详见 §2）；`Action` 的 `AwakeEntity/CommonTip` 等动作参数只记录未执行；`Condition.WaitUntilTrue` 未做周期重评估；`Repeater` 不循环。
 5. **行为树其余通知**：计时器（27863/25834）、进度（21488）、占用（29172）、回退（26088/26092/18266）、回退请求（23225）、计时器信息（19327）、计时结束（28680）等已预留/部分实现，主链路未全部驱动。
-6. **奖励包**：`data/drop_rewards.json` 由官方 `db_drop.db` 的所有 `droppackage` flatbuffer 解析（7511 个包，4869 个直接含物品预览数组）；主线 84 个带奖励的任务全部命中非空奖励；其它类型 174 个任务引用的 1319 个包在官方二进制里没有直接物品数组（走 dropgroup/dropunit 关联，暂为空包）。
+6. **奖励包（2026-12-19 重新审计）**：详见 `docs/DROP_REWARD_AUDIT.md`，导出格式升级为 `drop_rewards.audit.v2`（记录来源/状态/诊断与完整 `DropPlan/DropGroup/DropUnit` 表）。
+   - 官方 `DropPackage` 5 个字段：`Id, ShowBg, Title, DropPlan, DropPreview`；`DropPreview` 非空 **6192** 包，空向量 **1319** 包（全部 7511 包均已解析，失败 0）。
+   - `DicIntInt.value()` 缺失官方读法为 **0**：**1323** 个包存在缺失 value 的条目；全部条目显式写值的包为 **4869** 个，4869 + 1323 = 6192（旧文档 4869/6192 差异原因；旧 JSON 曾把缺失值误写成 1）。
+   - `DropPlan` 表只有 `Id`（1..5）没有其它字段，`DropPackage.DropPlan → DropPlan.Id` 7511/7511 命中但**无出边**；因此不能从 DropPlan 递归到分组。
+   - 1319 个空预览包分三类：`empty_no_group` **1208**（空预览且无同号 DropGroup 候选）、`group_candidate_unresolved` **101**（有同号 DropGroup 但成员 UnitId 在 dropunit/DropPackage 中找不到或成环）、`group_candidate_resolved` **10**（仅候选规则 UnitId→DropPackage.Id 可递归解析到嵌套包预览，尚待服务端确认）。`DropGroup.UnitId → dropunit.Id` 仅 29/13348 命中，不是稳定外键；`DropGroup` 无权重字段。
+   - **任务奖励核对**：questdata 中 892 个任务引用 386 个包全部存在；174 个任务引用的空预览包只有 **14 个不同包**（不是 1319 个）：`1001`（161 个任务，状态 group_candidate_unresolved）、`1004`、`45001`、`45078..45085`、`62009`、`5180204`、`5180205`（后 13 个 empty_no_group）。按类型：主线 84 个全部固定预览；支线 286 个中 11 个空；伴星 14 全固定；日常 105 全固定；引导 52 中 2 空；活动 91 中 1 空；隐藏 54 中 47 空；测试 113 全空；POI/春节邀请/回响/联动/POI2 全固定。
+   - **未确认前不把 14 个空包写成“真正无奖励”**：它们在 `items` 中保持为空、状态为上述候选/空组状态；主线奖励 20110/20810 等固定预览已与官方 DropPreview 精确核对并保留。`QuestService` 仍只发 `items` 固定预览；0 值条目按官方 `value()=0` 跳过。
 7. **持久化**：任务树状态、已完成子任务、追踪/专注、红点全部写入玩家存档；`107` 重连与重登均重建。
 8. **未纳入**：支线/日常/周常/成就/活动任务（各自依赖的系统未实现）、服务器任务重置、任务分支动态选择条件（`SystemState` 等）、回响任务（Type 15）的完整行为树。

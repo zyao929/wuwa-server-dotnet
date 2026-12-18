@@ -80,11 +80,12 @@ async function bagCount(c, itemId) {
   await sleep(700);
   let pushes = c.drain();
   const list18320 = pushes.find(p => p.id === 18320);
-  const trees = {}; const pending = [];
+  const trees = {}; const pending = []; let nextTree02 = null;
   function ingest(ps) {
     for (const p of ps) {
       if (p.id === 16786) for (const ce of (p.o.cEs || [])) {
         trees[Number(ce.C9n)] = { questId: Number(ce.sEs), owner: Number(ce.d9n) };
+        if (Number(ce.sEs) === 139000026) nextTree02 = ce;
         for (const [nid, qns] of Object.entries(ce.aEs || {})) {
           if (Number(qns.H6n) === 2 && qns.nEs && Number(qns.nEs.H6n) === 3) pending.push({ treeId: Number(ce.C9n), nodeId: Number(nid) });
         }
@@ -117,7 +118,7 @@ async function bagCount(c, itemId) {
   ok('21759 非 ChildQuest 节点 → 500032', bad.BEs === 500032, 'BEs=' + bad.BEs);
 
   // submit loop until quest 139000025 finishes
-  let finished25 = false, nextTree02 = null, submits = 0, stepErrors = 0, finishPushSeen = null;
+  let finished25 = false, submits = 0, stepErrors = 0, finishPushSeen = null;
   const maxSteps = 400; const completed = [];
   while (submits < maxSteps && !finished25) {
     let idx = pending.findIndex(x => x.treeId === tree25Id);
@@ -143,6 +144,16 @@ async function bagCount(c, itemId) {
       if (p.id === 16786) for (const ce of (p.o.cEs || [])) if (Number(ce.sEs) === 139000026) nextTree02 = ce;
     }
     ingest(ps);
+  }
+  // Push delivery can lag behind the final submit response; poll before asserting final pushes.
+  for (let i = 0; i < 60 && !finished25; i++) {
+    await sleep(25);
+    const more = c.drain(); completed.push(...more);
+    for (const p of more) {
+      if (p.id === 25205 && Number(p.o.B5n) === 139000025 && Number(p.o.Y4n) === 3) { finished25 = true; finishPushSeen = p.o; }
+      if (p.id === 16786) for (const ce of (p.o.cEs || [])) if (Number(ce.sEs) === 139000026) nextTree02 = ce;
+    }
+    ingest(more);
   }
   ok('21759 提交驱动主线 139000025 完成', finished25, `submits=${submits} errors=${stepErrors}${finished25 ? '' : ' pending=' + JSON.stringify(pending.slice(0, 3))}`);
   ok('完成推送 25205(Y4n=3) / 17785 完成列表 / 28831 删除行为树',

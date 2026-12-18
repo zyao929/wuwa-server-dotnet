@@ -140,7 +140,9 @@ public static class QuestService
                 }
                 catch (Exception e) { Log.Warn($"[quest] quest_config.json: {e.Message}"); }
             }
-            // reward packages: { "<rewardId>": [[itemId,count],...] }
+            // reward packages: audit v2 is {"packages":{"<rewardId>":{"items":[[itemId,count],...],...}}};
+            // legacy layout is {"<rewardId>":[[itemId,count],...]}. Direct DropPreview items only;
+            // absent DicIntInt.value() is 0 per official client reader, and GrantReward skips count<=0.
             _rewards = new Dictionary<long, List<(long, long)>>();
             var rf = Path.Combine(Paths.DataDir, "drop_rewards.json");
             if (File.Exists(rf))
@@ -148,16 +150,26 @@ public static class QuestService
                 try
                 {
                     var o = J.ReadObjFile(rf);
-                    foreach (var (k, v) in o)
+                    JsonObject? packages = o["packages"] as JsonObject;
+                    void AddReward(string key, JsonNode? node)
                     {
-                        if (v is not JsonArray arr) continue;
+                        JsonArray? arr = node as JsonArray ?? (node as JsonObject)?["items"] as JsonArray;
+                        if (arr is null) return;
                         var ls = new List<(long, long)>();
                         foreach (var it in arr)
                         {
                             if (it is JsonArray pair && pair.Count >= 2)
                                 ls.Add((J.Long(pair[0]), J.Long(pair[1])));
                         }
-                        if (ls.Count > 0 && long.TryParse(k, out var rid)) _rewards[rid] = ls;
+                        if (ls.Count > 0 && long.TryParse(key, out var rid)) _rewards[rid] = ls;
+                    }
+                    if (packages is not null)
+                    {
+                        foreach (var (k, v) in packages) AddReward(k, v);
+                    }
+                    else
+                    {
+                        foreach (var (k, v) in o) AddReward(k, v);
                     }
                 }
                 catch (Exception e) { Log.Warn($"[quest] drop_rewards.json: {e.Message}"); }
