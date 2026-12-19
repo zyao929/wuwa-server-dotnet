@@ -24,6 +24,9 @@ public static class QuestService
     public const int ERR_TREE_NOT_FOUND = 600067;
     public const int ERR_NODE_NOT_FIND = 500032;
     public const int ERR_NODE_NOT_ACTIVE = 500033;
+    // 3.8 client Protocol.js sneak/QuestFailed errors used by 15909.
+    public const int ERR_SNEAK_NODE_NOT_EXIST = 1000049;
+    public const int ERR_SNEAK_NOT_FAILED_NODE = 1000050;
     public const int ERR_TREE_NOT_ROLLBACK = 500047;
 
     public sealed class QuestDef
@@ -894,9 +897,9 @@ public static class QuestService
         });
 
         // 26774 track quest -> 15680 {BEs}; 25878 recall track -> 28806 {BEs}
-        void TrackHandler(Ctx ctx, JsonObject resp)
+        void TrackHandler(Ctx ctx, JsonObject resp, string qidField)
         {
-            var qid = J.Int(ctx.Req["B5n"]);
+            var qid = J.Int(ctx.Req[qidField]);
             var mode = J.Int(ctx.Req["fHn"]); // 1=track, 2=untrack
             var p = ctx.OwnPlayer();
             if (p is null) { ctx.Respond(resp); return; }
@@ -914,8 +917,8 @@ public static class QuestService
             resp["BEs"] = OK;
             ctx.Respond(resp);
         }
-        d.Register(26774, ctx => TrackHandler(ctx, new JsonObject()));
-        d.Register(25878, ctx => TrackHandler(ctx, new JsonObject()));
+        d.Register(26774, ctx => TrackHandler(ctx, new JsonObject(), "B5n"));
+        d.Register(25878, ctx => TrackHandler(ctx, new JsonObject(), "LM0"));
 
         // 16174 set focus mode -> 22593 {Q4n}; 15853 cancel -> 28253; 25258 accept focus wait -> 23033; 23749 deter -> 15892
         d.Register(16174, ctx =>
@@ -1010,21 +1013,30 @@ public static class QuestService
         d.Register(17217, ctx => ctx.Respond(new JsonObject { ["BEs"] = OK }));
         d.Register(19428, ctx => ctx.Respond(new JsonObject { ["BEs"] = OK }));
         d.Register(23000, ctx => ctx.Respond(new JsonObject { ["BEs"] = OK }));
+        // 15909 IJn{d9n,C9n,b5n,g9n} -> 27480 TJn{BEs}: QuestFailed node sneak/found state report.
+        // Official client QuestFailedBehaviorNode only sends this for its QuestFailed node with g9n bool.
         d.Register(15909, ctx =>
         {
             var treeId = J.Long(ctx.Req["C9n"]);
+            var nodeId = J.Int(ctx.Req["b5n"]);
+            var g9n = J.Bool(ctx.Req["g9n"]);
             var p = ctx.OwnPlayer();
             if (p is null) { ctx.Respond(new JsonObject { ["BEs"] = 1 }); return; }
             TreeByTreeId(p, treeId, out var qid, out var tr);
             if (tr is null) { ctx.Respond(new JsonObject { ["BEs"] = ERR_TREE_NOT_FOUND }); return; }
-            var nid = J.Int(ctx.Req["b5n"]);
-            if (Node(qid, nid) is null) { ctx.Respond(new JsonObject { ["BEs"] = ERR_NODE_NOT_FIND }); return; }
+            var nd = Node(qid, nodeId);
+            if (nd is null) { ctx.Respond(new JsonObject { ["BEs"] = ERR_SNEAK_NODE_NOT_EXIST }); return; }
+            if (nd.Type != "QuestFailed") { ctx.Respond(new JsonObject { ["BEs"] = ERR_SNEAK_NOT_FAILED_NODE }); return; }
+            if (!ValidSubmit(p, qid, tr, nd, out var verr))
+            {
+                ctx.Respond(new JsonObject { ["BEs"] = ERR_SNEAK_NOT_FAILED_NODE });
+                return;
+            }
             var snapshot = (JsonObject)p.DeepClone();
-            var pushes = new List<PushItem>();
-            ActivateNode(cfg, p, qid, tr, nid, pushes);
+            var sneak = tr["sneak"] as JsonObject ?? (JsonObject)(tr["sneak"] = new JsonObject());
+            sneak[nodeId.ToString()] = g9n;
             if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { ["BEs"] = 1 }); return; }
             ctx.Respond(new JsonObject { ["BEs"] = OK });
-            Flush(ctx, pushes);
         });
         d.Register(29936, ctx => ctx.Respond(new JsonObject { ["BEs"] = OK }));
         d.Register(18051, ctx => ctx.Respond(new JsonObject { ["BEs"] = OK }));

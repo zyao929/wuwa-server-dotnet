@@ -1,0 +1,700 @@
+{
+ "generatedFrom": "source audit at HEAD + data/netdef.json + data/handler_plan.json",
+ "baselineRule": "3.8 LIVE is the only target; Zigrika lts is reference only; no live 3.8 client was executed for this audit",
+ "counts": {
+  "protocolRequestMappings": 1324,
+  "runtimeHandlers": 1324,
+  "dedicatedHandlers": 102,
+  "skeletonOnlyHandlers": 1222,
+  "dedicatedBusinessHandlersWithLogic": 84,
+  "dedicatedInterfaceOnlyD": 18,
+  "pureSkeletonD": 1222
+ },
+ "gradesDedicated": {
+  "B": 33,
+  "C": 51,
+  "D": 18
+ },
+ "gradesAllProtocolRequests": {
+  "A": 0,
+  "B": 33,
+  "C": 51,
+  "D": 1240,
+  "E": 0
+ },
+ "ratios": {
+  "A_dedicated_pct": 0.0,
+  "A_all_protocol_pct": 0.0,
+  "A_plus_B_dedicated_pct": 32.35,
+  "dedicated_coverage_all_protocol_pct": 7.7,
+  "skeleton_share_pct": 92.3
+ },
+ "byDomain": {
+  "dungeon": {
+   "C": 4,
+   "D": 1
+  },
+  "gacha": {
+   "C": 2,
+   "D": 2
+  },
+  "inventory": {
+   "B": 3,
+   "C": 8,
+   "D": 4
+  },
+  "login": {
+   "B": 4,
+   "C": 1,
+   "D": 1
+  },
+  "mail": {
+   "B": 4
+  },
+  "phantom": {
+   "B": 5,
+   "C": 13
+  },
+  "quest": {
+   "B": 8,
+   "C": 3,
+   "D": 5
+  },
+  "role": {
+   "C": 7,
+   "B": 1
+  },
+  "shop": {
+   "B": 3,
+   "D": 1
+  },
+  "social": {
+   "C": 4,
+   "D": 2
+  },
+  "weapon": {
+   "B": 4,
+   "C": 3,
+   "D": 1
+  },
+  "world": {
+   "B": 1,
+   "C": 6,
+   "D": 1
+  }
+ },
+ "handlers": {
+  "101": {
+   "domain": "login",
+   "grade": "C",
+   "topic": "101 create character",
+   "note": "starter role 1402/items/weapon hardcoded"
+  },
+  "103": {
+   "domain": "login",
+   "grade": "B",
+   "topic": "103 login token bind",
+   "note": "official request/response fields; token/account backend is custom /api/login"
+  },
+  "105": {
+   "domain": "login",
+   "grade": "B",
+   "topic": "105 enter world",
+   "note": "session/account validation + official pushes; push content depends incomplete systems"
+  },
+  "107": {
+   "domain": "login",
+   "grade": "B",
+   "topic": "107 reconnect",
+   "note": "resumes mail/quest snapshots; not live-client verified"
+  },
+  "111": {
+   "domain": "login",
+   "grade": "B",
+   "topic": "111 key handshake",
+   "note": "h5n=2/Z4n fields match 3.8 client contract; official server key lifecycle unverified"
+  },
+  "1650": {
+   "domain": "login",
+   "grade": "D",
+   "topic": "heartbeat",
+   "note": "empty no-op handler"
+  },
+  "15211": {
+   "domain": "inventory",
+   "grade": "C",
+   "topic": "15211 use item",
+   "note": "deducts item; no official effect executor"
+  },
+  "15409": {
+   "domain": "mail",
+   "grade": "B",
+   "topic": "15409 take attachment",
+   "note": "all-or-nothing precheck + stack simulation; Save ignored"
+  },
+  "15779": {
+   "domain": "inventory",
+   "grade": "D",
+   "topic": "15779 item action ack",
+   "note": "fixed G9n=0"
+  },
+  "15853": {
+   "domain": "quest",
+   "grade": "B",
+   "topic": "15853 cancel focus",
+   "note": "focus cleared/pushed; save rollback"
+  },
+  "15909": {
+   "domain": "quest",
+   "grade": "C",
+   "topic": "15909 QuestFailed sneak report",
+   "note": "official QuestFailed node/error codes; stores sneak bool, exact server effect unverified"
+  },
+  "16174": {
+   "domain": "quest",
+   "grade": "B",
+   "topic": "16174 focus quest",
+   "note": "focus stored/pushed; save rollback"
+  },
+  "16184": {
+   "domain": "world",
+   "grade": "C",
+   "topic": "16184 explore progress",
+   "note": "OPs=exploredAreas count, Sps fixed false; not real exploration rate"
+  },
+  "16256": {
+   "domain": "inventory",
+   "grade": "B",
+   "topic": "16256 exchange list",
+   "note": "reads official itemexchangecontent; Exs/yxs semantics unverified"
+  },
+  "16426": {
+   "domain": "weapon",
+   "grade": "C",
+   "topic": "16426 weapon skin equip",
+   "note": "custom weaponSkin record; ownership heuristic"
+  },
+  "16833": {
+   "domain": "weapon",
+   "grade": "B",
+   "topic": "16833 weapon breach",
+   "note": "uses weaponbreach table; material/stage validation incomplete; Save ignored"
+  },
+  "16929": {
+   "domain": "inventory",
+   "grade": "C",
+   "topic": "16929 exchange execute",
+   "note": "requires custom data/exchange_costs.json; disabled otherwise"
+  },
+  "17121": {
+   "domain": "phantom",
+   "grade": "C",
+   "topic": "17121 batch main polish",
+   "note": "random props"
+  },
+  "17152": {
+   "domain": "role",
+   "grade": "C",
+   "topic": "role breach",
+   "note": "cost nextLv*5000 hardcoded"
+  },
+  "17187": {
+   "domain": "shop",
+   "grade": "B",
+   "topic": "17187 one shop",
+   "note": "official shopfixed rows; daily state custom"
+  },
+  "17217": {
+   "domain": "quest",
+   "grade": "D",
+   "topic": "17217 recall accept/advance",
+   "note": "fixed success"
+  },
+  "17339": {
+   "domain": "role",
+   "grade": "C",
+   "topic": "resonance chain",
+   "note": "max 6 / cost 50003*1000*(chain+1) hardcoded"
+  },
+  "17360": {
+   "domain": "role",
+   "grade": "B",
+   "topic": "role level up",
+   "note": "uses official role exp/level tables; Save ignored"
+  },
+  "17415": {
+   "domain": "dungeon",
+   "grade": "C",
+   "topic": "17415 enter dungeon",
+   "note": "checks config id/records curInstId only; no unlock/stamina/team"
+  },
+  "17423": {
+   "domain": "inventory",
+   "grade": "B",
+   "topic": "17423 inventory list",
+   "note": "real saved items; subset of protocol fields; single-stack model"
+  },
+  "17463": {
+   "domain": "phantom",
+   "grade": "C",
+   "topic": "17463 calabash absorb",
+   "note": "uses calabash reward table but rarity*10 fallback heuristic"
+  },
+  "17476": {
+   "domain": "weapon",
+   "grade": "B",
+   "topic": "17476 weapon resonance",
+   "note": "weaponreson cost table; spends materials before gold check; Save ignored"
+  },
+  "17570": {
+   "domain": "inventory",
+   "grade": "C",
+   "topic": "17570 destroy item",
+   "note": "whole-stack heuristic only"
+  },
+  "17597": {
+   "domain": "inventory",
+   "grade": "C",
+   "topic": "17597 bag state",
+   "note": "custom bagState structure"
+  },
+  "17608": {
+   "domain": "quest",
+   "grade": "B",
+   "topic": "17608 submit awake node",
+   "note": "ChildQuest type checked; Awake condition type not enforced; save rollback"
+  },
+  "17907": {
+   "domain": "world",
+   "grade": "C",
+   "topic": "17907 teleport",
+   "note": "increments count only"
+  },
+  "18051": {
+   "domain": "quest",
+   "grade": "D",
+   "topic": "18051 request abandon failed node",
+   "note": "fixed success"
+  },
+  "18527": {
+   "domain": "weapon",
+   "grade": "D",
+   "topic": "18527 weapon interact",
+   "note": "fixed Q4n=0"
+  },
+  "18731": {
+   "domain": "social",
+   "grade": "C",
+   "topic": "18731 rogue buff list",
+   "note": "takes first 6 config rows / first 4 entries heuristic"
+  },
+  "18872": {
+   "domain": "dungeon",
+   "grade": "C",
+   "topic": "18872 leave dungeon",
+   "note": "only clears curInstId"
+  },
+  "19232": {
+   "domain": "gacha",
+   "grade": "C",
+   "topic": "19232 draw",
+   "note": "hardcoded rates/pity/pool maps, global 4-star candidates, no 4-star UP, Save ignored"
+  },
+  "19242": {
+   "domain": "weapon",
+   "grade": "B",
+   "topic": "19242 weapon level up",
+   "note": "official weapon level/exp tables; unknown material silently skipped; Save ignored"
+  },
+  "19323": {
+   "domain": "social",
+   "grade": "C",
+   "topic": "19323 friend action",
+   "note": "add/remove only; no mutual/request rules"
+  },
+  "19428": {
+   "domain": "quest",
+   "grade": "D",
+   "topic": "19428 recall NPC move end",
+   "note": "fixed success"
+  },
+  "19745": {
+   "domain": "world",
+   "grade": "C",
+   "topic": "19745 teleport reset",
+   "note": "sets position to origin"
+  },
+  "20227": {
+   "domain": "mail",
+   "grade": "B",
+   "topic": "20227 read mail",
+   "note": "official client state bits/error codes; custom mail config; Save ignored"
+  },
+  "20338": {
+   "domain": "social",
+   "grade": "D",
+   "topic": "20338 chat history",
+   "note": "fixed empty response"
+  },
+  "20682": {
+   "domain": "dungeon",
+   "grade": "D",
+   "topic": "20682 retry",
+   "note": "only returns current instId / fixed success"
+  },
+  "20767": {
+   "domain": "phantom",
+   "grade": "C",
+   "topic": "20767 phantom lock/discard",
+   "note": "simple flag toggle"
+  },
+  "20816": {
+   "domain": "mail",
+   "grade": "B",
+   "topic": "20816 favorite mail",
+   "note": "bit2 semantics from client; Save ignored"
+  },
+  "20817": {
+   "domain": "phantom",
+   "grade": "B",
+   "topic": "20817 calabash skin list",
+   "note": "reads config + ownership; Save ignored"
+  },
+  "21039": {
+   "domain": "phantom",
+   "grade": "C",
+   "topic": "21039 batch lock/discard",
+   "note": "simple batch flags"
+  },
+  "21223": {
+   "domain": "phantom",
+   "grade": "C",
+   "topic": "21223 vice prop polish",
+   "note": "uniform random props; no rarity/slot/weight/lock rules"
+  },
+  "21264": {
+   "domain": "gacha",
+   "grade": "D",
+   "topic": "21264 pool detail",
+   "note": "lvs empty array"
+  },
+  "21324": {
+   "domain": "inventory",
+   "grade": "D",
+   "topic": "21324 bag state reply",
+   "note": "fixed BEs=0"
+  },
+  "21361": {
+   "domain": "social",
+   "grade": "C",
+   "topic": "21361 paid goods list",
+   "note": "custom list; duplicate-item loop bug"
+  },
+  "21385": {
+   "domain": "weapon",
+   "grade": "B",
+   "topic": "21385 equip weapon",
+   "note": "owned weapon/role validation; custom slot0->1; Save ignored"
+  },
+  "21759": {
+   "domain": "quest",
+   "grade": "B",
+   "topic": "21759 submit node",
+   "note": "official quest tables + tree engine; approximated node semantics/conditions; save rollback"
+  },
+  "22235": {
+   "domain": "shop",
+   "grade": "D",
+   "topic": "22235 monthly card status",
+   "note": "read-only custom state; purchase/claim missing"
+  },
+  "22400": {
+   "domain": "phantom",
+   "grade": "B",
+   "topic": "22400 phantom skin equip",
+   "note": "validates phantomcustomizeitem ownership; Save ignored"
+  },
+  "22437": {
+   "domain": "role",
+   "grade": "C",
+   "topic": "role list",
+   "note": "minimal list; missing official progression data"
+  },
+  "22639": {
+   "domain": "role",
+   "grade": "C",
+   "topic": "role favor/list",
+   "note": "mostly empty derived fields"
+  },
+  "22643": {
+   "domain": "world",
+   "grade": "B",
+   "topic": "22643 scene query",
+   "note": "returns saved scene id only"
+  },
+  "22649": {
+   "domain": "social",
+   "grade": "D",
+   "topic": "22649 battle pass state",
+   "note": "fixed false/0/empty fields"
+  },
+  "22706": {
+   "domain": "inventory",
+   "grade": "B",
+   "topic": "22706 inventory view",
+   "note": "real saved items; alternate subset"
+  },
+  "22737": {
+   "domain": "world",
+   "grade": "C",
+   "topic": "22737 area change",
+   "note": "writes arbitrary areaId with no existence/unlock check"
+  },
+  "23000": {
+   "domain": "quest",
+   "grade": "D",
+   "topic": "23000 quest resource confirm",
+   "note": "fixed success"
+  },
+  "23144": {
+   "domain": "world",
+   "grade": "C",
+   "topic": "23144 set formation",
+   "note": "stores arbitrary team array with length <=10 only"
+  },
+  "23383": {
+   "domain": "social",
+   "grade": "C",
+   "topic": "23383 friend list",
+   "note": "custom social JSON; no official friend lifecycle"
+  },
+  "23749": {
+   "domain": "quest",
+   "grade": "C",
+   "topic": "23749 deter flag",
+   "note": "custom bool state; official rule unverified"
+  },
+  "23960": {
+   "domain": "mail",
+   "grade": "B",
+   "topic": "23960 delete mail",
+   "note": "client contract collection; Save ignored"
+  },
+  "24025": {
+   "domain": "phantom",
+   "grade": "C",
+   "topic": "24025 phantom manage list",
+   "note": "derived simplified list"
+  },
+  "24954": {
+   "domain": "inventory",
+   "grade": "C",
+   "topic": "24954 phantom list",
+   "note": "minimal fields / empty arrays"
+  },
+  "25017": {
+   "domain": "weapon",
+   "grade": "C",
+   "topic": "25017 weapon skin check",
+   "note": "ownership check only"
+  },
+  "25069": {
+   "domain": "gacha",
+   "grade": "C",
+   "topic": "25069 gacha info",
+   "note": "hardcoded pools 38 list/time windows/rate text; merged config"
+  },
+  "25130": {
+   "domain": "phantom",
+   "grade": "C",
+   "topic": "25130 auto equip",
+   "note": "rarity/level sort heuristic"
+  },
+  "25258": {
+   "domain": "quest",
+   "grade": "B",
+   "topic": "25258 accept focus wait",
+   "note": "starts READY quest; save rollback"
+  },
+  "25405": {
+   "domain": "inventory",
+   "grade": "C",
+   "topic": "25405 bag gift preview",
+   "note": "arbitrary first 30 inventory entries"
+  },
+  "25485": {
+   "domain": "dungeon",
+   "grade": "C",
+   "topic": "25485 dungeon reward claim",
+   "note": "records claimed ids; no reward grant"
+  },
+  "25608": {
+   "domain": "phantom",
+   "grade": "B",
+   "topic": "25608 equip phantom",
+   "note": "owned role/phantom + slot 1..5; custom equipped map; Save ignored"
+  },
+  "25622": {
+   "domain": "phantom",
+   "grade": "C",
+   "topic": "25622 main prop polish",
+   "note": "uniform random prop; no weights/cost rules"
+  },
+  "25666": {
+   "domain": "phantom",
+   "grade": "B",
+   "topic": "25666 phantom upgrade",
+   "note": "official phantom exp/level tables + quality cap; Save ignored"
+  },
+  "25868": {
+   "domain": "role",
+   "grade": "C",
+   "topic": "skill upgrade",
+   "note": "max 10 / cost 100*(lv+1) / skill points=role level hardcoded"
+  },
+  "25878": {
+   "domain": "quest",
+   "grade": "B",
+   "topic": "25878 recall track",
+   "note": "fixed to official LM0 field; save rollback"
+  },
+  "25904": {
+   "domain": "dungeon",
+   "grade": "C",
+   "topic": "25904 settle",
+   "note": "entry+300ms cooldown only; random global dropunit rewards/random score"
+  },
+  "26204": {
+   "domain": "phantom",
+   "grade": "C",
+   "topic": "26204 identify phantom",
+   "note": "flags/count only; no real identification rule"
+  },
+  "26395": {
+   "domain": "inventory",
+   "grade": "D",
+   "topic": "26395 item action ack",
+   "note": "fixed G9n=0"
+  },
+  "26576": {
+   "domain": "inventory",
+   "grade": "C",
+   "topic": "26576 destroy preview",
+   "note": "client-count heuristic; official preview formula absent"
+  },
+  "26774": {
+   "domain": "quest",
+   "grade": "B",
+   "topic": "26774 track quest",
+   "note": "official B5n/fHn fields; save rollback"
+  },
+  "27030": {
+   "domain": "quest",
+   "grade": "B",
+   "topic": "27030 give up",
+   "note": "state deleted + tree removed; save rollback"
+  },
+  "27203": {
+   "domain": "phantom",
+   "grade": "C",
+   "topic": "27203 batch refine",
+   "note": "only increments refined count up to 5"
+  },
+  "27225": {
+   "domain": "world",
+   "grade": "D",
+   "topic": "27225 navigation",
+   "note": "empty array fixed"
+  },
+  "27251": {
+   "domain": "phantom",
+   "grade": "C",
+   "topic": "27251 phantom manage config",
+   "note": "stores arbitrary config blob"
+  },
+  "27457": {
+   "domain": "world",
+   "grade": "C",
+   "topic": "27457 save position/role",
+   "note": "trusts client pos/rotation and role ownership only"
+  },
+  "27489": {
+   "domain": "phantom",
+   "grade": "B",
+   "topic": "27489 calabash skin equip",
+   "note": "skin ownership validation; Save ignored"
+  },
+  "27747": {
+   "domain": "phantom",
+   "grade": "C",
+   "topic": "27747 refine phantom",
+   "note": "marks discarded + generic counts only"
+  },
+  "28078": {
+   "domain": "shop",
+   "grade": "B",
+   "topic": "28078 buy",
+   "note": "official price/limit rows; duplicate-role compensation incomplete; Save ignored; UTC reset"
+  },
+  "28280": {
+   "domain": "quest",
+   "grade": "C",
+   "topic": "28280 red dot",
+   "note": "stores redDots map; no official red-dot condition computation"
+  },
+  "28824": {
+   "domain": "weapon",
+   "grade": "C",
+   "topic": "28824 weapon skin list",
+   "note": "simplified skin list fields"
+  },
+  "28901": {
+   "domain": "inventory",
+   "grade": "C",
+   "topic": "28901 weapon list",
+   "note": "simplified/guessed fields"
+  },
+  "29160": {
+   "domain": "gacha",
+   "grade": "D",
+   "topic": "29160 switch pool",
+   "note": "only stores lastPoolId"
+  },
+  "29283": {
+   "domain": "role",
+   "grade": "C",
+   "topic": "role attributes",
+   "note": "base*growth only; no weapon/echo/skill/chain/buff"
+  },
+  "29332": {
+   "domain": "inventory",
+   "grade": "D",
+   "topic": "29332 role gift",
+   "note": "fixed Q4n=1 (disabled)"
+  },
+  "29403": {
+   "domain": "phantom",
+   "grade": "C",
+   "topic": "29403 gift preview",
+   "note": "returns all owned phantoms, not official gift rule"
+  },
+  "29438": {
+   "domain": "role",
+   "grade": "C",
+   "topic": "role detail",
+   "note": "partial fields; final attributes = base*growth only"
+  },
+  "29540": {
+   "domain": "shop",
+   "grade": "B",
+   "topic": "29540 all shops",
+   "note": "official shopfixed rows; daily reset uses UTC not verified official timezone"
+  },
+  "29936": {
+   "domain": "quest",
+   "grade": "D",
+   "topic": "29936 abandon failed node",
+   "note": "fixed success"
+  }
+ }
+}

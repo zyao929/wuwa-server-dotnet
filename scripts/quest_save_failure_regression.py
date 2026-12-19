@@ -11,7 +11,11 @@ def player():
         "items": {"50001": {"count": 100, "uniqId": 1, "endTime": 0}},
         "roles": {"1402": {"roleId": 1402, "level": 1, "exp": 0, "breach": 0, "chain": 0, "skillTree": {}, "skills": {}, "favor": {}}},
         "weapons": {}, "phantoms": [], "gacha": {"pity5": 0, "pity4": 0, "guaranteed": False, "total": 0, "history": [], "byPool": {}},
-        "quests": {}, "activities": {},
+        "quests": {
+            "states": {"139000025": 1, "139000026": 2},
+            "trees": {"139000026": {"treeId": 2001, "owner": 0, "nodes": {"163": 2, "181": 2}, "child": {}}},
+            "nextTreeId": 2001, "tracked": 0, "focus": 0, "deter": False, "finishedChild": [], "redDots": {},
+        }, "activities": {},
     }
 def main():
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="wuwa_qsave_")); players = tmp / "players"; players.mkdir()
@@ -42,7 +46,15 @@ def main():
         print(r.stdout[-3000:]);
         if r.stderr: print(r.stderr[-1000:])
         saved = json.loads((players / "100000001.json").read_text())
-        print("saved tree ids:", list((saved.get("quests", {}).get("trees") or {}).keys()))
+        q = saved.get("quests", {})
+        st = q.get("states", {}); trees = q.get("trees") or {}
+        print("saved states:", st, "trees:", list(trees.keys()), "deter:", q.get("deter"), "redDots:", q.get("redDots"))
+        if r.returncode == 0:
+            if st.get("139000025") != 2 or st.get("139000026") != 4 or "139000026" in trees or "139000025" not in trees:
+                print("  FAIL saved-state verification after save-failure rollbacks"); return 1
+            tr25 = trees.get("139000025") or {}
+            if not any(v == 4 for v in (tr25.get("nodes") or {}).values()):
+                print("  FAIL 139000025 saved tree has no completed node"); return 1
         return r.returncode
     finally:
         srv.send_signal(signal.SIGTERM)

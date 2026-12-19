@@ -42,6 +42,8 @@ public static class LoginHttpServer
     private static readonly byte[] IndexIv = Convert.FromHexString("7e9adce65056003401eed8a6d11d89c5");
     private static JsonObject? _officialIndex;
     private static readonly object HttpGate = new();
+    private static readonly object LoginNonceGate = new();
+    private static readonly Dictionary<string, long> LoginNonces = new();
 
     private static string HostBase(GameRuntime rt) => $"http://{rt.Host}:{rt.HttpPort}";
 
@@ -126,15 +128,29 @@ public static class LoginHttpServer
         if (!string.IsNullOrEmpty(loginSecret))
         {
             var tsRaw = ctx.Request.Query["ts"].FirstOrDefault() ?? "";
+            var nonce = ctx.Request.Query["nonce"].FirstOrDefault() ?? "";
             var sign = ctx.Request.Query["sign"].FirstOrDefault() ?? "";
             if (!long.TryParse(tsRaw, out var ts)) { return new JsonObject { ["code"] = 401, ["success"] = false, ["msg"] = "invalid login ts" }; }
+            if (nonce.Length is < 8 or > 64 || !nonce.All(ch => char.IsLetterOrDigit(ch) || ch is '_' or '-'))
+                return new JsonObject { ["code"] = 401, ["success"] = false, ["msg"] = "invalid login nonce" };
             if (ts > 100000000000L) ts /= 1000;
             var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             if (Math.Abs(now - ts) > 300) { return new JsonObject { ["code"] = 401, ["success"] = false, ["msg"] = "login ts expired" }; }
-            var expect = Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(loginSecret), Encoding.UTF8.GetBytes(userId + "|" + tsRaw))).ToLowerInvariant();
+            // Signature binds userId, timestamp and one-time nonce; the nonce is recorded only after
+            // the signature verifies, and expired records are pruned. This is a custom optional login
+            // credential, not the official 3.8 account protocol.
+            var expect = Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(loginSecret), Encoding.UTF8.GetBytes(userId + "|" + tsRaw + "|" + nonce))).ToLowerInvariant();
             var got = sign.ToLowerInvariant();
             if (got.Length != expect.Length || !CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(got), Encoding.ASCII.GetBytes(expect)))
                 return new JsonObject { ["code"] = 401, ["success"] = false, ["msg"] = "invalid login signature" };
+            lock (LoginNonceGate)
+            {
+                foreach (var k in LoginNonces.Where(kv => kv.Value <= now).Select(kv => kv.Key).ToList()) LoginNonces.Remove(k);
+                var nonceKey = userId + "|" + nonce;
+                if (LoginNonces.ContainsKey(nonceKey))
+                    return new JsonObject { ["code"] = 401, ["success"] = false, ["msg"] = "login nonce replay" };
+                LoginNonces[nonceKey] = now + 300;
+            }
         }
         if (userId.Length is < 1 or > 32 || !userId.All(ch => char.IsLetterOrDigit(ch) || ch is '_' or '-'))
         {

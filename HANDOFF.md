@@ -35,8 +35,10 @@ python3 scripts/e2e_stress.py              # 13 项：生产模式登录→拉�
 python3 scripts/mail_regression.py          # 32 项：邮件 4 请求+3 推送、错误码、过期扫描；详见 docs/MAIL_SYSTEM.md
 python3 scripts/quest_regression.py         # 23 项：主线状态机/行为树/奖励/重启恢复；详见 docs/QUEST_SYSTEM.md
 python3 scripts/quest_save_failure_regression.py # 7 项：任务存档失败回滚/重试
-python3 scripts/login_hmac_regression.py    # 5 项：可选 HMAC 登录
-WUWA_SELFTEST_SEQ=1 dotnet bin/Release/net9.0/wuwa-server.dll # 23 项：Seq 窗口自测
+python3 scripts/login_hmac_regression.py    # 8 项：可选 HMAC 登录（含 nonce 重放）
+python3 scripts/feature_audit.py            # 全项目 A/B/C/D/E 统计（102 dedicated / 1222 skeleton）
+WUWA_SELFTEST_SEQ=1 dotnet bin/Release/net9.0/wuwa-server.dll  # 23 项：Seq 窗口自测
+WUWA_SELFTEST_WIRE=1 dotnet bin/Release/net9.0/wuwa-server.dll # 4 项：FrameParser CRC 模式自测
 python3 scripts/test_drop_rewards.py        # 40 项：掉落奖励包审计/递归/诊断；详见 docs/DROP_REWARD_AUDIT.md
 ```
 

@@ -233,11 +233,8 @@ public sealed class GameLink
             s.ReplayRejected++; ReplayRejected++;
             return;
         }
-        // Lock the CRC mode from the first frame: CRC-enabled clients must keep non-zero CRC for the
-        // session; clients with DisableCrc start with a zero CRC. Client evidence: Net.js reads the
-        // DisableCrc switch and passes it to KCP connect. Official server behavior is not yet verified.
-        if (s.FramesIn == 1 && Environment.GetEnvironmentVariable("WUWA_ALLOW_ZERO_CRC") != "1")
-            s.Parser.AcceptZeroCrc = f.Crc == 0;
+        // CRC mode is learned inside FrameParser.Push() per frame, so frames delivered in the same
+        // KCP chunk are checked in order; empty-payload CRC=0 never locks the session mode.
         byte[] plain;
         try { plain = s.OpenFrame(f); }
         catch (Exception e) { DecryptFail++; Log.Warn($"[link] decrypt fail msgId={f.MsgId}: {e.Message}"); return; }

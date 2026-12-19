@@ -133,3 +133,25 @@
 - `python3 scripts/test_drop_rewards.py` → **40/40**
 - 默认严格骨架模式已启用（未实现请求返回 Exception 帧）；`WUWA_LEGACY_SKELETON=1` 可回退。
 - 默认严格骨架下复跑原协议链路（Node 协议客户端 → dev 模式 C# 服务端，`WUWA_DEV_MODE=1 WUWA_DEV_TOKEN=tok WUWA_ENCRYPT_TYPE=0`）：enter-world 18/0、inventory 7/0、role 10/0、shop 9/0、social 6/0、task 8/0、world 7/0、dungeon 5/0、core-domains 17/0（全部退出码 0）。
+
+
+## 12. 第二轮复审整改实际运行（基于 24e4f6d 之后，2026-12-19）
+
+环境：Linux arm64 容器；构建 `DOTNET_gcServer=0 DOTNET_GCHeapHardLimit=0x40000000 /root/.dotnet/dotnet build -c Release --nologo` 退出码 0；最终发布产物 `./scripts/package_dist.sh` 退出码 0；以下均在最终 `dist/linux-arm64/wuwa-server` 上执行（`test_drop_rewards.py`/`feature_audit.py` 为文件/DB 审计脚本）。
+
+| 命令 | 退出码 | 实际结果 |
+|---|---:|---|
+| `WUWA_SELFTEST_SEQ=1 ./dist/linux-arm64/wuwa-server` | 0 | **23/23** |
+| `WUWA_SELFTEST_WIRE=1 ./dist/linux-arm64/wuwa-server` | 0 | **4/4**（批量 CRC 模式/空 payload/坏 CRC/legacy） |
+| `python3 scripts/security_regression.py` | 0 | **34/34** |
+| `python3 scripts/login_hmac_regression.py` | 0 | **8/8**（含 nonce 重放） |
+| `python3 scripts/quest_regression.py` | 0 | **17/17 + 6/6** |
+| `python3 scripts/quest_save_failure_regression.py` | 0 | **27/27**（覆盖 25258/21759/17608/15909/26774/25878/16174/15853/23749/28280/27030 的 Save 失败/重试与 15909 错误码） |
+| `python3 scripts/encryption_regression.py` | 0 | **5/5** |
+| `python3 scripts/mail_regression.py` | 0 | **30/30 + 2/2** |
+| `python3 scripts/e2e_stress.py` | 0 | **7/7 + 6/6** |
+| `python3 scripts/test_drop_rewards.py` | 0 | **40/40** |
+| `python3 scripts/feature_audit.py` | 0 | 口径校验通过：102 dedicated / 1222 skeleton；A0 B33 C51 D18 E0 |
+| 原协议链路 9 套（dev 模式，默认严格骨架） | 全 0 | enter-world 18/0、inventory 7/0、role 10/0、shop 9/0、social 6/0、task 8/0、world 7/0、dungeon 5/0、core-domains 17/0 |
+
+以上为本次实际运行结果；历史段落记录保留为仓库历史材料，不混入本次统计。

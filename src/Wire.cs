@@ -113,7 +113,14 @@ public sealed class FrameParser
     private byte[] _buf = new byte[4096];
     private int _len;
     public long Frames, CrcOk, CrcBad, BadResync;
-    public bool AcceptZeroCrc { get; set; } = true;
+    public const int CRC_UNKNOWN = 0, CRC_REQUIRED = 1, CRC_ZERO_MODE = 2;
+    // Mode is learned from the first frame with a non-empty payload:
+    //   - CRC=0            => client uses DisableCrc (zero-CRC mode)
+    //   - CRC==CRC32(body) => CRC-enabled mode
+    // Empty-payload frames have CRC32(empty)=0 and never lock the mode.
+    // This runs inside the per-frame loop so frames in the same Kcp.Recv() chunk are checked in order.
+    public int CrcMode { get; private set; } = CRC_UNKNOWN;
+    public bool LegacyAcceptAnyZeroCrc { get; set; } = Environment.GetEnvironmentVariable("WUWA_ALLOW_ZERO_CRC") == "1";
 
     public List<Frame> Push(ReadOnlySpan<byte> chunk)
     {
@@ -134,21 +141,38 @@ public sealed class FrameParser
             try { f = Wire.DecodeFrame(_buf.AsSpan(0, total)); }
             catch { DropFirst(); BadResync++; continue; }
             var real = Crc32.Compute(f.Payload);
-            if (f.Crc == 0)
+            var ok = false;
+            if (LegacyAcceptAnyZeroCrc)
             {
-                // CRC32 of an empty payload is 0, which is a valid checksum even for CRC-enabled
-                // clients; only non-empty zero-CRC frames indicate a client with DisableCrc.
-                if (!AcceptZeroCrc && f.Payload.Length != 0) { Consume(total); CrcBad++; continue; }
-                CrcOk++;
+                ok = f.Crc == 0 || f.Crc == real;
             }
-            else if (f.Crc != real)
+            else if (f.Payload.Length == 0)
+            {
+                // CRC32(empty)=0 is a valid checksum in every mode; never use it to infer the mode.
+                ok = f.Crc == 0;
+            }
+            else if (CrcMode == CRC_ZERO_MODE)
+            {
+                // DisableCrc clients send zero; accept a valid non-zero CRC too.
+                ok = f.Crc == 0 || f.Crc == real;
+            }
+            else if (CrcMode == CRC_REQUIRED)
+            {
+                ok = f.Crc != 0 && f.Crc == real;
+            }
+            else
+            {
+                if (f.Crc == 0) { CrcMode = CRC_ZERO_MODE; ok = true; }
+                else if (f.Crc == real) { CrcMode = CRC_REQUIRED; ok = true; }
+            }
+            if (!ok)
             {
                 // Integrity failure: drop the whole frame (the old Node server kept it).
                 CrcBad++;
                 Consume(total);
                 continue;
             }
-            else CrcOk++;
+            CrcOk++;
             Consume(total);
             Frames++;
             output.Add(f);
@@ -229,5 +253,60 @@ public sealed class SessionCipher
         var outBuf = (byte[])buf.Clone();
         outBuf[p] ^= _key[(int)(seq % 32u)];
         return outBuf;
+    }
+}
+
+
+/// <summary>Self-test for FrameParser CRC mode learning across frames in one chunk.</summary>
+public static class WireCrcSelfTest
+{
+    static byte[] Cat(params byte[][] parts)
+    {
+        var total = parts.Sum(p => p.Length);
+        var b = new byte[total]; var o = 0;
+        foreach (var p in parts) { Buffer.BlockCopy(p, 0, b, o, p.Length); o += p.Length; }
+        return b;
+    }
+    public static int Run()
+    {
+        int pass = 0, fail = 0;
+        void Check(string name, bool ok)
+        {
+            if (ok) { pass++; Console.WriteLine($"  ok   {name}"); }
+            else { fail++; Console.WriteLine($"  FAIL {name}"); }
+        }
+        var p1 = new byte[] { 1, 2, 3 };
+        var p2 = new byte[] { 4, 5, 6, 7 };
+        // Batch: first frame CRC-enabled, second frame non-empty zero CRC -> second must be dropped by same Push call.
+        var a = new FrameParser();
+        var chunkA = Cat(
+            Wire.EncodeFrame(Wire.TYPE_REQUEST, 1, 1, 22643, p1),
+            Wire.EncodeFrame(Wire.TYPE_REQUEST, 2, 2, 22643, p2, crcForce: 0));
+        var outA = a.Push(chunkA);
+        Check("batch: non-empty CRC frame then zero-CRC frame in same chunk -> only first accepted", outA.Count == 1 && a.CrcMode == FrameParser.CRC_REQUIRED && a.CrcBad == 1);
+        // Empty payload CRC=0 must not lock mode; next non-empty zero-CRC frame switches to zero mode in same chunk.
+        var b = new FrameParser();
+        var chunkB = Cat(
+            Wire.EncodeFrame(Wire.TYPE_REQUEST, 1, 1, 22643, Array.Empty<byte>()),
+            Wire.EncodeFrame(Wire.TYPE_REQUEST, 2, 2, 17423, p1, crcForce: 0),
+            Wire.EncodeFrame(Wire.TYPE_REQUEST, 3, 3, 17423, p2, crcForce: 0));
+        var outB = b.Push(chunkB);
+        Check("empty-payload CRC=0 does not lock mode; following non-empty zero-CRC sets zero mode", outB.Count == 3 && b.CrcMode == FrameParser.CRC_ZERO_MODE && b.CrcBad == 0);
+        // Required mode accepts empty payload CRC=0 and valid non-empty CRC, rejects bad CRC.
+        var c = new FrameParser();
+        var okc = c.Push(Cat(
+            Wire.EncodeFrame(Wire.TYPE_REQUEST, 1, 1, 22643, p1),
+            Wire.EncodeFrame(Wire.TYPE_REQUEST, 2, 2, 17423, Array.Empty<byte>()),
+            Wire.EncodeFrame(Wire.TYPE_REQUEST, 3, 3, 17423, p2)));
+        var badc = c.Push(Wire.EncodeFrame(Wire.TYPE_REQUEST, 4, 4, 17423, p2, crcForce: 123));
+        Check("required mode: empty payload CRC=0 and valid frames accepted, bad CRC dropped", okc.Count == 3 && badc.Count == 0 && c.CrcBad == 1);
+        // Legacy override accepts zero CRC even after required mode.
+        var d = new FrameParser { LegacyAcceptAnyZeroCrc = true };
+        var outD = d.Push(Cat(
+            Wire.EncodeFrame(Wire.TYPE_REQUEST, 1, 1, 22643, p1),
+            Wire.EncodeFrame(Wire.TYPE_REQUEST, 2, 2, 17423, p2, crcForce: 0)));
+        Check("legacy WUWA_ALLOW_ZERO_CRC mode accepts zero CRC", outD.Count == 2 && d.CrcBad == 0);
+        Console.WriteLine($"[wire-crc-selftest] {pass} 通过 / {fail} 失败");
+        return fail == 0 ? 0 : 1;
     }
 }

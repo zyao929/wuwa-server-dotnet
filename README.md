@@ -240,7 +240,12 @@ curl -X POST http://127.0.0.1:5500/admin/mail/send \
 - Seq 防重放修复：仅 Int32Max 回绕、拒绝 Seq=0、前向跳变上限（待官方验证）、64 帧窗口边界自测 `WUWA_SELFTEST_SEQ=1`（23/23）。
 - 任务节点校验与全任务接口存档回滚；新增 `scripts/quest_save_failure_regression.py`（7/7）、`scripts/login_hmac_regression.py`（5/5）；安全回归 34/34。
 - 默认严格骨架：未实现接口返回 Exception 帧，`WUWA_LEGACY_SKELETON=1` 可回退旧默认/回显；可选 `WUWA_LOGIN_SECRET` HMAC 登录；CRC 模式按会话首帧锁定，`WUWA_ALLOW_ZERO_CRC=1` 回退。
-- 详情见 [docs/AUDIT_REMEDIATION.md](docs/AUDIT_REMEDIATION.md)、[docs/SECURITY_AES_ASSESSMENT.md](docs/SECURITY_AES_ASSESSMENT.md)。
+- 详情见 [docs/AUDIT_REMEDIATION.md](docs/AUDIT_REMEDIATION.md)、[docs/SECURITY_AES_ASSESSMENT.md](docs/SECURITY_AES_ASSESSMENT.md)、[docs/FEATURE_AUDIT_3_8.md](docs/FEATURE_AUDIT_3_8.md)。
+
+## 六点八、全项目 3.8 LIVE 行为审计
+
+- [docs/FEATURE_AUDIT_3_8.md](docs/FEATURE_AUDIT_3_8.md) 与 `data/feature_audit_3_8.json`：1324 协议映射 / 102 dedicated（A0 B33 C51 D18 E0）/ 1222 skeleton D；官服一致比例 0.00%。
+- 复算脚本：`python3 scripts/feature_audit.py`。
 
 ## 七、已知边界
 

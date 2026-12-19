@@ -14,12 +14,13 @@
 
 - AES-256-ECB 无 IV/nonce、无完整性标签；XOR 流仅依赖 `seq` 明文；CRC32 不是 keyed MAC。
 - 攻击者即使不知道 key，也可以在不知道明文的情况下翻转密文位并重新计算 CRC32；AES-ECB 还允许块重排/块替换（相同明文块得到相同密文）。在拿到握手 112 的 `Z4n` 时（当前 112 中 `Z4n` 明文携带，属于客户端契约），知道 key 即可伪造任意帧。
+- **共享密钥不等于可信身份**：111/112 的 `Z4n` 是服务端下发给客户端（明文在 112）的传输加密密钥，任何能发起/观察握手的客户端都能获得；它只能提供信道加密，不能证明客户端/账号身份。HTTP `/api/login` 的 userId 也是客户端自报；可选 `WUWA_LOGIN_SECRET` HMAC 只是服务端与启动器/share secret 的共享密钥认证，并非官方账号票据体系。
 - 现有 64 帧 Seq 滑动窗口只能防重放，不等于消息认证（攻击者可直接用新的 Seq）。
 
 ## 本轮在不改客户端协议前提下的改进
 
 1. `FrameParser` 对空 payload 的 CRC=0 视为合法（CRC32(empty)=0），避免误拒正常空请求（如 17423/22643）。
-2. `GameLink` 在会话首帧锁定 CRC 模式：首帧 CRC 非 0 则后续非空 frame 必须带正确非 0 CRC；首帧为 0 则允许零 CRC。设置 `WUWA_ALLOW_ZERO_CRC=1` 可回退到旧的始终接受零 CRC 行为。该锁定基于客户端 `DisableCrc` 配置推断，**官方服务端行为待官方抓包验证**。
+2. CRC 模式由 `FrameParser.Push` 在**逐帧解析循环内**判定（修复首帧/批量 chunk 时序）：首个非空 payload 帧 CRC=0 进入零 CRC 模式，首个非空 payload 帧合法非 0 CRC 进入 CRC 模式；空 payload 的 CRC32(empty)=0 合法且不锁定模式；同批 chunk 后续非空零 CRC 帧按已确定模式校验。设置 `WUWA_ALLOW_ZERO_CRC=1` 可回退旧行为。仍标记**官方服务端 CRC 切换行为待翻包验证**。
 3. `Session.AcceptSeq`: 拒绝 Seq=0；64 帧窗口边界修正；只有 `RecvSeqMax==0x7FFFFFFF` 时允许回绕到小 Seq；前向跳变上限 1,000,000（安全上限，待官方确认，用于防止伪造远未来 Seq 重置窗口）；首帧任意非 0 Seq 接受（兼容新会话/重连）。
 4. 不修改 111/112 字段、不修改 AES/XOR、不添加 HMAC 到线上帧，保持 3.8 LIVE 客户端兼容。
 
