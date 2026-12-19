@@ -1,0 +1,53 @@
+# Unreal Package 3.8.1 parser audit run log
+environment=Linux aarch64 container; .NET SDK 9.0.321 at /root/.dotnet/dotnet; Python 3.12.3 with Pillow 13.0.0
+# Why the first invocation failed:
+#   `dotnet --info` -> bash: dotnet: command not found (PATH lacks /root/.dotnet)
+#   `/root/.dotnet/dotnet --version` without GC env -> "GC heap initialization failed with error 0x8007000E / Failed to create CoreCLR"
+# Fix: use /root/.dotnet/dotnet with DOTNET_gcServer=0 DOTNET_GCHeapHardLimit=0x40000000 (documented in repository README).
+sdk_version=9.0.321
+main_build_command=DOTNET_gcServer=0 DOTNET_GCHeapHardLimit=0x40000000 /root/.dotnet/dotnet build -c Release --no-restore
+main_build_exit=0
+test_command=DOTNET_gcServer=0 DOTNET_GCHeapHardLimit=0x40000000 /root/.dotnet/dotnet run --project tests/UnrealPackageTests/UnrealPackageTests.csproj -c Release -- --report-json data/baseline_provenance/unreal_package_3_8_1/test_results.json
+test_exit=0
+test_summary=total=22 passed=22 failed=0
+audit_command=DOTNET_gcServer=0 DOTNET_GCHeapHardLimit=0x40000000 /root/.dotnet/dotnet run --project tools/UnrealPackageAudit/UnrealPackageAudit.csproj -c Release -- --extract-dir /root/游戏/apk38_20261219 --report-json data/baseline_provenance/unreal_package_3_8_1/report.json --report-md docs/UNREAL_PACKAGE_3_8_1_PARSING.md --png-dir data/baseline_provenance/unreal_package_3_8_1/png --test-summary data/baseline_provenance/unreal_package_3_8_1/test_results.json
+audit_exit=0
+audit_samples=4
+audit_classification=A:4 B:0 C:0 D:0 E:0
+engine_evidence=libUE4.so contains "UnrealEngine-4.26.2" 5 times (excerpt recorded in report.json)
+external_image_validation=Pillow opened all 4 exported PNGs with matching width/height and RGBA mode (per-sample validation.externalPillowValidation=true)
+
+# Verbose test output:
+repoRoot=/root/游戏/wuwa-server-dotnet
+fixtureUasset=/root/游戏/wuwa-server-dotnet/tests/Fixtures/T_StoryPhoto_R0126_a.uasset
+fixtureUexp=/root/游戏/wuwa-server-dotnet/tests/Fixtures/T_StoryPhoto_R0126_a.uexp
+PASS 01_RealPackage_SummaryFields
+PASS 02_RealPackage_NameMap
+PASS 03_RealPackage_ImportMap
+PASS 04_RealPackage_ExportMap
+PASS 05_RealPackage_Properties
+PASS 06_RealTexture2D_PlatformAndDecode
+PASS 07_RealTexture2D_PillowOpenAndDimensions
+PASS 08_InvalidMagic
+PASS 09_TruncatedFile
+PASS 10_InvalidNameCount
+PASS 11_NameOffsetOutOfBounds
+PASS 12_ExportOffsetOutOfBounds
+PASS 13_SerialSizeOutOfBounds
+PASS 14_InvalidImportExportReference
+PASS 15_WrongVersionField
+PASS 16_MissingUexp
+PASS 17_MissingUbulk
+PASS 18_SyntheticValidPackage_StructureAndProperty
+PASS 19_SyntheticUnknownPropertyType_StopsSafely
+PASS 20_SyntheticUtf16Name
+PASS 21_SyntheticPropertyTypes
+PASS 22_ReportJson_RoundTrip
+TEST_SUMMARY total=22 passed=22 failed=0
+
+# Verbose audit output:
+A Client/Content/Aki/UI/UIResources/Common/Image/Archive/T_StoryPhoto_R0126_a.uasset summary=Parsed names=37 imports=3 exports=1 props=11 unknownProps=0 bulk=Parsed texDecode=Decoded
+A Client/Content/Aki/UI/UIResources/Common/Image/Archive/T_StoryPhoto_R0126_b.uasset summary=Parsed names=37 imports=3 exports=1 props=11 unknownProps=0 bulk=Parsed texDecode=Decoded
+A Client/Content/Aki/UI/UIResources/Common/Image/BgScene/03_2/T_M3_5_07_p1.uasset summary=Parsed names=37 imports=3 exports=1 props=11 unknownProps=0 bulk=Parsed texDecode=Decoded
+A Client/Content/Aki/UI/UIResources/UiTask/Image/Chapter003/T_QuestTree_Chapter3_312000_F_Large.uasset summary=Parsed names=37 imports=3 exports=1 props=11 unknownProps=0 bulk=Parsed texDecode=Decoded
+wrote data/baseline_provenance/unreal_package_3_8_1/report.json and docs/UNREAL_PACKAGE_3_8_1_PARSING.md

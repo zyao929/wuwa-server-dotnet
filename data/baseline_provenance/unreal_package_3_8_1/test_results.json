@@ -1,0 +1,98 @@
+{
+  "schema": "unreal_package_tests.v1",
+  "total": 22,
+  "passed": 22,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "01_RealPackage_SummaryFields",
+      "status": "passed"
+    },
+    {
+      "name": "02_RealPackage_NameMap",
+      "status": "passed"
+    },
+    {
+      "name": "03_RealPackage_ImportMap",
+      "status": "passed"
+    },
+    {
+      "name": "04_RealPackage_ExportMap",
+      "status": "passed"
+    },
+    {
+      "name": "05_RealPackage_Properties",
+      "status": "passed"
+    },
+    {
+      "name": "06_RealTexture2D_PlatformAndDecode",
+      "status": "passed"
+    },
+    {
+      "name": "07_RealTexture2D_PillowOpenAndDimensions",
+      "status": "passed"
+    },
+    {
+      "name": "08_InvalidMagic",
+      "status": "passed"
+    },
+    {
+      "name": "09_TruncatedFile",
+      "status": "passed"
+    },
+    {
+      "name": "10_InvalidNameCount",
+      "status": "passed"
+    },
+    {
+      "name": "11_NameOffsetOutOfBounds",
+      "status": "passed"
+    },
+    {
+      "name": "12_ExportOffsetOutOfBounds",
+      "status": "passed"
+    },
+    {
+      "name": "13_SerialSizeOutOfBounds",
+      "status": "passed"
+    },
+    {
+      "name": "14_InvalidImportExportReference",
+      "status": "passed"
+    },
+    {
+      "name": "15_WrongVersionField",
+      "status": "passed"
+    },
+    {
+      "name": "16_MissingUexp",
+      "status": "passed"
+    },
+    {
+      "name": "17_MissingUbulk",
+      "status": "passed"
+    },
+    {
+      "name": "18_SyntheticValidPackage_StructureAndProperty",
+      "status": "passed"
+    },
+    {
+      "name": "19_SyntheticUnknownPropertyType_StopsSafely",
+      "status": "passed"
+    },
+    {
+      "name": "20_SyntheticUtf16Name",
+      "status": "passed"
+    },
+    {
+      "name": "21_SyntheticPropertyTypes",
+      "status": "passed"
+    },
+    {
+      "name": "22_ReportJson_RoundTrip",
+      "status": "passed"
+    }
+  ],
+  "command": "tests/UnrealPackageTests (net9.0, console runner)",
+  "exitCode": 0
+}
