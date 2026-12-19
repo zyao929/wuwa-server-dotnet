@@ -1,0 +1,198 @@
+{
+    "default": {
+        "CdnEvalCfg": {
+            "Broadband": {
+                "Shuffle": false,
+                "EvalTime": 3,
+                "SkipSize": 180
+            },
+            "Cellular": {
+                "Shuffle": false,
+                "EvalTime": 3,
+                "SkipSize": 90
+            }
+        },
+        "CdnScoreCfg": {
+            "UsedCandidate": "legacy_linear",
+            "Candidates": [
+                {
+                    "Name": "legacy_linear",
+                    "Steps": [
+                        {
+                            "Let": "speedScore",
+                            "Op": "mul",
+                            "A": "speed",
+                            "B": 1
+                        },
+                        {
+                            "Let": "priceCost",
+                            "Op": "mul",
+                            "A": "weight",
+                            "B": 1
+                        },
+                        {
+                            "Let": "score",
+                            "Op": "sub",
+                            "A": "speedScore",
+                            "B": "priceCost"
+                        }
+                    ],
+                    "Output": "score",
+                    "Order": "desc"
+                }
+            ]
+        },
+        "CdnUrl": [
+            {
+                "url": "https://cdn-huoshan-cn-mc.aki-game.com/prod/client/",
+                "weight": "1677"
+            },
+            {
+                "url": "https://cdn-qcloud-cn-mc.aki-game.com/prod/client/",
+                "weight": "7031"
+            },
+            {
+                "url": "https://cdn-aliyun-cn-mc.aki-game.com/prod/client/",
+                "weight": "8714"
+            }
+        ],
+        "SecondaryUrl": [],
+        "PriceRatio": 1,
+        "SpeedRatio": 1,
+        "GachaUrl": {
+            "GachaRecord": "https://aki-gm-resources.aki-game.com",
+            "GachaPoolDetail": "https://aki-gm-resources.aki-game.com"
+        },
+        "LogReport": {
+            "name": "aki-upload-log-1319073642",
+            "region": "ap-shanghai"
+        },
+        "PackageUpdateDescUrl": {
+            "MainUrl": "https://aki-gm-resources-back.aki-game.com/force_update/UpdateDesc.html",
+            "SubUrl": "https://aki-gm-resources-back-huoshan.aki-game.com/force_update/UpdateDesc.html"
+        },
+        "ParallelPackageDescUrl": {
+            "MainUrl": "https://aki-gm-resources-back.aki-game.com/force_update/OptionalUpdate.json",
+            "SubUrl": "https://aki-gm-resources-back-huoshan.aki-game.com/force_update/OptionalUpdate.json"
+        },
+        "PackageUpdateUrl": {
+            "MainUrl": "https://aki-gm-resources-back.aki-game.com/force_update/UpdateJs.html",
+            "SubUrl": "https://aki-gm-resources-back-huoshan.aki-game.com/force_update/UpdateJs.html"
+        },
+        "TDCfg": {
+            "AppID": "7be70c9c181f4fa8bc013e9b89d2b63b",
+            "URL": "http://cn-datareceiver.aki-game.com"
+        },
+        "KDCfg": {
+            "AppID": "7be70c9c181f4fa8bc013e9b89d2b63b",
+            "URL": "https://aki-cn-sdklog.kurogames.com"
+        },
+        "GmOpen": false,
+        "RptOpen": false,
+        "IosAuditFirstDownloadTip": false,
+        "SDKEnvironment": {
+            "PS5": "Product"
+        },
+        "NoticeUrl": "https://aki-gm-resources-back.aki-game.com",
+        "MixUri": "kbPMKpDKmsKhEOtqa6C87q4MzxVaWQmc",
+        "ResUri": "kbPMKpDKmsKhEOtqa6C87q4MzxVaWQmc",
+        "ServerTimeUrl": [
+            "https://st-sh1.aki-game.com/current_time",
+            "https://st-sh2.aki-game.com/current_time",
+            "https://st-sh3.aki-game.com/current_time"
+        ],
+        "GrayBox": {
+            "Items": [
+                {
+                    "Name": "TestBox1",
+                    "Divisor": 100,
+                    "Left": 0,
+                    "Right": 20
+                },
+                {
+                    "Name": "OptionalResourceDownloadGrayBox",
+                    "Divisor": 100000,
+                    "Left": 0,
+                    "Right": 100000
+                },
+                {
+                    "Name": "ClearVideoResGrayBox",
+                    "Divisor": 100000,
+                    "Left": 0,
+                    "Right": 100000
+                }
+            ]
+        },
+        "LoginServers": [
+            {
+                "LoginUrl": [
+                    "https://login1-sh.aki-game.com",
+                    "https://login2-sh.aki-game.com",
+                    "https://login3-sh.aki-game.com"
+                ],
+                "PingUrl": "43.145.21.251",
+                "id": "76402e5b20be2c39f095a152090afddc",
+                "ip": "https://login1-sh.aki-game.com",
+                "name": "鸣潮"
+            }
+        ],
+        "UdpDelay": {
+            "CN": {
+                "Probe": [
+                    {
+                        "ip": "123.206.125.173",
+                        "port": 13100
+                    },
+                    {
+                        "ip": "2402:4e00:140c:7401:6:495b:8228:1de9",
+                        "port": 13100
+                    }
+                ],
+                "ProbeInterval": 60,
+                "ProbeOpen": false
+            }
+        },
+        "UdpPort": [
+            13100,
+            13101,
+            13102,
+            13103,
+            13104,
+            13105,
+            13106,
+            13107,
+            13108,
+            13109,
+            13110,
+            13111,
+            13112,
+            13113,
+            13114,
+            13115,
+            23100,
+            23101,
+            23102,
+            23103,
+            23104,
+            23105,
+            23106,
+            23107,
+            23108,
+            23109,
+            23110,
+            23111,
+            23112,
+            23113,
+            23114,
+            23115
+        ],
+        "PrivateServers": {
+            "enable": false,
+            "serverUrl": ""
+        }
+    },
+    "p1": {
+        "IosAuditFirstDownloadTip": false
+    },
+    "ModifyTime": 1794212845
+}
