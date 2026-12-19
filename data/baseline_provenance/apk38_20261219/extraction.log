@@ -1,0 +1,23 @@
+# apk38_20261219 extraction log
+APK_SOURCE=provided attachment base(1).apk (verbatim; not committed; extracted root ../apk38_20261219)
+APK_SHA256=f2ac815e7db8e781b0acee4e0347b4f927dea329841feff1c93c4dee5f495c77
+APK_SIZE=1396149288
+package=com.kurogame.mingchao
+versionName=3.8.1
+versionCode=183728904
+OBB_SHA256=36fd0c626fd7a19894bda4f48ecc98ead75a1bfefbc458495ad82286c4551110
+pak_manifest_sha1_all_match=True
+js_tree_identical_to_existing_client38=True
+
+[paks]
+pakchunk0-Android_ASTC.pak size=129749315 sha1=8E714B28DBE027E3176CDF129756C6C5EFCA327A dirs=930 files=8161 ok=8145 failed=16 status=partial
+pakchunk0optional-Android_ASTC.pak size=766895 sha1=D10DA4DA60F74271FC74D2A8B7D654F76AEE0EEF dirs=1 files=2 ok=2 failed=0 status=ok
+pakchunk1-Android_ASTC.pak size=211976792 sha1=7A8E977B0FD653A0C95886036A4CDBE3A251F6C1 dirs=349 files=3401 ok=3338 failed=63 status=partial
+pakchunk106-Android_ASTC.pak size=7197961 sha1=1FD075245D976C5F66C8E84CA8149A1FD5C8A930 dirs=None files=None ok=0 failed=None status=index_parse_failed
+pakchunk113-Android_ASTC.pak size=72633197 sha1=FC53BF5C4BFD82A9961C12D0EC15630EFD364FF6 dirs=None files=None ok=0 failed=None status=index_parse_failed
+pakchunk23-Android_ASTC.pak size=808038055 sha1=36677DFC31F06E27ADC8D911F18097203DF1CAC7 dirs=1628 files=51427 ok=51239 failed=188 status=partial
+pakchunk3-Android_ASTC.pak size=25490795 sha1=2B27A945A7F524B91A109967226DCE1AE81B6DA0 dirs=2094 files=20814 ok=20814 failed=0 status=ok
+
+[commands]
+python3 extract_pak_direct.py <obb> <pak> <out>
+PAK decoder based on extract_pak38.py (KEY from APK libUE4.so; ooz_wrapper/libooz.so for Oodle)
