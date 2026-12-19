@@ -1,0 +1,245 @@
+{
+ "generatedAt": "2026-12-19T01:47:27.089962+00:00",
+ "apk": {
+  "copyNote": "verbatim read-only attachment; extracted without modifying attachment",
+  "size": 1396149288,
+  "sha256": "f2ac815e7db8e781b0acee4e0347b4f927dea329841feff1c93c4dee5f495c77",
+  "package": "com.kurogame.mingchao",
+  "versionName": "3.8.1",
+  "versionCode": 183728904,
+  "platformBuildVersionCode": 36,
+  "platformBuildVersionName": "16",
+  "obi": {
+   "path": "assets/main.obb.png",
+   "size": 1255943523,
+   "sha256": "36fd0c626fd7a19894bda4f48ecc98ead75a1bfefbc458495ad82286c4551110",
+   "entries": 27
+  },
+  "multidex_git": "ce3551a92c8cf91f925232f93a88b3048fecd9ac",
+  "uenCommandLine": "../../../Client/Client.uproject",
+  "top_entries": 2613,
+  "source": "provided attachment base(1).apk (verbatim; full extracted tree is in ../apk38_20261219; APK file not committed)"
+ },
+ "extracted": {
+  "apk_dir": "apk",
+  "obb_dir": "obb",
+  "pak_dir": "paks",
+  "manifest": "../apk38_20261219/extraction_manifest.json",
+  "log": "../apk38_20261219/extraction.log"
+ },
+ "pak_manifest_sha1_all_match": true,
+ "pak_manifest_text": "pakchunk0-Android_ASTC.pak,8E714B28DBE027E3176CDF129756C6C5EFCA327A\npakchunk0optional-Android_ASTC.pak,D10DA4DA60F74271FC74D2A8B7D654F76AEE0EEF\npakchunk1-Android_ASTC.pak,7A8E977B0FD653A0C95886036A4CDBE3A251F6C1\npakchunk106-Android_ASTC.pak,1FD075245D976C5F66C8E84CA8149A1FD5C8A930\npakchunk113-Android_ASTC.pak,FC53BF5C4BFD82A9961C12D0EC15630EFD364FF6\npakchunk23-Android_ASTC.pak,36677DFC31F06E27ADC8D911F18097203DF1CAC7\npakchunk3-Android_ASTC.pak,2B27A945A7F524B91A109967226DCE1AE81B6DA0\n",
+ "paks": [
+  {
+   "name": "pakchunk0-Android_ASTC.pak",
+   "path": "obb/Client/Content/Paks/pakchunk0-Android_ASTC.pak",
+   "size": 129749315,
+   "sha256": "33f80a3b1eeb2dedb0ad68c3c50f9617690d1f1e55deca646a517ede8cbe699e",
+   "sha1": "8E714B28DBE027E3176CDF129756C6C5EFCA327A",
+   "directory_count": 930,
+   "declared_files": 8161,
+   "extracted_files": 8145,
+   "write_ok": 8145,
+   "write_bytes": "93.4 MB",
+   "failed": 16,
+   "unknown_compression": 0,
+   "status": "partial",
+   "log": "extract_pakchunk0-Android_ASTC.log",
+   "error_samples": [
+    "ERR Client/Config/DefaultDeviceProfiles.ini: Error -3 while decompressing data: incorrect header check",
+    "ERR Client/Config/DefaultEngine.ini: Error -3 while decompressing data: incorrect header check",
+    "ERR Client/Content/Aki/Character/Role/FemaleM/Yangyang/Data/DT_ReBulletDataMain.uexp: kraken 解压失败 (src=1745, dst=65536)",
+    "ERR Client/Content/Aki/Effect/Texture/Color/T_Color_15001.ubulk: kraken 解压失败 (src=511, dst=16384)",
+    "ERR Client/Content/Aki/Scene/Landscape/ColorMap/T_LandscapeColorMap_UILand.uexp: kraken 解压失败 (src=50, dst=65536)",
+    "ERR Client/Content/Aki/Scene/Landscape/ColorMap/T_LandscapeColorMap_UIWater.uexp: kraken 解压失败 (src=50, dst=65536)",
+    "ERR Client/Plugins/BlockoutToolsPlugin/Content/Textures/T_Blockout_Grid.ubulk: kraken 解压失败 (src=517, dst=65536)",
+    "ERR Client/Plugins/TaptapSdk/TapCommon/Content/Image/Controller/tapclient_connection_tip.uexp: kraken 解压失败 (src=433, dst=24773)"
+   ],
+   "extract_dir": "paks/pakchunk0-Android_ASTC"
+  },
+  {
+   "name": "pakchunk0optional-Android_ASTC.pak",
+   "path": "obb/Client/Content/Paks/pakchunk0optional-Android_ASTC.pak",
+   "size": 766895,
+   "sha256": "9bd713e2ebdcc163cf812524960f3ce0a1c220b0410b09428dea278060e037fd",
+   "sha1": "D10DA4DA60F74271FC74D2A8B7D654F76AEE0EEF",
+   "directory_count": 1,
+   "declared_files": 2,
+   "extracted_files": 2,
+   "write_ok": 2,
+   "write_bytes": "0.9 MB",
+   "failed": 0,
+   "unknown_compression": 0,
+   "status": "ok",
+   "log": "extract_pakchunk0optional-Android_ASTC.log",
+   "error_samples": [],
+   "extract_dir": "paks/pakchunk0optional-Android_ASTC"
+  },
+  {
+   "name": "pakchunk1-Android_ASTC.pak",
+   "path": "obb/Client/Content/Paks/pakchunk1-Android_ASTC.pak",
+   "size": 211976792,
+   "sha256": "4de49902a052a67f22dd247a111b44e28452e8fca3bb0c098daae3fc23da93c8",
+   "sha1": "7A8E977B0FD653A0C95886036A4CDBE3A251F6C1",
+   "directory_count": 349,
+   "declared_files": 3401,
+   "extracted_files": 3338,
+   "write_ok": 3338,
+   "write_bytes": "259.5 MB",
+   "failed": 63,
+   "unknown_compression": 0,
+   "status": "partial",
+   "log": "extract_pakchunk1-Android_ASTC.log",
+   "error_samples": [
+    "ERR Client/Content/Aki/Render/RuntimeBP/GI/Skybox/Texture/01286-1233416283-nebula.ubulk: kraken 解压失败 (src=5934, dst=65536)",
+    "ERR Client/Content/Aki/Render/RuntimeBP/GI/Skybox/Texture/T_MilkyWay.uexp: kraken 解压失败 (src=64, dst=65536)",
+    "ERR Client/Content/Aki/Render/Shaders/SceneObjMatLib/Mat/Common/LaunchScene/Textures/line_fal_H.ubulk: kraken 解压失败 (src=1108, dst=65536)",
+    "ERR Client/Content/Aki/Render/Shaders/SceneObjMatLib/Mat/Common/LaunchScene/Textures/points_color.ubulk: kraken 解压失败 (src=1929, dst=65536)",
+    "ERR Client/Content/Aki/Scene/Assets/Common/LaunchScene/Tex/T_Lau_Sky_01C_M.ubulk: kraken 解压失败 (src=21039, dst=65536)",
+    "ERR Client/Content/Aki/Scene/Assets/Common/LaunchScene/Tex/T_Lau_Sky_02I_M.ubulk: kraken 解压失败 (src=63, dst=65536)",
+    "ERR Client/Content/Aki/Scene/Assets/Levels/LaHaiLuo/Common/SkyBox/SkyFlowMap_RGBA8/T_Ird3_Lig_02A_M.uexp: kraken 解压失败 (src=963, dst=65536)",
+    "ERR Client/Content/Aki/Scene/Assets/Levels/LaHaiLuo/Common/SkyBox/SkyFlowMap_RGBA8/T_Ird3_Lig_03A_M.uexp: kraken 解压失败 (src=1493, dst=65536)"
+   ],
+   "extract_dir": "paks/pakchunk1-Android_ASTC"
+  },
+  {
+   "name": "pakchunk106-Android_ASTC.pak",
+   "path": "obb/Client/Content/Paks/pakchunk106-Android_ASTC.pak",
+   "size": 7197961,
+   "sha256": "743807f3d2dff9297541283d3b30c394d1bec6813eb160a3fff494c6efe9aa74",
+   "sha1": "1FD075245D976C5F66C8E84CA8149A1FD5C8A930",
+   "directory_count": null,
+   "declared_files": null,
+   "extracted_files": 0,
+   "write_ok": 0,
+   "write_bytes": null,
+   "failed": null,
+   "unknown_compression": null,
+   "status": "index_parse_failed",
+   "log": "extract_pakchunk106-Android_ASTC.log",
+   "error_samples": [],
+   "extract_dir": "paks/pakchunk106-Android_ASTC"
+  },
+  {
+   "name": "pakchunk113-Android_ASTC.pak",
+   "path": "obb/Client/Content/Paks/pakchunk113-Android_ASTC.pak",
+   "size": 72633197,
+   "sha256": "a8b66898e28f242c7e50ee50afd5fc75ebe7d1d430fdd8506e9592ef27739341",
+   "sha1": "FC53BF5C4BFD82A9961C12D0EC15630EFD364FF6",
+   "directory_count": null,
+   "declared_files": null,
+   "extracted_files": 0,
+   "write_ok": 0,
+   "write_bytes": null,
+   "failed": null,
+   "unknown_compression": null,
+   "status": "index_parse_failed",
+   "log": "extract_pakchunk113-Android_ASTC.log",
+   "error_samples": [],
+   "extract_dir": "paks/pakchunk113-Android_ASTC"
+  },
+  {
+   "name": "pakchunk23-Android_ASTC.pak",
+   "path": "obb/Client/Content/Paks/pakchunk23-Android_ASTC.pak",
+   "size": 808038055,
+   "sha256": "74154767c8882d14150f6a30c7d34da2afdccb810e4b9d7a6012f99439e570f3",
+   "sha1": "36677DFC31F06E27ADC8D911F18097203DF1CAC7",
+   "directory_count": 1628,
+   "declared_files": 51427,
+   "extracted_files": 51239,
+   "write_ok": 51239,
+   "write_bytes": "976.1 MB",
+   "failed": 188,
+   "unknown_compression": 0,
+   "status": "partial",
+   "log": "extract_pakchunk23-Android_ASTC.log",
+   "error_samples": [
+    "ERR Client/Content/Aki/Character/Role/FemaleM/Aimisi/Data/CDT_Bullet.uexp: kraken 解压失败 (src=1820, dst=65536)",
+    "ERR Client/Content/Aki/Character/Role/FemaleM/Aimisi/Data/CDT_HitEffect.uexp: kraken 解压失败 (src=711, dst=27108)",
+    "ERR Client/Content/Aki/Character/Role/FemaleM/Aimisi/Data/DT_ReBulletDataMain.uexp: kraken 解压失败 (src=1757, dst=65536)",
+    "ERR Client/Content/Aki/Character/Role/FemaleM/Aimisi/Data/Rogue/CDT_Bullet_Rogue.uexp: kraken 解压失败 (src=1313, dst=24763)",
+    "ERR Client/Content/Aki/Character/Role/FemaleM/Aimisi/Data/Rogue/CDT_Skill_Rogue.uexp: kraken 解压失败 (src=1908, dst=58986)",
+    "ERR Client/Content/Aki/Character/Role/FemaleM/Aimisi/Data/Rogue/DT_SkillInfo_Rogue.uexp: kraken 解压失败 (src=1430, dst=8481)",
+    "ERR Client/Content/Aki/Character/Role/FemaleM/Aimisi/Data/Wanfa/31Mainline/DT_Bullet_MainLine.uexp: kraken 解压失败 (src=1837, dst=65536)",
+    "ERR Client/Content/Aki/Character/Role/FemaleM/Chun/Data/System/DT_Rogue_ReBulletDataMain.uexp: kraken 解压失败 (src=1723, dst=65536)"
+   ],
+   "extract_dir": "paks/pakchunk23-Android_ASTC"
+  },
+  {
+   "name": "pakchunk3-Android_ASTC.pak",
+   "path": "obb/Client/Content/Paks/pakchunk3-Android_ASTC.pak",
+   "size": 25490795,
+   "sha256": "34e4062b238812b5bae3216cba061d8bd886c8ed0f0372b324b3491b775854f8",
+   "sha1": "2B27A945A7F524B91A109967226DCE1AE81B6DA0",
+   "directory_count": 2094,
+   "declared_files": 20814,
+   "extracted_files": 0,
+   "write_ok": 20814,
+   "write_bytes": "70.8 MB",
+   "failed": 0,
+   "unknown_compression": 0,
+   "status": "ok",
+   "log": "extract_pak3b.log",
+   "error_samples": [],
+   "extract_dir": "paks/pakchunk3-Android_ASTC"
+  }
+ ],
+ "key_files": {
+  "KuroPublicConfig.ini": {
+   "path": "paks/pakchunk0-Android_ASTC/Client/Config/Kuro/KuroPublicConfig.ini",
+   "sha256": "8afc68c88195ceaf0c8c97d85440e75e713db6270590e304a3388ab40a0247cb",
+   "platform": "Android/arm64-v8a ASTC APK",
+   "channel_hints": {
+    "SdkArea": "CN",
+    "AppTag": "Dev",
+    "UrlPath": "kbPMKpDKmsKhEOtqa6C87q4MzxVaWQmc",
+    "InternalPrefix": "aki-config-huoshan/qcloud/aliyun.aki-game.com; .game2.com"
+   }
+  },
+  "KuroPlatformSdkConfig.json": {
+   "path": "obb/Client/Config/Kuro/KuroPlatformSdkConfig.json",
+   "sha256": "72f3d73e62bdc6c8ec4783fa742fb6258ff485c25c6580b572a341b5cc9893ad"
+  },
+  "KuroCmdPreset_3_8.ini": {
+   "path": "paks/pakchunk0-Android_ASTC/Client/Content/Aki/Config/KuroCmdPreset/KuroCmdPreset_3_8.ini",
+   "sha256": "c2c70cd785bc334fef73f723a278d67b7d9229b1d6fcf7fa43a005893b8fdd34"
+  },
+  "aki_base.csv": {
+   "path": "paks/pakchunk1-Android_ASTC/Client/Content/Aki/ConfigDB/aki_base.csv",
+   "sha256": "48c9f1e3cb901cbf967fc9a8df9cecbf24e9fb359f21fd706d50069563161c7d"
+  },
+  "Protocol.js": {
+   "path": "paks/pakchunk3/Client/Content/Aki/JavaScript/Core/Define/Net/Protocol.js",
+   "sha256": "3356189638b3c531a2ff3b249dc2b07f1fbc0943f4b2ca9674d5bcb0790eed31"
+  },
+  "NetDefine.js": {
+   "path": "paks/pakchunk3/Client/Content/Aki/JavaScript/Core/Define/Net/NetDefine.js",
+   "sha256": "41b6e24268a9917bca8bfae43dea453a4ce3112278024b456a004009f49d15b8"
+  },
+  "Net.js": {
+   "path": "paks/pakchunk3/Client/Content/Aki/JavaScript/Core/Net/Net.js",
+   "sha256": "b9bd0008dd36f946645de1c5de67aea4cb26ac31ed42340b244da5a51e2972b3"
+  }
+ },
+ "configdb_in_apk": {
+  "files": 21,
+  "zero_byte_files": 21,
+  "note": "APK pakchunk1 only ships zero-byte db placeholders; actual config DB content is downloaded separately"
+ },
+ "js_vs_existing_client38": {
+  "new_js_files": 20813,
+  "existing_js_files": 20813,
+  "same_names": true,
+  "different_content_count": 0,
+  "all_identical": true,
+  "note": "pakchunk3 JS tree is byte-identical to ../client38/Client/Content/Aki/JavaScript"
+ },
+ "notes": [
+  "APK AndroidManifest parsed with custom AXML parser: versionName=3.8.1, versionCode=183728904, package=com.kurogame.mingchao",
+  "Nested OBB assets/main.obb.png is a ZIP with 27 entries: 12 configs + 7 pak + 7 sig + PakManifest.txt",
+  "All 7 pak SHA1 match PakManifest.txt",
+  "pakchunk106/113 index did not decrypt with existing key/parser (index_parse_failed); pakchunk0/1/23 have Oodle failures listed in per-pak logs",
+  "All Java/JS/config and OBB were extracted from the provided base(1).apk; no source was modified"
+ ],
+ "extractedRootRelativeToRepo": "../apk38_20261219"
+}
