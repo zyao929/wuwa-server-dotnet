@@ -1,0 +1,131 @@
+{
+ "source": {
+  "apk_versionName": "3.8.1",
+  "apk_sha256": "f2ac815e7db8e781b0acee4e0347b4f927dea329841feff1c93c4dee5f495c77",
+  "apk_default_kuro_pak_key_config": "bNeedExternalKeys=True; PakMountedEvents=101..114",
+  "package_version_for_external_keys": "3.8.0"
+ },
+ "keylist": {
+  "url": "https://cdn-aliyun-cn-mc.aki-game.com/prod/client/kbPMKpDKmsKhEOtqa6C87q4MzxVaWQmc/Android/KeyList_3.8.0.json",
+  "file": "official_keys/KeyList_3.8.0.json",
+  "sha256": "e32b0177eb723083e4383af887d305e2ac5a2a6e352e02fa332eb453132fbdb5",
+  "decrypted_sha256": "b895bf7874987ba54407aa6cdba6346ea59e69bd84c9f4d987acc8628ed2da2e",
+  "decryption": "AES-256-CBC key/iv same as official index (b7e004... / 7e9adc...)",
+  "fields": {
+   "Hash": "2591c9b46b932623635053eadfc5fa24695c6660",
+   "Random": "nluwnMRPHbYNINbnyy",
+   "Key": "EYA/aRYz0h2W77M07J2AHTftgGQiIcFQFpgGsdsm65Ee8YqP6uI86fIG4EWftUr7B2vLbh/U62yi21e4CeGIpr+HppDDmpprS/QTmZYQ0OX9q/KB06+4ihmwzSim1iTedixejDPQ8BP90iH7CI6Se/+BhfslZh3MxDmzzl8W9bw=",
+   "UpdateTime": 1794429325
+  }
+ },
+ "pakdata": {
+  "url": "https://cdn-aliyun-cn-mc.aki-game.com/prod/client/kbPMKpDKmsKhEOtqa6C87q4MzxVaWQmc/Android/client_key/3.8.0/nluwnMRPHbYNINbnyy/PakData",
+  "file": "official_keys/PakData",
+  "sha256": "73fe0037c320d830193a5cdb6a1377bc4579459c55c6e835a586c745b43a2fb3",
+  "keylist_hash_matches": true,
+  "lines": 14
+ },
+ "rsa_recovery": {
+  "public_key_source": "KeyList_3.8.0.plain.json Key (base64 decoded 128 bytes, interpreted little-endian RSA modulus)",
+  "exponent": 65537,
+  "container": "PKCS#1 v1.5 signature-block: 00 01 ff..00 + \"uuid,base64(32-byte key)\""
+ },
+ "keys": [
+  {
+   "line": 1,
+   "uuid": "dfa7848e-fd79-4637-adfe-3f8611b43ed8",
+   "key_hex": "d4a81fb5134fcbc56bedaebba0a33a76707ef3ae9f1b5af4bb5ffb1ab0d77b8f",
+   "key_base64": "1KgftRNPy8Vr7a67oKM6dnB+866fG1r0u1/7GrDXe48="
+  },
+  {
+   "line": 2,
+   "uuid": "5159fa4d-28b2-4cc7-af7a-3324d7926dd4",
+   "key_hex": "f48feb587d81f706200b96a7eea1837326ee0e20a1f6c559a00f3eba0dc842df",
+   "key_base64": "9I/rWH2B9wYgC5an7qGDcybuDiCh9sVZoA8+ug3IQt8="
+  },
+  {
+   "line": 3,
+   "uuid": "0c6111f9-d4b6-4872-b8c7-b8846b1c48ca",
+   "key_hex": "30bc7b35fd66bc75c5a24f45679147a440a8b734a65416001e4785d9721aae41",
+   "key_base64": "MLx7Nf1mvHXFok9FZ5FHpECotzSmVBYAHkeF2XIarkE="
+  },
+  {
+   "line": 4,
+   "uuid": "6cf4bf5a-12d6-463b-ad61-a59657a9257a",
+   "key_hex": "552697a41ac22de872e1298b7773d2be3ed780551a9583ca43fa9ebd5e2c84e3",
+   "key_base64": "VSaXpBrCLehy4SmLd3PSvj7XgFUalYPKQ/qevV4shOM="
+  },
+  {
+   "line": 5,
+   "uuid": "25d0ef54-954c-425d-8939-39a11b7b5f28",
+   "key_hex": "5f6e17a0ede06c02600931068e658085ca6ae417926329da72c39bc668d89ac8",
+   "key_base64": "X24XoO3gbAJgCTEGjmWAhcpq5BeSYynacsObxmjYmsg="
+  },
+  {
+   "line": 6,
+   "uuid": "7c5d6451-fb65-4e05-91c0-872676a6fa47",
+   "key_hex": "577b225a61a800d57cfbf1ca3f960f99c357f9d31d644335414e52ed440bcf2c",
+   "key_base64": "V3siWmGoANV8+/HKP5YPmcNX+dMdZEM1QU5S7UQLzyw="
+  },
+  {
+   "line": 7,
+   "uuid": "1f378031-924f-4a0d-93a3-35433864ad67",
+   "key_hex": "379f56417afb82dc2d52ccf75dc5bb18991a9a8125d97f22ae890139dfab34c6",
+   "key_base64": "N59WQXr7gtwtUsz3XcW7GJkamoEl2X8irokBOd+rNMY="
+  },
+  {
+   "line": 8,
+   "uuid": "feba7e6f-6d67-45e8-a60d-d1d28ec299d8",
+   "key_hex": "0dbcf45074bc16d1471489b872e93208a66e68d53a2359a88205c3e8d4eae469",
+   "key_base64": "Dbz0UHS8FtFHFIm4cukyCKZuaNU6I1moggXD6NTq5Gk="
+  },
+  {
+   "line": 9,
+   "uuid": "cbff8e17-5769-4dc1-a353-0c2854b02a37",
+   "key_hex": "90d2899a04c22be7cd231846e46a91a222f5a73bc60225c6f40f5ca20914b0e3",
+   "key_base64": "kNKJmgTCK+fNIxhG5GqRoiL1pzvGAiXG9A9cogkUsOM="
+  },
+  {
+   "line": 10,
+   "uuid": "486e7139-58c1-4f61-ae12-e43c43233332",
+   "key_hex": "32cb1e147b5795880ed2c57d65a761e2ccf46a853d04594ec25df1e512179fb7",
+   "key_base64": "MsseFHtXlYgO0sV9Zadh4sz0aoU9BFlOwl3x5RIXn7c="
+  },
+  {
+   "line": 11,
+   "uuid": "853d1541-9d04-49dc-8b8c-2ed5cc08e149",
+   "key_hex": "5bf4af2c40ad4267b2d9e379cca0ee17faea6a3d34d1cc05f6fd36b84ad46652",
+   "key_base64": "W/SvLECtQmey2eN5zKDuF/rqaj000cwF9v02uErUZlI="
+  },
+  {
+   "line": 12,
+   "uuid": "f5677d88-0f5d-4511-a267-8c6e2089aa76",
+   "key_hex": "feb3b188b05372ab03e054c7ad393489f3224c620ec7c45ad6ec62d0db35b106",
+   "key_base64": "/rOxiLBTcqsD4FTHrTk0ifMiTGIOx8Ra1uxi0Ns1sQY="
+  },
+  {
+   "line": 13,
+   "uuid": "202fe7ce-3012-1a02-f8ba-863527441fd1",
+   "key_hex": "842c1c857ef282fa5aa3e757c889211b0bd4030586a4f9c30653cd0925283fbb",
+   "key_base64": "hCwchX7ygvpao+dXyIkhGwvUAwWGpPnDBlPNCSUoP7s="
+  },
+  {
+   "line": 14,
+   "uuid": "df840ad0-127f-eec2-eadd-bedbd1d90ecb",
+   "key_hex": "51471a0d886bbcd9801fb71f38aa6f69a36d182e4d4bea863a82b3823911fbc8",
+   "key_base64": "UUcaDYhrvNmAH7cfOKpvaaNtGC5NS+qGOoKzgjkR+8g="
+  }
+ ],
+ "identification": {
+  "pakchunk106-Android_ASTC.pak": {
+   "key_uuid": "5159fa4d-28b2-4cc7-af7a-3324d7926dd4",
+   "key_hex": "f48feb587d81f706200b96a7eea1837326ee0e20a1f6c559a00f3eba0dc842df",
+   "evidence": "decrypted index SHA1 equals footer index SHA1 b4a8fa29d1908e4f2a554f189ebcad7cdf6f03d4"
+  },
+  "pakchunk113-Android_ASTC.pak": {
+   "key_uuid": "202fe7ce-3012-1a02-f8ba-863527441fd1",
+   "key_hex": "842c1c857ef282fa5aa3e757c889211b0bd4030586a4f9c30653cd0925283fbb",
+   "evidence": "decrypted index SHA1 equals footer index SHA1 c2328cc8341a2c088f1f79cdcc5091362edd882c"
+  }
+ }
+}

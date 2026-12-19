@@ -1,0 +1,48 @@
+{
+ "schema": "apk38_repeatability.v1",
+ "apk_sha256": "f2ac815e7db8e781b0acee4e0347b4f927dea329841feff1c93c4dee5f495c77",
+ "run1": {
+  "out": "/root/游戏/apk38_20261219",
+  "exit_code": 0,
+  "files": 84559,
+  "files_manifest_sha256": "25da61948871f4845d21ea66f4705d12a18e04cf7947bf38594a610217007af6",
+  "extraction_manifest_sha256": "27dac525569f25997419544969de957e0d4e5d7f0ba36f5a7075471671968314"
+ },
+ "run2": {
+  "out": "/root/游戏/apk38_20261219_repeat",
+  "exit_code": 0,
+  "files": 84559,
+  "files_manifest_sha256": "25da61948871f4845d21ea66f4705d12a18e04cf7947bf38594a610217007af6",
+  "extraction_manifest_sha256": "157afa57eee5607de0b258c2ab5acd2fc0a8c543f0a19992b6cc7ed8dce1cd35"
+ },
+ "comparison": {
+  "records_run1": 84559,
+  "records_run2": 84559,
+  "records_compared_fields": [
+   "pak",
+   "relative_path",
+   "type",
+   "offset",
+   "method",
+   "method_idx",
+   "encrypted",
+   "custom_data",
+   "block_count",
+   "expected_uncompressed_size",
+   "stored_size",
+   "stored_sha1",
+   "extracted_size",
+   "extracted_sha1",
+   "extracted_sha256",
+   "status"
+  ],
+  "field_differences": 0,
+  "files_manifest_bytes_identical": true,
+  "extracted_tree_file_count_run1": 84559,
+  "extracted_tree_file_count_run2": 84559,
+  "extracted_tree_total_bytes_run1": 2047869849,
+  "extracted_tree_total_bytes_run2": 2047869849,
+  "identical": true
+ },
+ "note": "extraction_manifest differs only by absolute pak_file/output paths recorded per run; complete per-file manifest and extracted bytes are identical"
+}

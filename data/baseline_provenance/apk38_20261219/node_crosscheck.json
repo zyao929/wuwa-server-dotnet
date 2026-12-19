@@ -1,0 +1,137 @@
+{
+  "tool": "scripts/apk38_crosscheck.js (independent Node.js parser)",
+  "node": "v24.19.0",
+  "paks": {
+    "pakchunk0-Android_ASTC.pak": {
+      "entries": 8161,
+      "manifestEntries": 8161,
+      "indexKey": "default",
+      "encryptedIndex": true,
+      "indexHash": "825a2ad6650da15e3875ecf869a8c86a87c9e5ea",
+      "indexGUID": "00000000000000000000000000000000",
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    },
+    "pakchunk0optional-Android_ASTC.pak": {
+      "entries": 2,
+      "manifestEntries": 2,
+      "indexKey": "default",
+      "encryptedIndex": true,
+      "indexHash": "3ec7ce3b85fe9ee6e8d42759745b340b3e62f26f",
+      "indexGUID": "00000000000000000000000000000000",
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    },
+    "pakchunk1-Android_ASTC.pak": {
+      "entries": 3401,
+      "manifestEntries": 3401,
+      "indexKey": "default",
+      "encryptedIndex": true,
+      "indexHash": "6631799cba85a0740fdf6b0662d83679e1bfb2c2",
+      "indexGUID": "00000000000000000000000000000000",
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    },
+    "pakchunk106-Android_ASTC.pak": {
+      "entries": 22,
+      "manifestEntries": 22,
+      "indexKey": "external",
+      "encryptedIndex": true,
+      "indexHash": "b4a8fa29d1908e4f2a554f189ebcad7cdf6f03d4",
+      "indexGUID": "4dfa5951c74cb22824337aafd46d92d7",
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    },
+    "pakchunk113-Android_ASTC.pak": {
+      "entries": 732,
+      "manifestEntries": 732,
+      "indexKey": "external",
+      "encryptedIndex": true,
+      "indexHash": "c2328cc8341a2c088f1f79cdcc5091362edd882c",
+      "indexGUID": "cee72f20021a12303586baf8d11f4427",
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    },
+    "pakchunk23-Android_ASTC.pak": {
+      "entries": 51427,
+      "manifestEntries": 51427,
+      "indexKey": "default",
+      "encryptedIndex": true,
+      "indexHash": "339cc38c0b5d376e942d8806fffd040904bb76bc",
+      "indexGUID": "00000000000000000000000000000000",
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    },
+    "pakchunk3-Android_ASTC.pak": {
+      "entries": 20814,
+      "manifestEntries": 20814,
+      "indexKey": "default",
+      "encryptedIndex": true,
+      "indexHash": "22398b3cc0951e614c895b8f84a22d65690ed370",
+      "indexGUID": "00000000000000000000000000000000",
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    }
+  },
+  "samples": [
+    {
+      "label": "zlib_iniedfix",
+      "pak": "pakchunk0-Android_ASTC.pak",
+      "path": "Client/Config/DefaultEngine.ini",
+      "kind": "zlib+partialAES",
+      "method": "Zlib",
+      "uncompressed_size": 145723,
+      "block_count": 3,
+      "node_sha256": "bf774ba90e96c470e5c7700785bd28d8407ec95a9f41b7cf9e3cc307bce47e5e",
+      "python_sha256": "bf774ba90e96c470e5c7700785bd28d8407ec95a9f41b7cf9e3cc307bce47e5e",
+      "match": true,
+      "stored_sha1_verified": true
+    },
+    {
+      "label": "raw_partial_png",
+      "pak": "pakchunk0-Android_ASTC.pak",
+      "path": "Engine/Content/Slate/Checkerboard.png",
+      "kind": "raw+partialAES",
+      "method": "None",
+      "uncompressed_size": 2819,
+      "block_count": 0,
+      "node_sha256": "78d178626ef709362b2befa0fcde4ba4dcd33c2d26a558afa0b989462bfc7369",
+      "python_sha256": "78d178626ef709362b2befa0fcde4ba4dcd33c2d26a558afa0b989462bfc7369",
+      "match": true,
+      "stored_sha1_verified": true
+    },
+    {
+      "label": "raw_custom4_dll",
+      "pak": "pakchunk1-Android_ASTC.pak",
+      "path": "Client/Content/Aki/ScriptAssemblies/Aki.Launcher.dll",
+      "kind": "raw+custom4",
+      "method": "None",
+      "uncompressed_size": 1479680,
+      "block_count": 0,
+      "node_sha256": "80313155bd2ca02172f45f605839fa9a2640f96ee793642b1576731842e949a1",
+      "python_sha256": "80313155bd2ca02172f45f605839fa9a2640f96ee793642b1576731842e949a1",
+      "match": true,
+      "stored_sha1_verified": true
+    },
+    {
+      "label": "oodle_protocol_js",
+      "pak": "pakchunk3-Android_ASTC.pak",
+      "path": "Client/Content/Aki/JavaScript/Core/Define/Net/Protocol.js",
+      "kind": "oodle",
+      "method": "Oodle",
+      "uncompressed_size": 4357074,
+      "block_count": 67,
+      "python_sha256": "3356189638b3c531a2ff3b249dc2b07f1fbc0943f4b2ca9674d5bcb0790eed31",
+      "python_sha1": "ea1ab86583ebae1e5c59ec9028d2747b22a2b3c8",
+      "note": "Oodle decoding cross-check is done separately with official Oodle 2.9.10 library and legacy Kraken library; Node parser verifies index/entry metadata and Python output hash"
+    }
+  ],
+  "ok": true
+}

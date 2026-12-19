@@ -1,0 +1,62 @@
+{
+ "pakchunk106-Android_ASTC.pak": {
+  "file_size": 7197961,
+  "file_sha1": "1fd075245d976c5f66c8e84ca8149a1fd5c8a930",
+  "file_sha256": "743807f3d2dff9297541283d3b30c394d1bec6813eb160a3fff494c6efe9aa74",
+  "pak_version": 12,
+  "footer_offset": 7197740,
+  "index_offset": 7195436,
+  "index_size": 816,
+  "index_in_bounds": true,
+  "footer_index_sha1_expected": "b4a8fa29d1908e4f2a554f189ebcad7cdf6f03d4",
+  "footer_encryption_guid": "4dfa5951c74cb22824337aafd46d92d7",
+  "footer_encrypted_flag": true,
+  "methods": [
+   "None",
+   "Oodle"
+  ],
+  "default_key_index_sha1": "cd2157c41f5c7964fee6f2330cac0f5e3b55836e",
+  "default_key_matches_footer": false,
+  "external_key_name": "pakchunk106",
+  "external_key_sha256": "b96995f718dca2b681818ea31207071768d3081c6e9c1b87497956af6df5085b",
+  "key_uuid": "5159fa4d-28b2-4cc7-af7a-3324d7926dd4",
+  "decrypted_index_sha1": "b4a8fa29d1908e4f2a554f189ebcad7cdf6f03d4",
+  "index_sha1_matches_footer": true,
+  "mount_point": "../../../Client/Content/Aki/",
+  "directory_count": 13,
+  "entry_count": 22,
+  "file_list": "pakchunk106_files.txt",
+  "old_failure": "legacy extractor used only default key; decrypted index SHA1 mismatch, so 106/113 were reported as index_parse_failed",
+  "fix": "download official KeyList_3.8.0.json + PakData from official CDN; recover 14 keys via RSA modulus in KeyList.Key (little-endian, e=65537); select key by footer index SHA1"
+ },
+ "pakchunk113-Android_ASTC.pak": {
+  "file_size": 72633197,
+  "file_sha1": "fc53bf5c4bfd82a9961c12d0ec15630efd364ff6",
+  "file_sha256": "a8b66898e28f242c7e50ee50afd5fc75ebe7d1d430fdd8506e9592ef27739341",
+  "pak_version": 12,
+  "footer_offset": 72632976,
+  "index_offset": 72582976,
+  "index_size": 15824,
+  "index_in_bounds": true,
+  "footer_index_sha1_expected": "c2328cc8341a2c088f1f79cdcc5091362edd882c",
+  "footer_encryption_guid": "cee72f20021a12303586baf8d11f4427",
+  "footer_encrypted_flag": true,
+  "methods": [
+   "None",
+   "Oodle"
+  ],
+  "default_key_index_sha1": "d80fe85ffb55f7dee58c3707e8545c62018b7d77",
+  "default_key_matches_footer": false,
+  "external_key_name": "pakchunk113",
+  "external_key_sha256": "7e31da1a960ddb9698b9c59e2c1df5cbc02f3b5b30984c5e18d6450180f24658",
+  "key_uuid": "202fe7ce-3012-1a02-f8ba-863527441fd1",
+  "decrypted_index_sha1": "c2328cc8341a2c088f1f79cdcc5091362edd882c",
+  "index_sha1_matches_footer": true,
+  "mount_point": "../../../Client/Content/Aki/",
+  "directory_count": 66,
+  "entry_count": 732,
+  "file_list": "pakchunk113_files.txt",
+  "old_failure": "legacy extractor used only default key; decrypted index SHA1 mismatch, so 106/113 were reported as index_parse_failed",
+  "fix": "download official KeyList_3.8.0.json + PakData from official CDN; recover 14 keys via RSA modulus in KeyList.Key (little-endian, e=65537); select key by footer index SHA1"
+ }
+}

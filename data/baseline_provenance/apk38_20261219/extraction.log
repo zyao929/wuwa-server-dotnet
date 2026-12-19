@@ -1,23 +1,244 @@
-# apk38_20261219 extraction log
-APK_SOURCE=provided attachment base(1).apk (verbatim; not committed; extracted root ../apk38_20261219)
-APK_SHA256=f2ac815e7db8e781b0acee4e0347b4f927dea329841feff1c93c4dee5f495c77
-APK_SIZE=1396149288
-package=com.kurogame.mingchao
-versionName=3.8.1
-versionCode=183728904
-OBB_SHA256=36fd0c626fd7a19894bda4f48ecc98ead75a1bfefbc458495ad82286c4551110
-pak_manifest_sha1_all_match=True
-js_tree_identical_to_existing_client38=True
+# APK 3.8.1 extraction verification log (actual commands/results)
+environment=Linux aarch64 container; Python 3.12.3; Node v24.19.0; git 2.43.0
+apk_source=provided attachment base(1).apk (verbatim)
+apk_sha256=f2ac815e7db8e781b0acee4e0347b4f927dea329841feff1c93c4dee5f495c77
+apk_size=1396149288
+extract_dir=../apk38_20261219 (repo-relative)
+tools=scripts/apk38_extract.py; scripts/apk38_verify.py; scripts/apk38_crosscheck.js; scripts/apk38_oodle_crosscheck.py; scripts/apk38_previous_failures.py
+oodle_lib=scripts/tools/liboo2corelinuxarm64.so.9 sha256=161a8ecca8cc2d4ea6469779c2cc529ed5bb2765d99466273c29fdbef4657374 version=2.9.10
 
-[paks]
-pakchunk0-Android_ASTC.pak size=129749315 sha1=8E714B28DBE027E3176CDF129756C6C5EFCA327A dirs=930 files=8161 ok=8145 failed=16 status=partial
-pakchunk0optional-Android_ASTC.pak size=766895 sha1=D10DA4DA60F74271FC74D2A8B7D654F76AEE0EEF dirs=1 files=2 ok=2 failed=0 status=ok
-pakchunk1-Android_ASTC.pak size=211976792 sha1=7A8E977B0FD653A0C95886036A4CDBE3A251F6C1 dirs=349 files=3401 ok=3338 failed=63 status=partial
-pakchunk106-Android_ASTC.pak size=7197961 sha1=1FD075245D976C5F66C8E84CA8149A1FD5C8A930 dirs=None files=None ok=0 failed=None status=index_parse_failed
-pakchunk113-Android_ASTC.pak size=72633197 sha1=FC53BF5C4BFD82A9961C12D0EC15630EFD364FF6 dirs=None files=None ok=0 failed=None status=index_parse_failed
-pakchunk23-Android_ASTC.pak size=808038055 sha1=36677DFC31F06E27ADC8D911F18097203DF1CAC7 dirs=1628 files=51427 ok=51239 failed=188 status=partial
-pakchunk3-Android_ASTC.pak size=25490795 sha1=2B27A945A7F524B91A109967226DCE1AE81B6DA0 dirs=2094 files=20814 ok=20814 failed=0 status=ok
+[official external key download commands]
+curl -s https://cdn-aliyun-cn-mc.aki-game.com/prod/client/kbPMKpDKmsKhEOtqa6C87q4MzxVaWQmc/Android/KeyList_3.8.0.json -o data/baseline_provenance/apk38_20261219/official_keys/KeyList_3.8.0.json  # exit 0
+KeyList_3.8.0.json sha256=e32b0177eb723083e4383af887d305e2ac5a2a6e352e02fa332eb453132fbdb5
+curl -s https://cdn-aliyun-cn-mc.aki-game.com/prod/client/kbPMKpDKmsKhEOtqa6C87q4MzxVaWQmc/Android/client_key/3.8.0/nluwnMRPHbYNINbnyy/PakData -o data/baseline_provenance/apk38_20261219/official_keys/PakData  # exit 0
+PakData sha256=73fe0037c320d830193a5cdb6a1377bc4579459c55c6e835a586c745b43a2fb3; sha1=2591c9b46b932623635053eadfc5fa24695c6660 (matches KeyList.Hash)
+KeyList decrypt=AES-256-CBC key=b7e004... iv=7e9adc...; PakData recovered with RSA modulus=base64decode(KeyList.Key) little-endian, e=65537, PKCS#1 v1.5 payload=uuid,base64(key); 14 keys recovered
 
-[commands]
-python3 extract_pak_direct.py <obb> <pak> <out>
-PAK decoder based on extract_pak38.py (KEY from APK libUE4.so; ooz_wrapper/libooz.so for Oodle)
+[command 1: clean full extraction from original APK]
+command=python3 scripts/apk38_extract.py --apk <original APK> --out /root/游戏/apk38_20261219
+exit_code=0
+extract pakchunk0-Android_ASTC.pak
+  pakchunk0-Android_ASTC.pak {'index_records_total': 8161, 'should_extract': 8161, 'written': 8161, 'failed': 0, 'size_verified': 8161, 'hash_verified': 8161, 'structure_verified': 6164, 'unknown_format': 43, 'duplicate_path_count': 0}
+extract pakchunk0optional-Android_ASTC.pak
+  pakchunk0optional-Android_ASTC.pak {'index_records_total': 2, 'should_extract': 2, 'written': 2, 'failed': 0, 'size_verified': 2, 'hash_verified': 2, 'structure_verified': 0, 'unknown_format': 2, 'duplicate_path_count': 0}
+extract pakchunk1-Android_ASTC.pak
+  pakchunk1-Android_ASTC.pak {'index_records_total': 3401, 'should_extract': 3401, 'written': 3401, 'failed': 0, 'size_verified': 3401, 'hash_verified': 3401, 'structure_verified': 1707, 'unknown_format': 4, 'duplicate_path_count': 0}
+extract pakchunk106-Android_ASTC.pak
+  pakchunk106-Android_ASTC.pak {'index_records_total': 22, 'should_extract': 22, 'written': 22, 'failed': 0, 'size_verified': 22, 'hash_verified': 22, 'structure_verified': 14, 'unknown_format': 0, 'duplicate_path_count': 0}
+extract pakchunk113-Android_ASTC.pak
+  pakchunk113-Android_ASTC.pak {'index_records_total': 732, 'should_extract': 732, 'written': 732, 'failed': 0, 'size_verified': 732, 'hash_verified': 732, 'structure_verified': 426, 'unknown_format': 0, 'duplicate_path_count': 0}
+extract pakchunk23-Android_ASTC.pak
+  pakchunk23-Android_ASTC.pak {'index_records_total': 51427, 'should_extract': 51427, 'written': 51427, 'failed': 0, 'size_verified': 51427, 'hash_verified': 51427, 'structure_verified': 25682, 'unknown_format': 0, 'duplicate_path_count': 0}
+extract pakchunk3-Android_ASTC.pak
+  pakchunk3-Android_ASTC.pak {'index_records_total': 20814, 'should_extract': 20814, 'written': 20814, 'failed': 0, 'size_verified': 20814, 'hash_verified': 20814, 'structure_verified': 20814, 'unknown_format': 0, 'duplicate_path_count': 0}
+DONE files 84559 paks 7 out /root/游戏/apk38_20261219
+
+real	3m10.450s
+user	0m57.560s
+sys	0m33.505s
+
+[command 2: clean repeated full extraction for reproducibility]
+command=python3 scripts/apk38_extract.py --apk <original APK> --out /root/游戏/apk38_20261219_repeat
+exit_code=0
+extract pakchunk0-Android_ASTC.pak
+  pakchunk0-Android_ASTC.pak {'index_records_total': 8161, 'should_extract': 8161, 'written': 8161, 'failed': 0, 'size_verified': 8161, 'hash_verified': 8161, 'structure_verified': 6164, 'unknown_format': 43, 'duplicate_path_count': 0}
+extract pakchunk0optional-Android_ASTC.pak
+  pakchunk0optional-Android_ASTC.pak {'index_records_total': 2, 'should_extract': 2, 'written': 2, 'failed': 0, 'size_verified': 2, 'hash_verified': 2, 'structure_verified': 0, 'unknown_format': 2, 'duplicate_path_count': 0}
+extract pakchunk1-Android_ASTC.pak
+  pakchunk1-Android_ASTC.pak {'index_records_total': 3401, 'should_extract': 3401, 'written': 3401, 'failed': 0, 'size_verified': 3401, 'hash_verified': 3401, 'structure_verified': 1707, 'unknown_format': 4, 'duplicate_path_count': 0}
+extract pakchunk106-Android_ASTC.pak
+  pakchunk106-Android_ASTC.pak {'index_records_total': 22, 'should_extract': 22, 'written': 22, 'failed': 0, 'size_verified': 22, 'hash_verified': 22, 'structure_verified': 14, 'unknown_format': 0, 'duplicate_path_count': 0}
+extract pakchunk113-Android_ASTC.pak
+  pakchunk113-Android_ASTC.pak {'index_records_total': 732, 'should_extract': 732, 'written': 732, 'failed': 0, 'size_verified': 732, 'hash_verified': 732, 'structure_verified': 426, 'unknown_format': 0, 'duplicate_path_count': 0}
+extract pakchunk23-Android_ASTC.pak
+  pakchunk23-Android_ASTC.pak {'index_records_total': 51427, 'should_extract': 51427, 'written': 51427, 'failed': 0, 'size_verified': 51427, 'hash_verified': 51427, 'structure_verified': 25682, 'unknown_format': 0, 'duplicate_path_count': 0}
+extract pakchunk3-Android_ASTC.pak
+  pakchunk3-Android_ASTC.pak {'index_records_total': 20814, 'should_extract': 20814, 'written': 20814, 'failed': 0, 'size_verified': 20814, 'hash_verified': 20814, 'structure_verified': 20814, 'unknown_format': 0, 'duplicate_path_count': 0}
+DONE files 84559 paks 7 out /root/游戏/apk38_20261219_repeat
+
+real	3m14.022s
+user	0m58.286s
+sys	0m36.828s
+
+[reproducibility comparison]
+sha256(files_manifest.jsonl.gz run1)=25da61948871f4845d21ea66f4705d12a18e04cf7947bf38594a610217007af6
+sha256(files_manifest.jsonl.gz run2)=25da61948871f4845d21ea66f4705d12a18e04cf7947bf38594a610217007af6
+records run1=84559 run2=84559; compared fields=0 differences; extracted tree files=84559/84559; total uncompressed bytes=2047869849/2047869849
+
+[command 3: independent Node.js parser/content crosscheck]
+command=node scripts/apk38_crosscheck.js --out /root/游戏/apk38_20261219 --keys data/baseline_provenance/apk38_20261219/external_keys.json --report data/baseline_provenance/apk38_20261219/node_crosscheck.json --samples /tmp/crosscheck_samples_final
+exit_code=0
+{
+  "ok": true,
+  "paks": {
+    "pakchunk0-Android_ASTC.pak": {
+      "entries": 8161,
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    },
+    "pakchunk0optional-Android_ASTC.pak": {
+      "entries": 2,
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    },
+    "pakchunk1-Android_ASTC.pak": {
+      "entries": 3401,
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    },
+    "pakchunk106-Android_ASTC.pak": {
+      "entries": 22,
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    },
+    "pakchunk113-Android_ASTC.pak": {
+      "entries": 732,
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    },
+    "pakchunk23-Android_ASTC.pak": {
+      "entries": 51427,
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    },
+    "pakchunk3-Android_ASTC.pak": {
+      "entries": 20814,
+      "mismatches": [],
+      "missing": 0,
+      "diff": 0
+    }
+  },
+  "samples": [
+    [
+      "zlib_iniedfix",
+      true
+    ],
+    [
+      "raw_partial_png",
+      true
+    ],
+    [
+      "raw_custom4_dll",
+      true
+    ],
+    [
+      "oodle_protocol_js",
+      null
+    ]
+  ]
+}
+
+[command 4: Oodle crosscheck official 2.9.10 vs legacy Kraken lib]
+command=python3 scripts/apk38_oodle_crosscheck.py --extract-dir /root/游戏/apk38_20261219 --output data/baseline_provenance/apk38_20261219/oodle_crosscheck.json
+exit_code=0
+{"ok": true, "samples": [["oodle_kraken_protocol_js", true, true, true, "8c06"], ["oodle_legacy_failure_corrected", true, true, true, "8c06"], ["oodle_external_key_pak106_uasset", true, true, true, "8c06"]]}
+
+scan: Oodle entries=76226, all first-block headers 8c06 (Kraken); legacy Kraken lib decodes all 76226 with corrected decryption; official Oodle matches extracted in all selected samples
+
+[command 5: legacy 267 failures reconstruction]
+command=python3 scripts/apk38_previous_failures.py --extract-dir /root/游戏/apk38_20261219 --output data/baseline_provenance/apk38_20261219/previous_failures.json
+exit_code=0
+{"failure_count": 267, "counts": {"pakchunk0-Android_ASTC.pak": {"legacy_failures": 16, "total_files": 8161}, "pakchunk1-Android_ASTC.pak": {"legacy_failures": 63, "total_files": 3401}, "pakchunk23-Android_ASTC.pak": {"legacy_failures": 188, "total_files": 51427}}}
+
+legacy failure breakdown: 267 = pakchunk0 16 + pakchunk1 63 + pakchunk23 188; compression Zlib 3 / Oodle 264; types .uexp 215 / .ubulk 49 / .ini 3
+
+[command 6: strict verifier]
+command=python3 scripts/apk38_verify.py --extract-dir /root/游戏/apk38_20261219 --apk <original APK> --crosscheck data/baseline_provenance/apk38_20261219/node_crosscheck.json --oodle-crosscheck data/baseline_provenance/apk38_20261219/oodle_crosscheck.json
+exit_code=0
+ok   original APK size/SHA256
+ok   manifest pak_manifest_ok
+ok   PakManifest lists 7 paks
+ok   PakManifest SHA1 pakchunk0-Android_ASTC.pak
+ok   PakManifest SHA1 pakchunk0optional-Android_ASTC.pak
+ok   PakManifest SHA1 pakchunk1-Android_ASTC.pak
+ok   PakManifest SHA1 pakchunk106-Android_ASTC.pak
+ok   PakManifest SHA1 pakchunk113-Android_ASTC.pak
+ok   PakManifest SHA1 pakchunk23-Android_ASTC.pak
+ok   PakManifest SHA1 pakchunk3-Android_ASTC.pak
+ok   records cover all 7 paks
+ok   pakchunk0-Android_ASTC.pak stats consistency
+ok   pakchunk0-Android_ASTC.pak no failed/skipped
+ok   pakchunk0-Android_ASTC.pak validation buckets sum
+ok   pakchunk0-Android_ASTC.pak expected bytes sum
+ok   pakchunk0-Android_ASTC.pak stored bytes sum
+ok   pakchunk0-Android_ASTC.pak no duplicate paths
+ok   pakchunk0optional-Android_ASTC.pak stats consistency
+ok   pakchunk0optional-Android_ASTC.pak no failed/skipped
+ok   pakchunk0optional-Android_ASTC.pak validation buckets sum
+ok   pakchunk0optional-Android_ASTC.pak expected bytes sum
+ok   pakchunk0optional-Android_ASTC.pak stored bytes sum
+ok   pakchunk0optional-Android_ASTC.pak no duplicate paths
+ok   pakchunk1-Android_ASTC.pak stats consistency
+ok   pakchunk1-Android_ASTC.pak no failed/skipped
+ok   pakchunk1-Android_ASTC.pak validation buckets sum
+ok   pakchunk1-Android_ASTC.pak expected bytes sum
+ok   pakchunk1-Android_ASTC.pak stored bytes sum
+ok   pakchunk1-Android_ASTC.pak no duplicate paths
+ok   pakchunk106-Android_ASTC.pak stats consistency
+ok   pakchunk106-Android_ASTC.pak no failed/skipped
+ok   pakchunk106-Android_ASTC.pak validation buckets sum
+ok   pakchunk106-Android_ASTC.pak expected bytes sum
+ok   pakchunk106-Android_ASTC.pak stored bytes sum
+ok   pakchunk106-Android_ASTC.pak no duplicate paths
+ok   pakchunk113-Android_ASTC.pak stats consistency
+ok   pakchunk113-Android_ASTC.pak no failed/skipped
+ok   pakchunk113-Android_ASTC.pak validation buckets sum
+ok   pakchunk113-Android_ASTC.pak expected bytes sum
+ok   pakchunk113-Android_ASTC.pak stored bytes sum
+ok   pakchunk113-Android_ASTC.pak no duplicate paths
+ok   pakchunk23-Android_ASTC.pak stats consistency
+ok   pakchunk23-Android_ASTC.pak no failed/skipped
+ok   pakchunk23-Android_ASTC.pak validation buckets sum
+ok   pakchunk23-Android_ASTC.pak expected bytes sum
+ok   pakchunk23-Android_ASTC.pak stored bytes sum
+ok   pakchunk23-Android_ASTC.pak no duplicate paths
+ok   pakchunk3-Android_ASTC.pak stats consistency
+ok   pakchunk3-Android_ASTC.pak no failed/skipped
+ok   pakchunk3-Android_ASTC.pak validation buckets sum
+ok   pakchunk3-Android_ASTC.pak expected bytes sum
+ok   pakchunk3-Android_ASTC.pak stored bytes sum
+ok   pakchunk3-Android_ASTC.pak no duplicate paths
+ok   all 84,559 files exist with expected size/written flags (bad=0)
+ok   all extracted file SHA256/SHA1 match (bad=0)
+ok   structure validation agrees with manifest (bad=0)
+ok   all stored raw SHA1 rechecked from paks (bad=0)
+ok   total files 84559 == 84559
+ok   legacy failure count 267
+ok   legacy counts 16/63/188
+ok   all 267 legacy failures map to fixed verified records (bad=0)
+ok   pakchunk106-Android_ASTC.pak size/SHA1
+ok   pakchunk106-Android_ASTC.pak external key/footer SHA1
+ok   pakchunk106-Android_ASTC.pak diagnostic entry count 22
+ok   pakchunk106-Android_ASTC.pak complete file list
+ok   pakchunk113-Android_ASTC.pak size/SHA1
+ok   pakchunk113-Android_ASTC.pak external key/footer SHA1
+ok   pakchunk113-Android_ASTC.pak diagnostic entry count 732
+ok   pakchunk113-Android_ASTC.pak complete file list
+ok   KeyList_3.8.0.json SHA256
+ok   PakData SHA256
+ok   PakData SHA1 matches KeyList.Hash
+ok   14 recovered 32-byte keys
+ok   Node.js crosscheck report ok
+ok   Node parser matches pakchunk0-Android_ASTC.pak
+ok   Node parser matches pakchunk0optional-Android_ASTC.pak
+ok   Node parser matches pakchunk1-Android_ASTC.pak
+ok   Node parser matches pakchunk106-Android_ASTC.pak
+ok   Node parser matches pakchunk113-Android_ASTC.pak
+ok   Node parser matches pakchunk23-Android_ASTC.pak
+ok   Node parser matches pakchunk3-Android_ASTC.pak
+ok   Node sample zlib_iniedfix
+ok   Node sample raw_partial_png
+ok   Node sample raw_custom4_dll
+ok   Node independent content samples >=3
+ok   Oodle crosscheck report ok
+ok   Oodle scan all 76226 entries Kraken header 8c06
+ok   legacy Kraken library decodes all 76226 entries with corrected decryption
+ok   Oodle crosscheck samples >=3
+
+[apk38-verify] PASS | files=84559 paks=7 legacy_failures=267 | checks_ok=89 checks_fail=0

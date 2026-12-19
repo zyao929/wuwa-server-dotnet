@@ -1,0 +1,62 @@
+{
+ "schema": "apk38_oodle_crosscheck.v1",
+ "samples": [
+  {
+   "label": "oodle_kraken_protocol_js",
+   "pak": "pakchunk3-Android_ASTC.pak",
+   "path": "Client/Content/Aki/JavaScript/Core/Define/Net/Protocol.js",
+   "type": ".js",
+   "method": "Oodle",
+   "block_count": 67,
+   "first_block_header_hex": "8c06",
+   "official_sha256": "3356189638b3c531a2ff3b249dc2b07f1fbc0943f4b2ca9674d5bcb0790eed31",
+   "extracted_sha256": "3356189638b3c531a2ff3b249dc2b07f1fbc0943f4b2ca9674d5bcb0790eed31",
+   "official_matches_extracted": true,
+   "legacy_kraken_succeeded": true,
+   "legacy_kraken_error": null,
+   "legacy_kraken_matches_extracted": true,
+   "legacy_sha256": "3356189638b3c531a2ff3b249dc2b07f1fbc0943f4b2ca9674d5bcb0790eed31"
+  },
+  {
+   "label": "oodle_legacy_failure_corrected",
+   "pak": "pakchunk1-Android_ASTC.pak",
+   "path": "Client/Content/Aki/Render/RuntimeBP/GI/Skybox/Texture/01286-1233416283-nebula.ubulk",
+   "type": ".ubulk",
+   "method": "Oodle",
+   "block_count": 39,
+   "first_block_header_hex": "8c06",
+   "official_sha256": "da0f251951028e47b9e8bbe2199c53f64c2316482adbc12d8f885ce5068e9b36",
+   "extracted_sha256": "da0f251951028e47b9e8bbe2199c53f64c2316482adbc12d8f885ce5068e9b36",
+   "official_matches_extracted": true,
+   "legacy_kraken_succeeded": true,
+   "legacy_kraken_error": null,
+   "legacy_kraken_matches_extracted": true,
+   "legacy_sha256": "da0f251951028e47b9e8bbe2199c53f64c2316482adbc12d8f885ce5068e9b36"
+  },
+  {
+   "label": "oodle_external_key_pak106_uasset",
+   "pak": "pakchunk106-Android_ASTC.pak",
+   "path": "Client/Content/Aki/UI/UIResources/Common/Image/Archive/T_StoryPhoto_R0126_a.uasset",
+   "type": ".uasset",
+   "method": "Oodle",
+   "block_count": 1,
+   "first_block_header_hex": "8c06",
+   "official_sha256": "ef47a774bba35c95d739700a11979e79e32ba97966c830fe4d64aa8b6deef432",
+   "extracted_sha256": "ef47a774bba35c95d739700a11979e79e32ba97966c830fe4d64aa8b6deef432",
+   "official_matches_extracted": true,
+   "legacy_kraken_succeeded": true,
+   "legacy_kraken_error": null,
+   "legacy_kraken_matches_extracted": true,
+   "legacy_sha256": "ef47a774bba35c95d739700a11979e79e32ba97966c830fe4d64aa8b6deef432"
+  }
+ ],
+ "scan": {
+  "oodle_entries": 76226,
+  "first_block_header_hex": {
+   "8c06": 76226
+  },
+  "legacy_kraken_decoded_with_corrected_decryption": 76226,
+  "all_first_blocks_kraken_header": true
+ },
+ "ok": true
+}
