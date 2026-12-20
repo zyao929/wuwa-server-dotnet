@@ -1,0 +1,145 @@
+msg_id	proto_name	actual_client_type	match	missing_from_repo_fields	extra_in_repo_fields
+103	fss	fss	repo_missing	4,12,18	
+110	Iss	Iss	repo_missing	3	
+3728	Egu	Egu	repo_missing	4	
+15165	ZHp	ZHp	repo_missing	11	
+15173	qAS	qAS	repo_missing	6	
+15296	o_Dd	o$d	repo_missing	11	
+15743	Jf1	Jf1	repo_missing	9	
+15806	iC_	iC_	repo_extra		13
+15915	MFn	MFn	both_differ	125	15
+16078	lm_	lm_	repo_missing	1	
+16124	D_D_	D$_	repo_missing	12	
+16151	sG1	SG1	both_differ	11	1,2,3,4
+16250	jHd	JHd	both_differ	4	1
+16334	dp_	dp_	repo_missing	7	
+16398	tmv	tmv	repo_missing	99	
+16482	F3p	F3p	repo_missing	2	
+16491	stc	stc	repo_missing	11	
+16522	efs	efs	repo_missing	13	
+16545	N_D_	N$_	repo_missing	8,9	
+16560	kZf	kZf	repo_missing	14	
+16591	XO0	XO0	repo_missing	15	
+16677	oWd	oWd	repo_missing	4	
+17000	f_Dd	f$d	repo_missing	2,9,11	
+17176	e_Dd	e$d	repo_missing	8	
+17210	ims	Ims	both_differ	13	6
+17260	U_Dd	u$d	both_differ	8	1,2,3
+17351	MXn	MXn	repo_missing	12	
+17371	l4n	l4n	repo_missing	14	
+17747	Re_	Re_	repo_missing	3	
+17763	K_Dc	K$c	repo_missing	9	
+17771	Pzg	Pzg	repo_missing	5	
+17772	Fts	fts	repo_extra		8
+17800	oJg	oJg	repo_extra		11
+17956	tm_	tm_	repo_missing	223	
+18028	ees	ees	repo_missing	13	
+18192	OIf	OIf	repo_missing	6	
+18370	l_DC	l$C	repo_missing	2	
+18589	jou	jou	repo_missing	15	
+18602	ta1	ta1	repo_missing	10	
+18607	e_Dd	E$d	both_differ	13	1,5
+18653	Wcm	Wcm	repo_missing	15	
+18654	U3n	U3n	repo_missing	12	
+18720	e3_	e3_	repo_missing	10	
+18872	Oos	Oos	repo_missing	7	
+18902	d_s	d_s	repo_missing	6	
+19079	A2g	A2g	repo_missing	14	
+19084	vC_	vC_	repo_missing	6	
+19168	e3n	e3n	repo_missing	12	
+19269	hMg	hMg	repo_missing	11	
+19311	Dcs	Dcs	repo_missing	4	
+19315	jh1	jh1	repo_missing	13	
+19317	i3n	i3n	repo_missing	7	
+19674	Q5C	Q5C	repo_missing	1	
+19686	z_Dn	z$n	repo_missing	2	
+19759	kHd	kHd	repo_missing	7	
+19969	ev1	ev1	repo_missing	5	
+19973	d_Dd	d$d	repo_missing	14	
+20058	yjm	yjm	repo_missing	4	
+20081	Vf_	Vf_	repo_missing	4	
+20235	g8f	g8f	repo_missing	13	
+20286	JHp	JHp	repo_missing	8	
+20438	q3m	q3m	repo_missing	10	
+20521	Ozg	Ozg	repo_missing	7	
+20524	h4n	h4n	repo_missing	15	
+20648	aDd	aDd	repo_missing	15	
+20861	OBc	OBc	repo_missing	12	
+20873	Xf1	Xf1	repo_missing	15	
+21048	Xfs	Xfs	repo_missing	14	
+21154	sfc	sfc	repo_missing	15	
+21256	Fp_	Fp_	repo_missing	14	
+21297	Q3n	Q3n	repo_missing	4	
+21374	Qf1	Qf1	repo_missing	8	
+21420	EX_	EX_	repo_missing	3	
+21465	GIC	GIC	repo_missing	13	
+21831	_4n	_4n	repo_missing	3	
+21837	Wx1	Wx1	repo_extra		15
+21860	Jds	Jds	repo_missing	5	
+21993	hYn	hYn	repo_missing	5	
+22035	T_Dd	t$d	both_differ	6	2,4
+22107	Yds	Yds	repo_missing	6,15	
+22264	zf1	zf1	repo_missing	2	
+22357	FIC	FIC	repo_extra		4
+22433	tts	tts	repo_missing	5	
+22493	J1s	J1s	repo_missing	6	
+22660	ZZn	ZZn	repo_missing	2	
+22707	a_DC	a$C	repo_missing	10,13	
+22711	M0_	M0_	repo_missing	7	
+22794	Luv	Luv	repo_missing	7	
+22866	Pcs	Pcs	repo_missing	4	
+22894	waf	waf	repo_missing	11	
+23005	x4n	x4n	repo_missing	14	
+23036	E3m	E3m	repo_missing	13	
+23184	BHd	BHd	repo_missing	10	
+23555	dts	dts	repo_missing	14	
+23579	xp_	xp_	repo_missing	12	
+23786	IX_	IX_	repo_missing	8	
+23945	zos	zos	repo_extra		13
+23985	Q41	q41	both_differ	9	14
+23993	zd_	zd_	repo_missing	6	
+24020	sGm	sGm	repo_missing	15	
+24241	xe_	xe_	repo_missing	12	
+24300	N_s	n_s	both_differ	11	6,7,8
+24334	Rpd	Rpd	repo_missing	13	
+24370	OnC	OnC	repo_missing	7	
+24521	Hou	Hou	repo_missing	13	
+24610	Brs	Brs	repo_missing	13	
+24692	A_Dp	A$p	repo_missing	11	
+24782	nm_	nm_	repo_missing	43	
+24894	Xoc	Xoc	repo_missing	7	
+24959	gif	gif	repo_missing	2	
+24982	GG1	GG1	repo_missing	4	
+25055	UJp	UJp	repo_missing	15	
+25368	_DOf	$Of	repo_missing	2	
+25444	NIf	NIf	repo_missing	9	
+26092	yJn	yJn	repo_missing	10	
+26302	p_D1	p$1	repo_missing	3	
+26457	Dzg	Dzg	repo_missing	15	
+26512	_Dd	_Dd	repo_missing	7	
+26663	Ozn	Ozn	both_differ	14	1
+27186	_Dls	$ls	repo_missing	2	
+27262	ZHd	ZHd	repo_missing	9	
+27457	qis	qis	repo_missing	8	
+27547	t3n	t3n	repo_missing	9	
+27581	I_Dd	i$d	repo_extra		2,7,10,11,12,13,15
+27660	Zsp	Zsp	repo_missing	1	
+27678	wxf	wxf	repo_missing	15	
+27803	am_	am_	repo_missing	5	
+27892	k_D_	k$_	repo_missing	3	
+27960	Rry	Rry	repo_missing	15	
+27980	WYn	wYn	both_differ	7	8
+28104	Ovm	Ovm	repo_missing	1	
+28139	eB_	eB_	repo_missing	9	
+28208	_D_Dc	$$c	repo_missing	13	
+28342	Dtp	Dtp	repo_missing	13	
+28509	kNc	kNc	repo_extra		9
+28519	zZn	zZn	repo_missing	7	
+28644	dy_	Dy_	both_differ	11	3
+28710	Wv_	Wv_	repo_missing	2	
+29022	Mf1	mf1	both_differ	6	7,8
+29069	U_Dp	U$p	repo_missing	11	
+29082	L_Ds	l$s	repo_missing	11	
+29172	lJn	lJn	repo_missing	13	
+29240	s4f	s4f	repo_missing	4	
+29745	a_Ds	a$s	repo_missing	11	

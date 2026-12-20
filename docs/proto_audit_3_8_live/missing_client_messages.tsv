@@ -1,0 +1,33 @@
+msg_id	actual_client_type	client_kind	in_lts	lts_type	status
+15035	CombatMessage.lZn	Response	False		missing
+15583	Debug.s3n	Notify	True	DamageRecordNotify	missing
+15625	Ai.r4n	Request	True	AiBlackboardCdRequest	missing
+16041	Ai.eYn	Notify	False		missing
+16047	Debug.BZn	Request	False		missing
+16697	Ai.Ee_	Push	True	AiBlackboardsPush	missing
+17752	Ai.a3n	Notify	True	AiHateNotify	missing
+18641	Ai.Ie_	Push	True	AiBlackboardCdPush	missing
+18681	Ai.J3n	Request	True	AiInformationRequest	missing
+20048	Ai.JXn	Response	True	AiHateResponse	missing
+20169	Debug.Jf_	Notify	False		missing
+20580	Debug.Vw1	Notify	False		missing
+20922	Ai.QXn	Response	True	AiInformationResponse	missing
+22125	Ai.fe_	Push	True	AiInformationPush	missing
+22440	Ai.Te_	Push	True	AiHatePush	missing
+22558	Ai.i4n	Request	True	AiBlackboardsRequest	missing
+23572	Debug.kZn	Notify	False		missing
+25211	Debug.yvl	Notify	True	TestDamageRecordNotify	missing
+26019	Ai.JFn	Notify	True	AiBlackboardCdNotify	missing
+26170	Debug.NZn	Notify	False		missing
+26510	Ai.QFn	Notify	True	AiInformationNotify	missing
+26742	Debug.Lfs	Notify	False		missing
+27250	Summon.eJs	Notify	False		missing
+27253	Debug.qZn	Response	False		missing
+27399	CombatMessage.oMl	Notify	True	CombatDataMaxNotify	missing
+27598	Ai.XXn	Response	True	AiBlackboardsResponse	missing
+27610	Ai.o4n	Request	True	AiHateRequest	missing
+28528	CombatMessage.w4n	Request	True	CombatMaxCaseMessageRequest	missing
+28626	Debug.Yfc	Notify	False		missing
+29807	Ai.YXn	Response	True	AiBlackboardCdResponse	missing
+29939	Ai.tYn	Notify	False		missing
+29973	CombatMessage.hZn	Notify	True	CombatReceivePackNotify	missing
