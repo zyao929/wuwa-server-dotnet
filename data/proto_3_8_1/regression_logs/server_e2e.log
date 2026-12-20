@@ -1,0 +1,39 @@
+01:49:25 [store] loaded 1 players, nextId=100000002
+01:49:25 [boot] proto 3951 messages / config 2054 tables / players 1
+01:49:25 [skeletons] registered 1324 fallback handlers (echo groups 135)
+01:49:25 [role] names preloaded: 90 in 643ms
+01:49:26 [boot] handlers registered: 1324
+01:49:26 [kcp] game link ready on 13270/udp (bind 127.0.0.1, maxSessions=2000, perIp=16, idle=600000ms)
+01:49:26 [boot] mode=prod encryption=AES-256-ECB host=127.0.0.1 http(local)=15570 fetchHost=127.0.0.1 legacyPorts=False
+01:49:32 [http] listen 127.0.0.1:15570（/api/ping, /api/login, /health, CDN index）
+01:49:33 [udp] new session conv=1 from 127.0.0.1:49096
+01:49:33 [udp] new session conv=1 from 127.0.0.1:45627
+01:49:33 [udp] new session conv=1 from 127.0.0.1:55585
+01:49:33 [udp] new session conv=1 from 127.0.0.1:42030
+01:49:33 [udp] new session conv=1 from 127.0.0.1:33700
+01:49:33 [udp] new session conv=1 from 127.0.0.1:48401
+01:49:33 [udp] new session conv=1 from 127.0.0.1:46408
+01:49:33 [udp] new session conv=1 from 127.0.0.1:46702
+01:49:33 [udp] new session conv=1 from 127.0.0.1:51505
+01:49:33 [103] login account=stressuser -> player 100000001
+01:49:33 [103] login account=stressuser -> player 100000001
+01:49:33 [103] login account=stressuser -> player 100000001
+01:49:33 [103] login account=stressuser -> player 100000001
+01:49:33 [103] login account=stressuser -> player 100000001
+01:49:33 [103] login account=stressuser -> player 100000001
+01:49:33 [103] login account=stressuser -> player 100000001
+01:49:33 [103] login account=stressuser -> player 100000001
+01:49:33 [103] login account=stressuser -> player 100000001
+01:49:36 [store] loaded 1 players, nextId=100000002
+01:49:36 [boot] proto 3951 messages / config 2054 tables / players 1
+01:49:36 [skeletons] registered 1324 fallback handlers (echo groups 135)
+01:49:36 [role] names preloaded: 90 in 659ms
+01:49:37 [boot] handlers registered: 1324
+01:49:37 [kcp] game link ready on 13270/udp (bind 127.0.0.1, maxSessions=2000, perIp=16, idle=600000ms)
+01:49:37 [boot] mode=prod encryption=AES-256-ECB host=127.0.0.1 http(local)=15570 fetchHost=127.0.0.1 legacyPorts=False
+01:49:43 [http] listen 127.0.0.1:15570（/api/ping, /api/login, /health, CDN index）
+01:49:44 [udp] new session conv=1 from 127.0.0.1:48275
+01:49:44 [udp] new session conv=1 from 127.0.0.1:38638
+01:49:44 [103] login account=stressuser -> player 100000001
+01:49:44 [udp] new session conv=1 from 127.0.0.1:59356
+01:49:44 [101] created account=newuser2 player=100000002 name=AfterRestart

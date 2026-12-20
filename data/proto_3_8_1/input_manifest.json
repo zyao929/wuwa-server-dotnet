@@ -1,0 +1,268 @@
+{
+  "schema": "proto_input_manifest_3_8_1.v1",
+  "baselineMainCommit": "413e2df137677ab26b96f22f197a65d85777a3a5",
+  "pr2Commit": "ef377a850ef7a44f7477d57494317ed1b74407f6",
+  "pr2Branch": "audit/proto-3.8-live",
+  "zigrikaLtsCommit": "634582037e9bc806d10fa5d6decea251e5280e7f",
+  "zigrikaMasterCommit": "ba15a941b7baea5bfad15325096f6827c491a90d",
+  "zigrikaRepo": "https://github.com/shilonyin/zigrika",
+  "ltsPbSha256": "ab7304a9e80a39618d77330af314245b526216133c5839a9b705aeafced130c5",
+  "ltsAkiGeneratedSha256": "0b893890c1ae579239d86f6f9c83a055ec58b54bdc44ef9a13c3176ee236022c",
+  "clientProtocolJs": {
+    "path": "/root/游戏/apk38_20261219/paks/pakchunk3-Android_ASTC/Client/Content/Aki/JavaScript/Core/Define/Net/Protocol.js",
+    "sha256": "3356189638b3c531a2ff3b249dc2b07f1fbc0943f4b2ca9674d5bcb0790eed31"
+  },
+  "clientNetDefineJs": {
+    "path": "/root/游戏/apk38_20261219/paks/pakchunk3-Android_ASTC/Client/Content/Aki/JavaScript/Core/Define/Net/NetDefine.js",
+    "sha256": "41b6e24268a9917bca8bfae43dea453a4ce3112278024b456a004009f49d15b8"
+  },
+  "extractor": {
+    "path": "/root/游戏/wuwa-server-dotnet/scripts/proto_extract_3_8_1.js",
+    "sha256": "4f1d0cf0693a7e20b1c208177c0241cf3d1975a497e9b17810760600abc8263b",
+    "version": "2026-12-20-r2"
+  },
+  "extractorCommand": "node scripts/proto_extract_3_8_1.js --protocol-js <real 3.8.1 APK .../Net/Protocol.js> --netdefine-js <real 3.8.1 APK .../Net/NetDefine.js> --out data/proto_3_8_1/client_protocol_3_8_1.json",
+  "previousProtocolHashes": {
+    "ProtocolData/protocol_final.proto": "4abe1aec5426799764aaa50d3c3c2436ed3693551cf47862efa7099d76c91ce1",
+    "ProtocolData/protocol_final.tsv": "1167efd25c1e12723327051e26ad7735aa67c71e0b801fba4ff18ca523bee5d6",
+    "ProtocolData/protocol_schema.json": "2f9b318e1f0ba5b1ae86b2011915c17613df98f1e1312c7d2547c546efc788bb"
+  },
+  "generatedProtocolHashes": {
+    "ProtocolData/protocol_final.proto": "4c27df476d774ce9e46ecb19e55ffeada68d3537979016c18a0f0cf6e7a3202c",
+    "ProtocolData/protocol_final.tsv": "4303aaa91ee37457da1afcf06dfbcfc568d6fea72486bcb21031011960b1baa6",
+    "ProtocolData/protocol_schema.json": "313cbb25096e71270bbf1be3629d0607cd8a71b153e1adf5f62a96409a685311"
+  },
+  "clientManifest": {
+    "path": "data/proto_3_8_1/client_protocol_3_8_1.json",
+    "sha256": "ec63d41f4e48904555bb63bdba2fab577ed196270138843f8ca8e83187394709"
+  },
+  "generator": {
+    "path": "scripts/regen_proto_3_8_1.py",
+    "sha256": "054444155976f5a8ccc31a55b3604d683c26ac3c153de1dbb11ba992a7de712d"
+  },
+  "history": {
+    "oldProtoMessages": 5400,
+    "oldTsvIds": 3919,
+    "oldSchemaTypes": 5265,
+    "oldSchemaEnums": 0,
+    "oldAutoAddedMessages": 221,
+    "oldUnresolvedFields": 199,
+    "newClientMessageTypes": 5595,
+    "newTsvIds": 3951,
+    "newSchemaTypes": 5595,
+    "newSchemaFields": 13779
+  },
+  "handlerCompatibility": {
+    "legacyFieldAliases": [
+      {
+        "type": "BY0",
+        "fieldNumber": 7,
+        "legacyName": "hV",
+        "originalName": "h_v"
+      },
+      {
+        "type": "CC_",
+        "fieldNumber": 9,
+        "legacyName": "iL",
+        "originalName": "i_l"
+      },
+      {
+        "type": "CC_",
+        "fieldNumber": 13,
+        "legacyName": "rL",
+        "originalName": "r_l"
+      },
+      {
+        "type": "CombatMessage.aZn",
+        "fieldNumber": 1,
+        "legacyName": "Q4n",
+        "originalName": "XLs",
+        "status": "alias_dropped_due_to_duplicate_name",
+        "resolvedSchemaName": "XLs"
+      },
+      {
+        "type": "DP0",
+        "fieldNumber": 11,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "Ibf",
+        "fieldNumber": 11,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "KOf",
+        "fieldNumber": 10,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "Kus",
+        "fieldNumber": 11,
+        "legacyName": "_D_Rs",
+        "originalName": "$Rs"
+      },
+      {
+        "type": "Lwf",
+        "fieldNumber": 10,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "Of_",
+        "fieldNumber": 8,
+        "legacyName": "ML",
+        "originalName": "M_l"
+      },
+      {
+        "type": "UY0",
+        "fieldNumber": 6,
+        "legacyName": "hV",
+        "originalName": "h_v"
+      },
+      {
+        "type": "bR1",
+        "fieldNumber": 10,
+        "legacyName": "oU",
+        "originalName": "o_u"
+      },
+      {
+        "type": "d_s",
+        "fieldNumber": 14,
+        "legacyName": "uS",
+        "originalName": "u_s"
+      },
+      {
+        "type": "fss",
+        "fieldNumber": 30,
+        "legacyName": "PY",
+        "originalName": "P_y"
+      },
+      {
+        "type": "fts",
+        "fieldNumber": 14,
+        "legacyName": "Q6n",
+        "originalName": "$Ps"
+      },
+      {
+        "type": "i$d",
+        "fieldNumber": 14,
+        "legacyName": "nbm",
+        "originalName": "H$d"
+      },
+      {
+        "type": "jGf",
+        "fieldNumber": 10,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "kP0",
+        "fieldNumber": 10,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "kf_",
+        "fieldNumber": 7,
+        "legacyName": "SL",
+        "originalName": "S_l"
+      },
+      {
+        "type": "kf_",
+        "fieldNumber": 13,
+        "legacyName": "ML",
+        "originalName": "M_l"
+      },
+      {
+        "type": "rjf",
+        "fieldNumber": 6,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "s_g",
+        "fieldNumber": 11,
+        "legacyName": "tG",
+        "originalName": "t_g"
+      },
+      {
+        "type": "spf",
+        "fieldNumber": 15,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "t41",
+        "fieldNumber": 6,
+        "legacyName": "_U",
+        "originalName": "__u"
+      },
+      {
+        "type": "xP0",
+        "fieldNumber": 2,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      }
+    ],
+    "note": "schema field.name preserves legacy schema key for existing MsgIDs; originalName is the real 3.8.1 client field name",
+    "aliasConflictCount": 1,
+    "aliasConflictResolution": "CombatMessage.aZn field 1 legacy Q4n collided with real field 6 Q4n; field 6 keeps Q4n, field 1 uses client name XLs",
+    "activeLegacyAliasCount": 24
+  },
+  "baselineUnresolved": {
+    "oldUnresolvedFields": 199,
+    "fixedByExtractorR2": 199,
+    "stillUnresolved": 0,
+    "baselineFile": "data/proto_3_8_1/baseline_unresolved_fixed.tsv"
+  },
+  "baselineProvenance": {
+    "path": "data/proto_3_8_1/baseline_provenance.json",
+    "sha256": "4dd5adc252b6c415dadc3f38957ed923251b4c649bff06fc8e5b1266a68b831d"
+  },
+  "verificationArtifacts": {
+    "gateScript": {
+      "path": "scripts/proto_gate_3_8_1.py",
+      "sha256": "560715cfc309aa3899e57b111ac6991e65769063eb4ef45064f6ce80fcb0d18a"
+    },
+    "decodeCrosscheckScript": {
+      "path": "scripts/proto_decode_crosscheck_3_8_1.js",
+      "sha256": "adc9c92b6395bda2299b62f173736e38814bf3ee9cdf4d86b44142e96201531c"
+    },
+    "decodeCrosscheckReport": {
+      "path": "data/proto_3_8_1/decode_crosscheck.json",
+      "sha256": "54834d5747af78857330c5b49e529ddaa395a86c341749e4c72c09f49ee752c9"
+    },
+    "faultInjectionScript": {
+      "path": "scripts/proto_gate_fault_injection_3_8_1.py",
+      "sha256": "79f7f3d0b119160ecd280c1e59699394a4ae09e96bf3af4d98332713c35d5f52"
+    },
+    "handlerAliasAuditScript": {
+      "path": "scripts/proto_handler_alias_audit_3_8_1.py",
+      "sha256": "1696771463c05295aca1d5eb990c6c50884035fd8d2e2e12cf928159d7f2f4fd"
+    },
+    "typesReport": {
+      "path": "data/proto_3_8_1/type_field_comparison.json",
+      "sha256": "584161b348c35b0515aa5a775fd375cfd7e7b4432db22232598f3b1c31999b94"
+    },
+    "enumReport": {
+      "path": "data/proto_3_8_1/enum_completeness.json",
+      "sha256": "2ee303d63dd0c8e9911b4af6ce257883d6f6fcd2e08e3bec8366d8cab10f9dba"
+    },
+    "baselineSnapshotDir": "data/proto_3_8_1/baseline_old_protocol",
+    "originalOfficialBaselineSnapshot": {
+      "path": "data/proto_3_8_1/original_official_baseline_3_8.json",
+      "sha256": "0a91eb37336d409ae01bd9aed7e2b351a19a21939db01db91b3b499c615a0d4b"
+    },
+    "handlerAliasAuditReport": {
+      "path": "data/proto_3_8_1/handler_compat_audit.json",
+      "sha256": "1b575c7a49ecd1a6e7ca2e303dab01a1ba7a0984f2529cc7c308e750b0c1cf76"
+    },
+    "faultInjectionReport": {
+      "path": "data/proto_3_8_1/fault_injection_report.json",
+      "sha256": "acdd11d8d6acc12d57ffe5fe5995747f621b46cee80bccc2e599d3580f73c472"
+    }
+  }
+}

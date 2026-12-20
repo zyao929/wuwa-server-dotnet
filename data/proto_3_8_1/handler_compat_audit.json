@@ -1,0 +1,1988 @@
+{
+  "schema": "proto_handler_alias_audit_3_8_1.v1",
+  "summary": {
+    "legacyAliasCount": 25,
+    "retained": 24,
+    "droppedOrResolved": 1,
+    "aliasesWithOldNameHandlerUsage": 3,
+    "aliasesWithClientNameHandlerUsage": 0,
+    "aliasesWithAnyDuplicateNameConflict": 1
+  },
+  "note": "25 legacy (MsgID,field) aliases existed in old schema; current schema preserves 24. CombatMessage.aZn field 1 old Q4n collided with real field 6 Q4n and fell back to client name XLs. Search covers C# string literals in src.; shared names can have cross-type uses.",
+  "aliases": [
+    {
+      "clientType": "BY0",
+      "msgIds": [
+        28886
+      ],
+      "fieldNumber": 7,
+      "originalClientFieldName": "h_v",
+      "oldSchemaFieldName": "hV",
+      "currentSchemaFieldName": "hV",
+      "currentSchemaOriginalName": "h_v",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "CC_",
+      "msgIds": [
+        22748
+      ],
+      "fieldNumber": 9,
+      "originalClientFieldName": "i_l",
+      "oldSchemaFieldName": "iL",
+      "currentSchemaFieldName": "iL",
+      "currentSchemaOriginalName": "i_l",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "CC_",
+      "msgIds": [
+        22748
+      ],
+      "fieldNumber": 13,
+      "originalClientFieldName": "r_l",
+      "oldSchemaFieldName": "rL",
+      "currentSchemaFieldName": "rL",
+      "currentSchemaOriginalName": "r_l",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "CombatMessage.aZn",
+      "msgIds": [
+        21536
+      ],
+      "fieldNumber": 1,
+      "originalClientFieldName": "XLs",
+      "oldSchemaFieldName": "Q4n",
+      "currentSchemaFieldName": "XLs",
+      "currentSchemaOriginalName": "XLs",
+      "status": "dropped_or_resolved",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": true,
+      "conflictDetail": {
+        "name": "Q4n",
+        "otherFields": [
+          {
+            "fieldNumber": 6,
+            "originalName": "Q4n",
+            "name": "Q4n"
+          }
+        ]
+      },
+      "handlerUsageOldName": [
+        {
+          "file": "src/Services/GachaService.cs",
+          "line": 261,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"zUs\"] = pools, [\"ews\"] = \"\", [\"ZUs\"] = 0 });"
+        },
+        {
+          "file": "src/Services/GachaService.cs",
+          "line": 268,
+          "text": "ctx.Respond(new JsonObject { [\"fMs\"] = new JsonObject { [\"Q4n\"] = 0, [\"lvs\"] = new JsonArray() }, [\"HTa\"] = S.NowMs() });"
+        },
+        {
+          "file": "src/Services/GachaService.cs",
+          "line": 276,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/GachaService.cs",
+          "line": 277,
+          "text": "if (poolId != 0 && !PoolIds().Contains(poolId)) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/GachaService.cs",
+          "line": 279,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/GachaService.cs",
+          "line": 286,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"tws\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/GachaService.cs",
+          "line": 291,
+          "text": "if (!allowed.Contains(poolId)) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"tws\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/GachaService.cs",
+          "line": 295,
+          "text": "if (times != 1 && times != 10) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"tws\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/GachaService.cs",
+          "line": 306,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 40, [\"tws\"] = new JsonArray() });"
+        },
+        {
+          "file": "src/Services/GachaService.cs",
+          "line": 314,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 41, [\"tws\"] = new JsonArray() });"
+        },
+        {
+          "file": "src/Services/GachaService.cs",
+          "line": 321,
+          "text": "if (left <= 0) { ctx.Respond(new JsonObject { [\"Q4n\"] = 40, [\"tws\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/GachaService.cs",
+          "line": 322,
+          "text": "if (need > left) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"tws\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/GachaService.cs",
+          "line": 337,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"tws\"] = tws });"
+        },
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 64,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"OUs\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 72,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"OUs\"] = list });"
+        },
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 100,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"L8n\"] = itemId, [\"n9n\"] = 0 }); return; }"
+        },
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 101,
+          "text": "if (times <= 0 || times > 999) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"L8n\"] = itemId, [\"n9n\"] = 0 }); return; }"
+        },
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 103,
+          "text": "if (rule is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2, [\"L8n\"] = itemId, [\"n9n\"] = 0 }); return; }"
+        },
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 106,
+          "text": "if (times > maxTimes) { ctx.Respond(new JsonObject { [\"Q4n\"] = 3, [\"L8n\"] = itemId, [\"n9n\"] = 0 }); return; }"
+        },
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 111,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 2, [\"L8n\"] = itemId, [\"n9n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 119,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 3, [\"L8n\"] = itemId, [\"n9n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 126,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"L8n\"] = itemId, [\"n9n\"] = gain });"
+        },
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 167,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"_vs\"] = new JsonObject(), [\"Pbs\"] = Math.Min(total, int.MaxValue), [\"Ubs\"] = false });"
+        },
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 267,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 1 });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 174,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = ERR_ACCOUNT, [\"Uxs\"] = new JsonArray() });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 180,
+          "text": "[\"Q4n\"] = OK, [\"Nxs\"] = J.Long(p[\"sceneId\"], 8), [\"Rws\"] = S.NowMs(), [\"Fxs\"] = false, [\"Uxs\"] = new JsonArray(),"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 357,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"J6n\"] = new JsonObject() }); return; }"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 360,
+          "text": "if (r is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"J6n\"] = new JsonObject() }); return; }"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 372,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"J6n\"] = j6n });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 379,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"C9p\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 386,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"C9p\"] = list });"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 361,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = ERR_NO_MAIL_CAN_GET, [\"s5n\"] = id, [\"jb_\"] = 0, [\"Y4n\"] = 0, [\"ebs\"] = 0 }); return; }"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 367,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = code, [\"s5n\"] = id, [\"jb_\"] = 0, [\"Y4n\"] = 0, [\"ebs\"] = 0 });"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 375,
+          "text": "[\"Q4n\"] = ERR_ALREADY_READ, [\"s5n\"] = id, [\"jb_\"] = J.Long(m[\"expiry\"]),"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 387,
+          "text": "[\"Q4n\"] = OK, [\"s5n\"] = id, [\"jb_\"] = J.Long(m[\"expiry\"]), [\"Y4n\"] = state, [\"ebs\"] = J.Long(m[\"readTime\"]),"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 396,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = ERR_NO_MAIL_CAN_GET, [\"lbs\"] = new JsonObject() }); return; }"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 398,
+          "text": "if (ids.Count == 0) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"lbs\"] = new JsonObject() }); return; }"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 399,
+          "text": "if (ids.Count > l.TakeLimit) { ctx.Respond(new JsonObject { [\"Q4n\"] = ERR_TAKE_LIMIT, [\"lbs\"] = new JsonObject() }); return; }"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 451,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = OK, [\"lbs\"] = lbs });"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 456,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = code, [\"lbs\"] = new JsonObject() });"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 466,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = ERR_NO_MAIL_CAN_GET, [\"s5n\"] = id, [\"jb_\"] = 0, [\"Y4n\"] = 0 }); return; }"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 471,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = isExpired ? ERR_OUT_OF_DATE : ERR_NOT_EXIST, [\"s5n\"] = id, [\"jb_\"] = 0, [\"Y4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 482,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = ERR_MAIL_OVER_SIZE, [\"s5n\"] = id, [\"jb_\"] = J.Long(m[\"expiry\"]), [\"Y4n\"] = state });"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 495,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = OK, [\"s5n\"] = id, [\"jb_\"] = J.Long(m[\"expiry\"]), [\"Y4n\"] = state });"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 503,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = ERR_NO_MAIL_CAN_GET, [\"_bs\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 504,
+          "text": "if (ids.Count == 0 || ids.Count > GetLimits().TakeLimit) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"_bs\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 526,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = OK, [\"_bs\"] = deletedIds });"
+        },
+        {
+          "file": "src/Services/MailService.cs",
+          "line": 531,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = code, [\"_bs\"] = new JsonArray() });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 109,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 112,
+          "text": "if (ph is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 126,
+          "text": "if (wxu <= 0) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 133,
+          "text": "if (n <= 0 || iid <= 0) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 135,
+          "text": "if (per <= 0) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 141,
+          "text": "if (S.BagCount(p, iid) < n) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 169,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"_vs\"] = new JsonObject(), [\"xPs\"] = ToT5s(ph), [\"_tS\"] = new JsonObject() });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 176,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 181,
+          "text": "if (ph is null || S.Role(p, roleId) is null || pos < 1 || pos > 5) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 182,
+          "text": "if (J.Bool(ph[\"discarded\"])) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 190,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 197,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 199,
+          "text": "if (S.Role(p, roleId) is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 213,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 220,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 223,
+          "text": "if (ph is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 224,
+          "text": "if (J.Bool(ph[\"discarded\"])) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 226,
+          "text": "if (S.BagCount(p, costItem) < costN) { ctx.Respond(new JsonObject { [\"Q4n\"] = 3 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 233,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"_tS\"] = new JsonObject(), [\"ctS\"] = new JsonObject(), [\"xPs\"] = ToT5s(ph) });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 240,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 242,
+          "text": "if (entries.Count > 200) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 258,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"bMs\"] = new JsonArray(), [\"GBs\"] = new JsonArray(), [\"OBs\"] = new JsonArray() });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 265,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 269,
+          "text": "if (count <= 0 || count > 999) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 271,
+          "text": "if (ph is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 278,
+          "text": "if (S.BagCount(p, 50003) < need) { ctx.Respond(new JsonObject { [\"Q4n\"] = 3 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 284,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"xPs\"] = ToT5s(ph) });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 291,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 294,
+          "text": "if (ph is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 299,
+          "text": "if (S.BagCount(p, costItem) < costN) { ctx.Respond(new JsonObject { [\"Q4n\"] = 3 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 310,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"Wws\"] = new JsonArray() });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 317,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 319,
+          "text": "if (entries.Count > 100) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 333,
+          "text": "if (targets.Count > 0 && S.BagCount(p, costItem) < total) { ctx.Respond(new JsonObject { [\"Q4n\"] = 3 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 343,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"utS\"] = new JsonArray(), [\"ctS\"] = new JsonArray(), [\"RSg\"] = new JsonArray() });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 350,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2, [\"F6n\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 385,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"F6n\"] = remain });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 392,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 394,
+          "text": "if (list.Count > 200) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 412,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = (list.Count == 0 || done > 0) ? 0 : 2 });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 427,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 432,
+          "text": "if (skinId <= 0 || row is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 433,
+          "text": "if (!OwnsSkin(p, skinId)) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 437,
+          "text": "if (ph is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 438,
+          "text": "if (J.Long(row[\"PhantomId\"]) != 0 && J.Long(ph[\"itemId\"]) != J.Long(row[\"PhantomId\"])) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 443,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 450,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Z7n\"] = 0, [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 452,
+          "text": "if (!cfg.Load(\"calabashskin\").Any(r => J.Long(r[\"Id\"] ?? r[\"__key__\"]) == skinId)) { ctx.Respond(new JsonObject { [\"Z7n\"] = 0, [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 453,
+          "text": "if (!OwnsSkin(p, skinId)) { ctx.Respond(new JsonObject { [\"Z7n\"] = 0, [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 457,
+          "text": "ctx.Respond(new JsonObject { [\"Z7n\"] = skinId, [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 464,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2, [\"fUd\"] = new JsonArray(), [\"mUd\"] = 0 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 472,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"fUd\"] = ids, [\"mUd\"] = J.Long(cal[\"skinOn\"]) });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 502,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"OBs\"] = new JsonArray(), [\"GBs\"] = new JsonArray(), [\"bMs\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 507,
+          "text": "if (ph is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2, [\"OBs\"] = new JsonArray(), [\"GBs\"] = new JsonArray(), [\"bMs\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 512,
+          "text": "else { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"OBs\"] = new JsonArray(), [\"GBs\"] = new JsonArray(), [\"bMs\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 514,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"OBs\"] = new JsonArray(), [\"GBs\"] = new JsonArray(), [\"bMs\"] = new JsonArray() });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 521,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"B6n\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 523,
+          "text": "if (zu.Count > 500) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"B6n\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 536,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"B6n\"] = applied });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 543,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 555,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"Axu\"] = axu.DeepClone() });"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 883,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 885,
+          "text": "if (tr is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = ERR_TREE_NOT_FOUND }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 887,
+          "text": "if (nd is null || NodeStatus(tr, nodeId) != N_ACTIVE) { ctx.Respond(new JsonObject { [\"Q4n\"] = ERR_NODE_NOT_ACTIVE }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 888,
+          "text": "if (nd.Type != \"ChildQuest\") { ctx.Respond(new JsonObject { [\"Q4n\"] = ERR_NODE_NOT_FIND }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 889,
+          "text": "if (!ValidSubmit(p, questId, tr, nd, out var verr)) { ctx.Respond(new JsonObject { [\"Q4n\"] = verr }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 894,
+          "text": "if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 895,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = OK });"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 928,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 930,
+          "text": "if (st != Q_PROGRESS && st != Q_READY) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 933,
+          "text": "if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 934,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = OK });"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 940,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 943,
+          "text": "if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 944,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = OK });"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 951,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 953,
+          "text": "if (def is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 956,
+          "text": "if (focus != 0 && focus != qid) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 960,
+          "text": "else if (st != Q_PROGRESS) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 961,
+          "text": "if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 962,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = OK });"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 968,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 971,
+          "text": "if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 972,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = OK });"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 993,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 995,
+          "text": "if (st != Q_PROGRESS) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 1007,
+          "text": "if (!Commit(rt, p, snapshot)) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/QuestService.cs",
+          "line": 1008,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = OK });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 73,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"ejn\"] = J.Str(ctx.Req[\"ejn\"]), [\"tGs\"] = tGs });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 84,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"YVn\"] = new JsonObject { [\"tjn\"] = sid, [\"Lxs\"] = 0, [\"eGs\"] = eGs } });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 90,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 95,
+          "text": "if (count > 99) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"s5n\"] = goodsId }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 97,
+          "text": "if (goods is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 200099, [\"s5n\"] = goodsId }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 99,
+          "text": "if (shopId != 0 && shopId != goodsShop) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"s5n\"] = goodsId }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 106,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 200701, [\"s5n\"] = goodsId, [\"X7n\"] = already });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 113,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 200099, [\"s5n\"] = goodsId });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 117,
+          "text": "if (total <= 0 || total > long.MaxValue / 2) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"s5n\"] = goodsId }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 120,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 200099, [\"s5n\"] = goodsId, [\"X7n\"] = already });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 153,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"s5n\"] = goodsId, [\"X7n\"] = already + count });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 168,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 170,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"Pbs\"] = J.Long(mc[\"days\"]), [\"Ubs\"] = J.Bool(mc[\"active\"]) });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 185,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 195,
+          "text": "[\"Q4n\"] = 0,"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 207,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 215,
+          "text": "if (target <= 0 || target == self || rt.Store.Get(target) is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 225,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 231,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 232,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 238,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 243,
+          "text": "[\"Q4n\"] = 0,"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 263,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"K7n\"] = pkg, [\"OUs\"] = goods });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 269,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"tqs\"] = new JsonArray(), [\"z2s\"] = new JsonArray(), [\"lvs\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 281,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"tqs\"] = buffs, [\"z2s\"] = elems, [\"lvs\"] = new JsonArray(), [\"k2s\"] = false });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 322,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"s5n\"] = areaId, [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 327,
+          "text": "ctx.Respond(new JsonObject { [\"s5n\"] = areaId, [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 333,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 337,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 369,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"Q6n\"] = roleId }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 370,
+          "text": "if (roleId != 0 && S.Role(p, roleId) is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2, [\"Q6n\"] = roleId }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 379,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"Q6n\"] = roleId });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 385,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 387,
+          "text": "if (teams.Count > 10) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 390,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 393,
+          "text": "d.Register(27225, ctx => ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"rS_\"] = new JsonArray() }));"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 468,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 471,
+          "text": "if (inst is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 473,
+          "text": "if (J.Long(c[\"curInstId\"]) != instId) { ctx.Respond(new JsonObject { [\"Q4n\"] = 3 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 476,
+          "text": "if (now - last < 300) { ctx.Respond(new JsonObject { [\"Q4n\"] = 4 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 505,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 511,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 515,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 521,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 522,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"instId\"] = J.Long(CombatOf(p)[\"curInstId\"]) });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 529,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"cOl\"] = new JsonArray() }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 546,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"cOl\"] = outArr });"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 52,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"_vs\"] = new JsonObject(), [\"gjn\"] = 0, [\"Cjn\"] = 0, [\"w5n\"] = 0 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 55,
+          "text": "if (found is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2, [\"_vs\"] = new JsonObject(), [\"gjn\"] = 0, [\"Cjn\"] = 0, [\"w5n\"] = incrId }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 58,
+          "text": "if (conf is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2, [\"_vs\"] = new JsonObject(), [\"gjn\"] = 0, [\"Cjn\"] = 0, [\"w5n\"] = incrId }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 79,
+          "text": "if (cnt < 0) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"_vs\"] = new JsonObject(), [\"gjn\"] = 0, [\"Cjn\"] = 0, [\"w5n\"] = incrId }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 88,
+          "text": "if (S.BagCount(p, iid) < cnt) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"_vs\"] = new JsonObject(), [\"gjn\"] = 0, [\"Cjn\"] = 0, [\"w5n\"] = incrId }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 102,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"_vs\"] = new JsonObject(), [\"gjn\"] = lv, [\"Cjn\"] = exp, [\"w5n\"] = incrId });"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 109,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"w5n\"] = 0, [\"ujn\"] = 0 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 112,
+          "text": "if (found is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2, [\"w5n\"] = incrId, [\"ujn\"] = 0 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 115,
+          "text": "if (conf is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2, [\"w5n\"] = incrId, [\"ujn\"] = 0 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 118,
+          "text": "if (row is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 3, [\"w5n\"] = incrId, [\"ujn\"] = cur }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 120,
+          "text": "if (J.Long(w[\"level\"], 1) < limit) { ctx.Respond(new JsonObject { [\"Q4n\"] = 4, [\"w5n\"] = incrId, [\"ujn\"] = cur }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 122,
+          "text": "if (gold < 0 || S.BagCount(p, 2) < gold) { ctx.Respond(new JsonObject { [\"Q4n\"] = 5, [\"w5n\"] = incrId, [\"ujn\"] = cur }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 126,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"w5n\"] = incrId, [\"ujn\"] = cur + 1 });"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 134,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"w5n\"] = incrId, [\"hOs\"] = 0, [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 136,
+          "text": "if (found is null) { ctx.Respond(new JsonObject { [\"w5n\"] = incrId, [\"hOs\"] = 0, [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 139,
+          "text": "if (conf is null) { ctx.Respond(new JsonObject { [\"w5n\"] = incrId, [\"hOs\"] = 0, [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 146,
+          "text": "if (rows.Count == 0) { ctx.Respond(new JsonObject { [\"w5n\"] = incrId, [\"hOs\"] = cur, [\"Q4n\"] = 3 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 150,
+          "text": "if (next.level == 0 || cur >= limit) { ctx.Respond(new JsonObject { [\"w5n\"] = incrId, [\"hOs\"] = cur, [\"Q4n\"] = 3 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 173,
+          "text": "ctx.Respond(new JsonObject { [\"w5n\"] = incrId, [\"hOs\"] = cur, [\"Q4n\"] = 4 });"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 179,
+          "text": "if (iid <= 0 || n <= 0) { ctx.Respond(new JsonObject { [\"w5n\"] = incrId, [\"hOs\"] = cur, [\"Q4n\"] = 4 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 183,
+          "text": "if (total < next.consume) { ctx.Respond(new JsonObject { [\"w5n\"] = incrId, [\"hOs\"] = cur, [\"Q4n\"] = 4 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 186,
+          "text": "if (S.BagCount(p, iid) < n) { ctx.Respond(new JsonObject { [\"w5n\"] = incrId, [\"hOs\"] = cur, [\"Q4n\"] = 4 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 191,
+          "text": "if (S.BagCount(p, 2) < next.gold) { ctx.Respond(new JsonObject { [\"w5n\"] = incrId, [\"hOs\"] = cur, [\"Q4n\"] = 4 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 196,
+          "text": "ctx.Respond(new JsonObject { [\"w5n\"] = incrId, [\"hOs\"] = cur + 1, [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 203,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Gxs\"] = new JsonArray(), [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 209,
+          "text": "if (roleId <= 0 || incrId <= 0 || slot < 1 || slot > 5) { ctx.Respond(new JsonObject { [\"Gxs\"] = new JsonArray(), [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 210,
+          "text": "if (S.Role(p, roleId) is null) { ctx.Respond(new JsonObject { [\"Gxs\"] = new JsonArray(), [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 211,
+          "text": "if (FindWeapon(p, incrId) is null) { ctx.Respond(new JsonObject { [\"Gxs\"] = new JsonArray(), [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 230,
+          "text": "ctx.Respond(new JsonObject { [\"Gxs\"] = list, [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 239,
+          "text": "ctx.Respond(new JsonObject { [\"qxs\"] = list, [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 253,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Gxs\"] = new JsonArray(), [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 258,
+          "text": "if (!exists) { ctx.Respond(new JsonObject { [\"Gxs\"] = new JsonArray(), [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 259,
+          "text": "if (!OwnsSkin(p, skinId)) { ctx.Respond(new JsonObject { [\"Gxs\"] = new JsonArray(), [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 260,
+          "text": "if (FindWeapon(p, incrId) is null) { ctx.Respond(new JsonObject { [\"Gxs\"] = new JsonArray(), [\"Q4n\"] = 2 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 263,
+          "text": "ctx.Respond(new JsonObject { [\"Gxs\"] = new JsonArray(), [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 269,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 271,
+          "text": "if (!OwnsSkin(p, skinId)) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1 }); return; }"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 272,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0 });"
+        },
+        {
+          "file": "src/Services/WeaponService.cs",
+          "line": 275,
+          "text": "d.Register(18527, ctx => ctx.Respond(new JsonObject { [\"Q4n\"] = 0 }));"
+        }
+      ],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "DP0",
+      "msgIds": [
+        19230
+      ],
+      "fieldNumber": 11,
+      "originalClientFieldName": "l_g",
+      "oldSchemaFieldName": "lG",
+      "currentSchemaFieldName": "lG",
+      "currentSchemaOriginalName": "l_g",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "Ibf",
+      "msgIds": [
+        29813
+      ],
+      "fieldNumber": 11,
+      "originalClientFieldName": "l_g",
+      "oldSchemaFieldName": "lG",
+      "currentSchemaFieldName": "lG",
+      "currentSchemaOriginalName": "l_g",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "KOf",
+      "msgIds": [
+        27128
+      ],
+      "fieldNumber": 10,
+      "originalClientFieldName": "l_g",
+      "oldSchemaFieldName": "lG",
+      "currentSchemaFieldName": "lG",
+      "currentSchemaOriginalName": "l_g",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "Kus",
+      "msgIds": [
+        20597
+      ],
+      "fieldNumber": 11,
+      "originalClientFieldName": "$Rs",
+      "oldSchemaFieldName": "_D_Rs",
+      "currentSchemaFieldName": "_D_Rs",
+      "currentSchemaOriginalName": "$Rs",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 310,
+          "text": "[\"_D_Rs\"] = new JsonObject { [\"BKn\"] = bkn, [\"d5n\"] = instId, [\"nIs\"] = pid, [\"E7n\"] = mapId, [\"dps\"] = 0 },"
+        }
+      ],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": [
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 310,
+          "text": "[\"_D_Rs\"] = new JsonObject { [\"BKn\"] = bkn, [\"d5n\"] = instId, [\"nIs\"] = pid, [\"E7n\"] = mapId, [\"dps\"] = 0 },"
+        }
+      ]
+    },
+    {
+      "clientType": "Lwf",
+      "msgIds": [
+        29875
+      ],
+      "fieldNumber": 10,
+      "originalClientFieldName": "l_g",
+      "oldSchemaFieldName": "lG",
+      "currentSchemaFieldName": "lG",
+      "currentSchemaOriginalName": "l_g",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "Of_",
+      "msgIds": [
+        15013
+      ],
+      "fieldNumber": 8,
+      "originalClientFieldName": "M_l",
+      "oldSchemaFieldName": "ML",
+      "currentSchemaFieldName": "ML",
+      "currentSchemaOriginalName": "M_l",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "UY0",
+      "msgIds": [
+        16916
+      ],
+      "fieldNumber": 6,
+      "originalClientFieldName": "h_v",
+      "oldSchemaFieldName": "hV",
+      "currentSchemaFieldName": "hV",
+      "currentSchemaOriginalName": "h_v",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "bR1",
+      "msgIds": [
+        21439
+      ],
+      "fieldNumber": 10,
+      "originalClientFieldName": "o_u",
+      "oldSchemaFieldName": "oU",
+      "currentSchemaFieldName": "oU",
+      "currentSchemaOriginalName": "o_u",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "d_s",
+      "msgIds": [
+        18902
+      ],
+      "fieldNumber": 14,
+      "originalClientFieldName": "u_s",
+      "oldSchemaFieldName": "uS",
+      "currentSchemaFieldName": "uS",
+      "currentSchemaOriginalName": "u_s",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "fss",
+      "msgIds": [
+        103
+      ],
+      "fieldNumber": 30,
+      "originalClientFieldName": "P_y",
+      "oldSchemaFieldName": "PY",
+      "currentSchemaFieldName": "PY",
+      "currentSchemaOriginalName": "P_y",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "fts",
+      "msgIds": [
+        17772
+      ],
+      "fieldNumber": 14,
+      "originalClientFieldName": "$Ps",
+      "oldSchemaFieldName": "Q6n",
+      "currentSchemaFieldName": "Q6n",
+      "currentSchemaOriginalName": "$Ps",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 220,
+          "text": "[\"Q6n\"] = J.Long(wid),"
+        },
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 237,
+          "text": "outList.Add(new JsonObject { [\"Q6n\"] = itemId, [\"bws\"] = new JsonArray(), [\"Bws\"] = new JsonArray() });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 255,
+          "text": "[\"Q6n\"] = J.Long(rid), [\"H8n\"] = J.Str(r[\"name\"]), [\"U8n\"] = J.Long(r[\"level\"], 1),"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 267,
+          "text": "show.Add(new JsonObject { [\"Q6n\"] = J.Long(rid), [\"F6n\"] = J.Long(r[\"exp\"]) });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 328,
+          "text": "roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 358,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 365,
+          "text": "[\"Q6n\"] = roleId, [\"H8n\"] = name, [\"F6n\"] = J.Long(r[\"exp\"]), [\"U8n\"] = J.Long(r[\"level\"], 1),"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 384,
+          "text": "list.Add(new JsonObject { [\"Q6n\"] = J.Long(rid), [\"f9p\"] = J.Long(r[\"level\"], 1) });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 400,
+          "text": "[\"Q6n\"] = J.Long(rid), [\"F6n\"] = J.Long(r[\"exp\"]), [\"U8n\"] = J.Long(r[\"level\"], 1),"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 418,
+          "text": "[\"exs\"] = new JsonArray { new JsonObject { [\"Q6n\"] = roleId, [\"bws\"] = pairs, [\"Bws\"] = new JsonArray() } },"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 426,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 430,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = code, [\"Q6n\"] = roleId, [\"txs\"] = role is null ? 0 : J.Long(role[\"breach\"]) });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 453,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 0, [\"Q6n\"] = roleId, [\"txs\"] = nextLv });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 460,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 465,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 1, [\"Q6n\"] = roleId });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 473,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 200701, [\"Q6n\"] = roleId, [\"ixs\"] = new JsonObject { [\"Z4n\"] = skillId, [\"e5n\"] = cur } });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 481,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 200036, [\"Q6n\"] = roleId, [\"ixs\"] = new JsonObject { [\"Z4n\"] = skillId, [\"e5n\"] = cur } });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 487,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 5, [\"Q6n\"] = roleId, [\"ixs\"] = new JsonObject { [\"Z4n\"] = skillId, [\"e5n\"] = cur } });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 493,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 0, [\"Q6n\"] = roleId, [\"ixs\"] = new JsonObject { [\"Z4n\"] = skillId, [\"e5n\"] = cur + 1 } });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 500,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 502,
+          "text": "if (p is null || role is null) { ctx.Respond(new JsonObject { [\"Cvs\"] = 1, [\"Q6n\"] = roleId }); return; }"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 511,
+          "text": "if (cnt < 0) { ctx.Respond(new JsonObject { [\"Cvs\"] = 1, [\"Q6n\"] = roleId }); return; }"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 515,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 200099, [\"Q6n\"] = roleId });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 522,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 200099, [\"Q6n\"] = roleId });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 532,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 200099, [\"Q6n\"] = roleId });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 561,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 0, [\"_vs\"] = new JsonObject(), [\"Q6n\"] = roleId, [\"U8n\"] = lv, [\"F6n\"] = exp });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 568,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 570,
+          "text": "if (p is null || role is null) { ctx.Respond(new JsonObject { [\"G9n\"] = 1, [\"Q6n\"] = roleId, [\"mxs\"] = 0 }); return; }"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 574,
+          "text": "ctx.Respond(new JsonObject { [\"G9n\"] = 2, [\"Q6n\"] = roleId, [\"mxs\"] = chain });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 580,
+          "text": "ctx.Respond(new JsonObject { [\"G9n\"] = 2, [\"Q6n\"] = roleId, [\"mxs\"] = chain });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 587,
+          "text": "ctx.Respond(new JsonObject { [\"G9n\"] = 0, [\"Q6n\"] = roleId, [\"mxs\"] = chain });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 178,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 198,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 191,
+          "text": "list.Add(new JsonObject { [\"Q6n\"] = J.Long(f[\"playerId\"]), [\"F6n\"] = J.Long(f[\"level\"], 1) });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 368,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 369,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"Q6n\"] = roleId }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 370,
+          "text": "if (roleId != 0 && S.Role(p, roleId) is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2, [\"Q6n\"] = roleId }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 379,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"Q6n\"] = roleId });"
+        },
+        {
+          "file": "src/Services/Util.cs",
+          "line": 188,
+          "text": "return new JsonObject { [\"Q6n\"] = roleId, [\"bws\"] = RoleAttrPairs(cfg, roleId, level, breach), [\"Bws\"] = new JsonArray() };"
+        }
+      ],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": [
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 220,
+          "text": "[\"Q6n\"] = J.Long(wid),"
+        },
+        {
+          "file": "src/Services/InventoryService.cs",
+          "line": 237,
+          "text": "outList.Add(new JsonObject { [\"Q6n\"] = itemId, [\"bws\"] = new JsonArray(), [\"Bws\"] = new JsonArray() });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 255,
+          "text": "[\"Q6n\"] = J.Long(rid), [\"H8n\"] = J.Str(r[\"name\"]), [\"U8n\"] = J.Long(r[\"level\"], 1),"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 267,
+          "text": "show.Add(new JsonObject { [\"Q6n\"] = J.Long(rid), [\"F6n\"] = J.Long(r[\"exp\"]) });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 328,
+          "text": "roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 358,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 365,
+          "text": "[\"Q6n\"] = roleId, [\"H8n\"] = name, [\"F6n\"] = J.Long(r[\"exp\"]), [\"U8n\"] = J.Long(r[\"level\"], 1),"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 384,
+          "text": "list.Add(new JsonObject { [\"Q6n\"] = J.Long(rid), [\"f9p\"] = J.Long(r[\"level\"], 1) });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 400,
+          "text": "[\"Q6n\"] = J.Long(rid), [\"F6n\"] = J.Long(r[\"exp\"]), [\"U8n\"] = J.Long(r[\"level\"], 1),"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 418,
+          "text": "[\"exs\"] = new JsonArray { new JsonObject { [\"Q6n\"] = roleId, [\"bws\"] = pairs, [\"Bws\"] = new JsonArray() } },"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 426,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 430,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = code, [\"Q6n\"] = roleId, [\"txs\"] = role is null ? 0 : J.Long(role[\"breach\"]) });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 453,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 0, [\"Q6n\"] = roleId, [\"txs\"] = nextLv });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 460,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 465,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 1, [\"Q6n\"] = roleId });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 473,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 200701, [\"Q6n\"] = roleId, [\"ixs\"] = new JsonObject { [\"Z4n\"] = skillId, [\"e5n\"] = cur } });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 481,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 200036, [\"Q6n\"] = roleId, [\"ixs\"] = new JsonObject { [\"Z4n\"] = skillId, [\"e5n\"] = cur } });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 487,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 5, [\"Q6n\"] = roleId, [\"ixs\"] = new JsonObject { [\"Z4n\"] = skillId, [\"e5n\"] = cur } });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 493,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 0, [\"Q6n\"] = roleId, [\"ixs\"] = new JsonObject { [\"Z4n\"] = skillId, [\"e5n\"] = cur + 1 } });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 500,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 502,
+          "text": "if (p is null || role is null) { ctx.Respond(new JsonObject { [\"Cvs\"] = 1, [\"Q6n\"] = roleId }); return; }"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 511,
+          "text": "if (cnt < 0) { ctx.Respond(new JsonObject { [\"Cvs\"] = 1, [\"Q6n\"] = roleId }); return; }"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 515,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 200099, [\"Q6n\"] = roleId });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 522,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 200099, [\"Q6n\"] = roleId });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 532,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 200099, [\"Q6n\"] = roleId });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 561,
+          "text": "ctx.Respond(new JsonObject { [\"Cvs\"] = 0, [\"_vs\"] = new JsonObject(), [\"Q6n\"] = roleId, [\"U8n\"] = lv, [\"F6n\"] = exp });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 568,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 570,
+          "text": "if (p is null || role is null) { ctx.Respond(new JsonObject { [\"G9n\"] = 1, [\"Q6n\"] = roleId, [\"mxs\"] = 0 }); return; }"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 574,
+          "text": "ctx.Respond(new JsonObject { [\"G9n\"] = 2, [\"Q6n\"] = roleId, [\"mxs\"] = chain });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 580,
+          "text": "ctx.Respond(new JsonObject { [\"G9n\"] = 2, [\"Q6n\"] = roleId, [\"mxs\"] = chain });"
+        },
+        {
+          "file": "src/Services/LoginRole.cs",
+          "line": 587,
+          "text": "ctx.Respond(new JsonObject { [\"G9n\"] = 0, [\"Q6n\"] = roleId, [\"mxs\"] = chain });"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 178,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/PhantomService.cs",
+          "line": 198,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 191,
+          "text": "list.Add(new JsonObject { [\"Q6n\"] = J.Long(f[\"playerId\"]), [\"F6n\"] = J.Long(f[\"level\"], 1) });"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 368,
+          "text": "var roleId = J.Long(ctx.Req[\"Q6n\"]);"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 369,
+          "text": "if (p is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 1, [\"Q6n\"] = roleId }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 370,
+          "text": "if (roleId != 0 && S.Role(p, roleId) is null) { ctx.Respond(new JsonObject { [\"Q4n\"] = 2, [\"Q6n\"] = roleId }); return; }"
+        },
+        {
+          "file": "src/Services/ShopSocialWorld.cs",
+          "line": 379,
+          "text": "ctx.Respond(new JsonObject { [\"Q4n\"] = 0, [\"Q6n\"] = roleId });"
+        },
+        {
+          "file": "src/Services/Util.cs",
+          "line": 188,
+          "text": "return new JsonObject { [\"Q6n\"] = roleId, [\"bws\"] = RoleAttrPairs(cfg, roleId, level, breach), [\"Bws\"] = new JsonArray() };"
+        }
+      ]
+    },
+    {
+      "clientType": "i$d",
+      "msgIds": [
+        27581
+      ],
+      "fieldNumber": 14,
+      "originalClientFieldName": "H$d",
+      "oldSchemaFieldName": "nbm",
+      "currentSchemaFieldName": "nbm",
+      "currentSchemaOriginalName": "H$d",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "jGf",
+      "msgIds": [
+        26566
+      ],
+      "fieldNumber": 10,
+      "originalClientFieldName": "l_g",
+      "oldSchemaFieldName": "lG",
+      "currentSchemaFieldName": "lG",
+      "currentSchemaOriginalName": "l_g",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "kP0",
+      "msgIds": [
+        25380
+      ],
+      "fieldNumber": 10,
+      "originalClientFieldName": "l_g",
+      "oldSchemaFieldName": "lG",
+      "currentSchemaFieldName": "lG",
+      "currentSchemaOriginalName": "l_g",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "kf_",
+      "msgIds": [
+        20458
+      ],
+      "fieldNumber": 7,
+      "originalClientFieldName": "S_l",
+      "oldSchemaFieldName": "SL",
+      "currentSchemaFieldName": "SL",
+      "currentSchemaOriginalName": "S_l",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "kf_",
+      "msgIds": [
+        20458
+      ],
+      "fieldNumber": 13,
+      "originalClientFieldName": "M_l",
+      "oldSchemaFieldName": "ML",
+      "currentSchemaFieldName": "ML",
+      "currentSchemaOriginalName": "M_l",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "rjf",
+      "msgIds": [
+        19657
+      ],
+      "fieldNumber": 6,
+      "originalClientFieldName": "l_g",
+      "oldSchemaFieldName": "lG",
+      "currentSchemaFieldName": "lG",
+      "currentSchemaOriginalName": "l_g",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "s_g",
+      "msgIds": [
+        24520
+      ],
+      "fieldNumber": 11,
+      "originalClientFieldName": "t_g",
+      "oldSchemaFieldName": "tG",
+      "currentSchemaFieldName": "tG",
+      "currentSchemaOriginalName": "t_g",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "spf",
+      "msgIds": [
+        22280
+      ],
+      "fieldNumber": 15,
+      "originalClientFieldName": "l_g",
+      "oldSchemaFieldName": "lG",
+      "currentSchemaFieldName": "lG",
+      "currentSchemaOriginalName": "l_g",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "t41",
+      "msgIds": [
+        15912
+      ],
+      "fieldNumber": 6,
+      "originalClientFieldName": "__u",
+      "oldSchemaFieldName": "_U",
+      "currentSchemaFieldName": "_U",
+      "currentSchemaOriginalName": "__u",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    },
+    {
+      "clientType": "xP0",
+      "msgIds": [
+        15348
+      ],
+      "fieldNumber": 2,
+      "originalClientFieldName": "l_g",
+      "oldSchemaFieldName": "lG",
+      "currentSchemaFieldName": "lG",
+      "currentSchemaOriginalName": "l_g",
+      "status": "retained",
+      "duplicateNameConflictInSchemaType": false,
+      "duplicateNameConflictInOriginalAlias": false,
+      "conflictDetail": null,
+      "handlerUsageOldName": [],
+      "handlerUsageClientName": [],
+      "handlerUsageCurrentSchemaName": []
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+  ok   登录+进游戏成功  p7n=100000001
+  ok   进世界收到 20632 邮件列表推送（初始为空）  mails=0
+  ok   管理发件无 token 被拒  {"code":403,"msg":"forbidden"}
+  ok   管理发件未知玩家 → 404  {"code":404,"msg":"player not found"}
+  ok   管理发件 compensation 成功并推送  mailId=1797731394 pushed=1
+  ok   21273 新邮件推送字段正确（官服文案/附件/状态）  title=未領取獎勵補發 sender=《鳴潮》項目組 state=0 att=[{"s5n":50003,"m9n":100}]
+  ok   20227 阅读成功（Q4n=0, Y4n=1, ebs>0, jb_保留）  {"jb_":1800323393,"s5n":"1797731394","Y4n":1,"Q4n":0,"ebs":1797731393}
+  ok   20227 重复阅读 → 400005 (MailAlreadyRead)  Q4n=400005
+  ok   15409 领取附件成功（lbs map = 状态位 3）  {"lbs":{"1797731394":3},"Q4n":0}
+  ok   附件 50003×100 已入账  0 → 100
+  ok   15409 重复领取 → 400008 (MailAttachmentIsGet)  Q4n=400008
+  ok   15409 未读领附件 → 400010 (MailNotRead)  Q4n=400010
+  ok   15409 无附件邮件 → 400007 (MailNoAttachment)  Q4n=400007
+  ok   20816 收藏成功（Y4n bit2=4, 保留已读位=5）  {"Q4n":0,"jb_":1800323393,"s5n":"1797731395","Y4n":5}
+  ok   23960 收藏邮件不可删除 → 400011 (NoMailCanDelete)  Q4n=400011
+  ok   20816 取消收藏成功（Y4n=1）  {"Q4n":0,"jb_":1800323393,"s5n":"1797731395","Y4n":1}
+  ok   23960 未领附件删除 → 400009 (MailAttachmentNotGet)  Q4n=400009
+  ok   23960 未读删除 → 400010 (MailNotRead)  Q4n=400010
+  ok   23960 已读+已领+非收藏删除成功并回 _bs  {"_bs":["1797731395"],"Q4n":0}
+  ok   删除后邮件不存在 → 400004  Q4n=400004
+  ok   15409 批量领取 2 封（含同物品合并堆叠）  Q4n=0 delta=112
+  ok   20227 未知邮件 → 400004
+  ok   玩家 1 访问玩家 2 的邮件 → 400004  otherMail=1797731400 Q4n=400004
+  ok   15409 超过批量上限(100) → 400015 (MailTakeLimit)  Q4n=400015
+  ok   15409 背包堆叠已满 → 400012 且物品/邮件状态不变  Q4n=400012 count=999
+  ok   领取失败后附件仍未领，删除 → 400009  Q4n=400009
+  ok   过期邮件阅读 → 10000 (MailOutOfDate)  Q4n=10000
+  ok   过期邮件领附件 → 10000 (MailOutOfDate)  Q4n=10000
+  ok   20816 收藏达到上限后 → 400014 (MailOverSize)  favOk=100 limitCode=1
+  ok   新角色自动收到 welcome 邮件（20632 含附件 2×20000）  id=1797731505 att=[{"s5n":2,"m9n":20000}]
+
+[mail] 30 通过 / 0 失败
+  ok   管理端发送 1 秒过期邮件  mailId=1797731506
+  ok   过期扫描推送 29079 (x9n=0 Proto_OverTime, s5n=mailId)  {"x9n":0,"s5n":"1797731506"}
+
+[mail-sweep] 2 通过 / 0 失败
+  saved mails=107 states=[3, 1, 0, 3, 3, 1]

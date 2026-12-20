@@ -1,0 +1,20 @@
+01:50:06 [store] loaded 1 players, nextId=100000002
+01:50:06 [boot] proto 3951 messages / config 2054 tables / players 1
+01:50:06 [skeletons] registered 1324 fallback handlers (echo groups 135)
+01:50:07 [role] names preloaded: 90 in 714ms
+01:50:08 [boot] handlers registered: 1324
+01:50:08 [kcp] game link ready on 13290/udp (bind 127.0.0.1, maxSessions=2000, perIp=16, idle=600000ms)
+01:50:08 [boot] mode=prod encryption=AES-256-ECB host=127.0.0.1 http(local)=15590 fetchHost=127.0.0.1 legacyPorts=False
+01:50:12 [http] listen 127.0.0.1:15590（/api/ping, /api/login, /health, CDN index）
+01:50:13 [udp] new session conv=7 from 127.0.0.1:46309
+01:50:13 [103] login account=questuser -> player 100000001
+01:50:16 [store] loaded 1 players, nextId=100000002
+01:50:16 [boot] proto 3951 messages / config 2054 tables / players 1
+01:50:16 [skeletons] registered 1324 fallback handlers (echo groups 135)
+01:50:17 [role] names preloaded: 90 in 790ms
+01:50:18 [boot] handlers registered: 1324
+01:50:18 [kcp] game link ready on 13290/udp (bind 127.0.0.1, maxSessions=2000, perIp=16, idle=600000ms)
+01:50:18 [boot] mode=prod encryption=AES-256-ECB host=127.0.0.1 http(local)=15590 fetchHost=127.0.0.1 legacyPorts=False
+01:50:23 [http] listen 127.0.0.1:15590（/api/ping, /api/login, /health, CDN index）
+01:50:24 [udp] new session conv=7 from 127.0.0.1:41830
+01:50:24 [103] login account=questuser -> player 100000001

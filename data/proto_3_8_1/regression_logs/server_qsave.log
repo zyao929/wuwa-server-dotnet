@@ -1,0 +1,13 @@
+01:50:26 [store] loaded 1 players, nextId=100000002
+01:50:26 [boot] proto 3951 messages / config 2054 tables / players 1
+01:50:26 [skeletons] registered 1324 fallback handlers (echo groups 135)
+01:50:27 [role] names preloaded: 90 in 759ms
+01:50:28 [boot] handlers registered: 1324
+01:50:28 [kcp] game link ready on 13292/udp (bind 127.0.0.1, maxSessions=2000, perIp=16, idle=600000ms)
+01:50:28 [boot] mode=prod encryption=AES-256-ECB host=127.0.0.1 http(local)=15592 fetchHost=127.0.0.1 legacyPorts=False
+01:50:31 [http] listen 127.0.0.1:15592（/api/ping, /api/login, /health, CDN index）
+01:50:32 [udp] new session conv=1 from 127.0.0.1:48719
+01:50:32 [103] login account=questuser -> player 100000001
+01:50:32 WARN save 100000001 failed: Could not find a part of the path '/tmp/wuwa_qsave_gsoskoig/players/100000001.json.29424.tmp'.
+01:50:33 WARN save 100000001 failed: Could not find a part of the path '/tmp/wuwa_qsave_gsoskoig/players/100000001.json.29424.tmp'.
+01:50:33 WARN save 100000001 failed: Could not find a part of the path '/tmp/wuwa_qsave_gsoskoig/players/100000001.json.29424.tmp'.

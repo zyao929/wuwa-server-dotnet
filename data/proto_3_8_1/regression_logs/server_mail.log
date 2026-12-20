@@ -1,0 +1,24 @@
+01:49:45 [store] loaded 2 players, nextId=100000003
+01:49:45 [boot] proto 3951 messages / config 2054 tables / players 2
+01:49:45 [skeletons] registered 1324 fallback handlers (echo groups 135)
+01:49:46 [role] names preloaded: 90 in 638ms
+01:49:47 [boot] handlers registered: 1324
+01:49:47 [kcp] game link ready on 13280/udp (bind 127.0.0.1, maxSessions=2000, perIp=16, idle=600000ms)
+01:49:47 [boot] mode=prod encryption=AES-256-ECB host=127.0.0.1 http(local)=15580 fetchHost=127.0.0.1 legacyPorts=False
+01:49:52 [http] listen 127.0.0.1:15580（/api/ping, /api/login, /health, CDN index）
+01:49:53 [udp] new session conv=1 from 127.0.0.1:38234
+01:49:53 [103] login account=mailuser -> player 100000001
+01:49:54 [udp] new session conv=1 from 127.0.0.1:47751
+01:49:54 [103] login account=otheruser -> player 100000002
+01:49:58 [udp] new session conv=1 from 127.0.0.1:40568
+01:49:58 [101] created account=newmailuser player=100000003 name=MailNewbie
+01:49:59 [store] loaded 3 players, nextId=100000004
+01:49:59 [boot] proto 3951 messages / config 2054 tables / players 3
+01:49:59 [skeletons] registered 1324 fallback handlers (echo groups 135)
+01:50:00 [role] names preloaded: 90 in 656ms
+01:50:01 [boot] handlers registered: 1324
+01:50:01 [kcp] game link ready on 13280/udp (bind 127.0.0.1, maxSessions=2000, perIp=16, idle=600000ms)
+01:50:01 [boot] mode=prod encryption=AES-256-ECB host=127.0.0.1 http(local)=15580 fetchHost=127.0.0.1 legacyPorts=False
+01:50:04 [http] listen 127.0.0.1:15580（/api/ping, /api/login, /health, CDN index）
+01:50:05 [udp] new session conv=3 from 127.0.0.1:56517
+01:50:05 [103] login account=mailuser -> player 100000001

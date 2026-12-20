@@ -1,0 +1,7 @@
+  ok   112 明文返回 h5n=2  h5n=2
+  ok   112 Z4n 为 32 字节 key  len=32
+  ok   收到 104 响应  len=48
+  ok   104 用 AES 会话密钥解密成功  plain=32B
+  ok   104 Cvs=0 且绑定账号角色  Cvs=0 p7n=100000001
+
+[encryption] 5 通过 / 0 失败

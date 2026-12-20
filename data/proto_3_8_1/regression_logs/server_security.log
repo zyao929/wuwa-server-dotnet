@@ -1,0 +1,18 @@
+01:48:56 [store] loaded 2 players, nextId=100000003
+01:48:56 [boot] proto 3951 messages / config 2054 tables / players 2
+01:48:57 [skeletons] registered 1324 fallback handlers (echo groups 135)
+01:48:57 [role] names preloaded: 90 in 723ms
+01:48:58 [boot] handlers registered: 1324
+01:48:58 [kcp] game link ready on 13250/udp (bind 127.0.0.1, maxSessions=2000, perIp=16, idle=600000ms)
+01:48:58 [boot] mode=prod encryption=plain host=127.0.0.1 http(local)=15550 fetchHost=127.0.0.1 legacyPorts=False
+01:49:04 [http] listen 127.0.0.1:15550（/api/ping, /api/login, /health, CDN index）
+01:49:06 [udp] new session conv=1 from 127.0.0.1:59674
+01:49:06 [udp] new session conv=1 from 127.0.0.1:36146
+01:49:06 [103] login account=secuser -> player 100000001
+01:49:07 [udp] new session conv=1 from 127.0.0.1:37694
+01:49:07 [101] created account=newuser player=100000003 name=NewSecUser
+01:49:07 [udp] new session conv=1 from 127.0.0.1:34091
+01:49:08 WARN [link] decode 22643 fail: truncated varint
+01:49:08 [udp] new session conv=1 from 127.0.0.1:45935
+01:49:08 [udp] new session conv=1 from 127.0.0.1:42949
+01:49:08 [103] login account=secuser -> player 100000001

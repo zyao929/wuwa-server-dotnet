@@ -1,0 +1,9 @@
+{
+  "schema": "proto_placeholder_structures_3_8_1.v1",
+  "placeholderCount": 0,
+  "unexplainedPlaceholders": [],
+  "removedOldAutoAddedMessageCount": 221,
+  "emptyClientTypeCount": 305,
+  "emptyClientTypesFile": "data/proto_3_8_1/empty_client_types.tsv",
+  "note": "All 5595 real client message types were regenerated from Protocol.js; the 215 old empty auto-added types and 6 minimal Q4n=1 responses are gone. Actual empty client classes are enumerated with evidence."
+}

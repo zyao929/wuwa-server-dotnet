@@ -1,0 +1,36 @@
+  ok   HTTP /api/login 返回随机 token  psecuser-aa8...
+  ok   两次登录 token 不同
+  ok   伪造 userId 被拒
+  ok   103 无效 token 被拒 (Cvs=7)  {"Cvs":7,"p7n":"","Rws":1797731346329,"f7n":"PC","K9n":0,"Q9n":0,"Oxs":0,"kxs":0
+  ok   105 未登录进游戏被拒 (Cvs=32)  {"Cvs":32,"K9n":0,"Q9n":0,"Oxs":0}
+  ok   107 未登录重连被拒 (Q4n=26)  {"Q4n":26,"Nxs":0,"Rws":0,"Fxs":false}
+  ok   103 有效 token 绑定本账号角色 (忽略他人角色名)  Cvs=0 p7n=100000001
+  ok   105 进游戏使用会话绑定玩家
+  ok   15211 负数量被拒  G9n=1
+  ok   15211 负数量未改变 50001  count=100
+  ok   16929 无消耗规则时兑换关闭  {"Q4n":2,"L8n":50001,"n9n":0}
+  ok   29332 任意赠礼已关闭  {"Q4n":1}
+  ok   17476 无材料谐振被拒  {"w5n":902413,"hOs":1,"Q4n":4}
+  ok   25666 超持有材料被拒  {"_vs":{},"Q4n":1,"xPs":null,"_tS":null}
+  ok   25666 单次 wxu 正确扣 1 个并升级  {"Q4n":0,"lv":3}
+  ok   19232 过期限定池被拒 (Q4n=40)  {"tws":[],"Q4n":40}
+  ok   19232 任意池号被拒 (Q4n=1)
+  ok   19232 常驻武器池出武器且扣 50002  items=21040023,21020043,21050104,21030053,21050023,21050023,21010013,21030053,21030104,21030024
+  ok   25904 未进入副本不可结算  {"Q4n":3}
+  FAIL 22643 返回真实场景 id (8)  vjn=0
+  ok   29438 角色详情+属性正确  Q6n=1402 name=秧秧 atk=20
+  ok   107 已登录玩家重连成功
+  ok   新账号 103 无角色 p7n 为空
+  ok   新角色分配 ID=100000003（不覆盖旧档）  Cvs=0 W5n=100000003
+  ok   生产模式同账号不可创建第二角色  Cvs=28
+  ok   index.json 动态指向配置 HTTP 地址  http://127.0.0.1:15550
+  ok   index.json 动态写入 KCP 端口且无旧 IP  UdpPort=[13250]
+  ok   login 缺少 userId 被拒（不共享默认身份）  {"code":1,"success":false,"msg":"userId required"}
+  ok   login 未传 userName 时使用 userId 而非 dev  defaultnameuser
+  ok   重复 Seq 请求只处理一次（防重放）  responses=1
+  ok   Protobuf 解码失败返回 Exception 帧而非空对象派发  decode error
+  ok   Seq 窗口：64 帧边界/重复/旧帧/远跳重置均正确（仅 150/87/151 被处理）  responses=3
+  ok   CRC 已启用会话拒绝非空零 CRC 帧  responses=0
+  ok   CRC 已启用会话正常非空 CRC 帧仍可登录  {"Cvs":0,"p7n":"100000001","Rws":1797731348830,"f7n":"PC","K
+
+[security] 33 通过 / 1 失败

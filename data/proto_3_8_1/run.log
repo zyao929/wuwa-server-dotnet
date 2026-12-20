@@ -1,0 +1,51 @@
+# 3.8 LIVE Proto Gate strengthening and independent cross-check run log (2026-12-20)
+repository=zyao929/wuwa-server-dotnet
+pr=3
+branch=fix/proto-3.8-live-completeness
+baseline_commit=8df063dea88aafa70d65e30a039df70e9422157a
+main_commit=413e2df137677ab26b96f22f197a65d85777a3a5
+client_protocol_js_sha256=3356189638b3c531a2ff3b249dc2b07f1fbc0943f4b2ca9674d5bcb0790eed31
+client_netdefine_js_sha256=41b6e24268a9917bca8bfae43dea453a4ce3112278024b456a004009f49d15b8
+lts_commit=634582037e9bc806d10fa5d6decea251e5280e7f
+
+# 1. Independent decode/encode second path (actual run)
+node scripts/proto_decode_crosscheck_3_8_1.js --protocol-js <3.8.1 APK .../Net/Protocol.js> --manifest data/proto_3_8_1/client_protocol_3_8_1.json --out data/proto_3_8_1/decode_crosscheck.json
+exit=0
+{"passed":true,"counts":{"messageTypesCompared":5595,"decodeTypesParsed":5595,"encodeFields":13779,"decodeFields":13779,"encodeOnly":0,"decodeOnly":0,"wireTypeMismatches":0,"fieldNameMismatches":0,"duplicateDecodeFieldNumbers":0,"decodeUnresolved":0},"issueCount":0}
+
+# 2. Strengthened Gate (all 5595 types / 13779 fields / proto / enum / decode)
+python3 scripts/proto_gate_3_8_1.py --out data/proto_3_8_1/gate_report.json
+exit=0; passed=true; issueCount=0; schemaTypesCompared=5595; schemaFieldsCompared=13779; protoMessageDeclarations=5595; protoFieldsCompared=13779; decodeTypesCompared=5595; decodeFieldsCompared=13779; clientEnums=321; protoEnums=321; protoEnumValues=7293; schemaEnums=0
+
+# 3. Reproducible old-protocol negative test using repository snapshot (not /tmp)
+python3 scripts/proto_gate_3_8_1.py --protocol-dir data/proto_3_8_1/baseline_old_protocol --out data/proto_3_8_1/gate_report_baseline.json --enum-report /tmp/baseline_enum_completeness.json --types-report /tmp/baseline_types.json --no-hash-check
+exit=1 (expected); passed=false; issueCount=5094 located issues
+
+# 4. Six fault-injection tests in temporary copies
+python3 scripts/proto_gate_fault_injection_3_8_1.py --out data/proto_3_8_1/fault_injection_report.json
+exit=0; passed=true; testCount=6; all matchedExpected=true (each mutated Gate exit=1 and expected failing check reported)
+
+# 5. Handler alias audit
+python3 scripts/proto_handler_alias_audit_3_8_1.py
+exit=0; legacyAliasCount=25; retained=24; droppedOrResolved=1; aliasesWithOldNameHandlerUsage=3 (Q4n 222, Q6n 39, _D_Rs 1); current schema duplicate-name conflicts=0
+
+# 6. Independent client/baseline checks
+protobufjs parse+resolveAll -> exit=0
+repo Node protocol loader -> exit=0; {"stats":{"ids":3951,"types":3951},"missing":0}
+python3 scripts/verify_official_baseline.py -> exit=0; PASS; checks pass=673 fail=0
+DOTNET_gcServer=0 DOTNET_GCHeapHardLimit=0x40000000 /root/.dotnet/dotnet build -c Release -> exit=0 (9 warnings, 0 errors)
+WUWA_SELFTEST_SEQ=1 -> exit=0; 23/23
+WUWA_SELFTEST_WIRE=1 -> exit=0; 4/4
+
+# 7. Service regressions (dist binary temporarily moved; bin/Release used with new schema)
+security_regression.py -> exit=1; 33 passed / 1 failed (22643 expected legacy vjn=8, real 17440 is empty IC_)
+encryption_regression.py -> exit=0; 5/0
+login_hmac_regression.py -> exit=0; 8/0
+e2e_stress.py -> exit=0; 13/0 (phase1 7/0, phase2 6/0)
+mail_regression.py -> exit=0; 32/0 (30/0 + 2/0)
+quest_regression.py -> exit=0; 23/0 (17/0 + 6/0)
+quest_save_failure_regression.py -> exit=0; 27/0
+test_drop_rewards.py -> exit=0; 40/0
+# total: 8 tests, 7 exit 0, 1 exit 1, 181 passed / 1 failed
+# full logs: data/proto_3_8_1/regression_logs/; summary: regression_results.json
+# all server logs contain: [boot] proto 3951 messages / config 2054 tables

@@ -209,22 +209,49 @@ def main():
                 check(False, f'{rid} trace file missing {tp}')
         if r.get('fileHash'): check(r['fileHash'] in trace_hashes, f'{rid} primary fileHash is one of trace hashes')
 
-    # ---------- protocol dynamic ----------
+    # ---------- protocol dynamic: 3 distinct layers ----------
+    # (1) Original historical 3919 baseline, preserved in historical snapshot files.
     pb = doc.get('protocolBaseline', {})
-    pids = []
-    with open(root / 'ProtocolData/protocol_final.tsv', encoding='utf-8-sig') as fh:
-        for row in csv.DictReader(fh, delimiter='\t'):
-            if row.get('MsgID'): pids.append(int(row['MsgID']))
-    pids = sorted(set(pids))
-    pidsha = sha_bytes(('\n'.join(map(str, pids)) + '\n').encode())
-    check(len(pids) == pb.get('msgIdCount'), f'protocol MsgID count {len(pids)} == JSON {pb.get("msgIdCount")}')
-    check(pidsha == pb.get('baselineMsgIdSetSha256'), 'protocol MsgID set hash matches embedded 3.8 baseline hash')
-    check(pb.get('baselineMatches') is True, 'protocol baselineMatches flag true')
+    hist = doc.get('historicalProtocolBaseline', {})
+    def read_ids(rel):
+        out=[]
+        with open(root / rel, encoding='utf-8-sig') as fh:
+            for row in csv.DictReader(fh, delimiter='\t'):
+                if row.get('MsgID'): out.append(int(row['MsgID']))
+        return sorted(set(out))
+    old_tsv_rel = 'data/proto_3_8_1/baseline_old_protocol/protocol_final.tsv'
+    old_ids = read_ids(old_tsv_rel); old_sha = sha_bytes(('\n'.join(map(str, old_ids)) + '\n').encode())
+    check(len(old_ids) == pb.get('msgIdCount') == 3919, f'historical protocol MsgID count {len(old_ids)} == original baseline 3919')
+    check(old_sha == pb.get('baselineMsgIdSetSha256'), 'historical protocol MsgID set hash matches original 3919 baseline')
+    check(sha_file(root / old_tsv_rel) == pb.get('msgIdTsvSha256'), 'historical TSV file hash matches original baseline')
+    old_schema = json.load(open(root / 'data/proto_3_8_1/baseline_old_protocol/protocol_schema.json', encoding='utf-8'))
+    check(len(old_schema.get('messages', {})) == pb.get('schemaMessages') == 3919, f'historical schema messages {len(old_schema.get("messages", {}))} == original 3919')
+    check(len(old_schema.get('types', {})) == pb.get('schemaTypes') == 5265, f'historical schema types {len(old_schema.get("types", {}))} == original 5265')
+    check(hist.get('protocolFileHashes', {}).get('tsv') == pb.get('msgIdTsvSha256'), 'historical snapshot provenance links original TSV hash')
+    check(sha_file(root / hist.get('snapshotOfficialBaseline','')) == hist.get('snapshotOfficialBaselineSha256'), 'original official baseline JSON snapshot hash')
+    # (2) Real 3.8.1 client source hashes / counts, independent of generated protocol files.
+    rc = doc.get('realClientProtocolSource', {})
+    client_manifest_path = root / rc.get('clientManifest','data/proto_3_8_1/client_protocol_3_8_1.json')
+    check(client_manifest_path.is_file() and rc.get('messageDefineCount') == 3951, 'real client source manifest exists and messageDefine=3951')
+    if client_manifest_path.is_file():
+        cm = json.load(open(client_manifest_path, encoding='utf-8'))
+        check(sha_file(client_manifest_path) == rc.get('clientManifestSha256'), 'real client manifest hash matches provenance')
+        check(cm.get('counts',{}).get('messageDefine') == 3951 and cm.get('counts',{}).get('messageTypes') == 5595, 'real client manifest counts 3951/5595')
+        check(rc.get('protocolJs',{}).get('sha256') == cm.get('sources',{}).get('protocolJs',{}).get('sha256') == '3356189638b3c531a2ff3b249dc2b07f1fbc0943f4b2ca9674d5bcb0790eed31', 'real client Protocol.js hash matches 3.8.1 source')
+        check(rc.get('netDefineJs',{}).get('sha256') == cm.get('sources',{}).get('netDefineJs',{}).get('sha256') == '41b6e24268a9917bca8bfae43dea453a4ce3112278024b456a004009f49d15b8', 'real client NetDefine.js hash matches 3.8.1 source')
+    # (3) Current generated 3951 target; only self-consistency here, Gate is the independent client validation.
+    cg = doc.get('currentGeneratedProtocol', {})
+    pids = read_ids('ProtocolData/protocol_final.tsv'); pidsha = sha_bytes(('\n'.join(map(str, pids)) + '\n').encode())
+    check(len(pids) == cg.get('msgIdCount') == 3951, f'current generated protocol MsgID count {len(pids)} == 3951')
+    check(pidsha == cg.get('msgIdSetSha256'), 'current generated MsgID set hash matches currentGeneratedProtocol')
     schema = json.load(open(root / 'ProtocolData/protocol_schema.json', encoding='utf-8'))
-    check(len(schema.get('messages', {})) == pb.get('schemaMessages'), f'schema messages {len(schema.get("messages", {}))} == JSON {pb.get("schemaMessages")}')
-    check(len(schema.get('types', {})) == pb.get('schemaTypes'), f'schema types {len(schema.get("types", {}))} == JSON {pb.get("schemaTypes")}')
+    check(len(schema.get('messages', {})) == cg.get('schemaMessages') == 3951, f'current schema messages {len(schema.get("messages", {}))} == 3951')
+    check(len(schema.get('types', {})) == cg.get('schemaTypes') == 5595, f'current schema types {len(schema.get("types", {}))} == 5595')
+    check(sha_file(root / 'ProtocolData/protocol_final.tsv') == cg.get('hashes',{}).get('tsv'), 'current TSV hash matches currentGeneratedProtocol (self-consistency)')
+    check(sha_file(root / 'ProtocolData/protocol_final.proto') == cg.get('hashes',{}).get('proto'), 'current proto hash matches currentGeneratedProtocol (self-consistency)')
+    check(sha_file(root / 'ProtocolData/protocol_schema.json') == cg.get('hashes',{}).get('schema'), 'current schema hash matches currentGeneratedProtocol (self-consistency)')
     pairs = list(zip(netdef['requestIds'], netdef['responseIds']))
-    check(len(netdef['requestIds']) == len(netdef['responseIds']) == pb.get('netdefRequestCount'), 'netdef req/rsp counts match JSON')
+    check(len(netdef['requestIds']) == len(netdef['responseIds']) == pb.get('netdefRequestCount'), 'netdef req/rsp counts match original baseline')
     hp = json.load(open(root / 'data/handler_plan.json', encoding='utf-8'))
     hpset = {(x.get('reqId'), x.get('rspId')) for x in hp}
     check(len(hp) == pb.get('handlerPlanCount') and hpset == set(pairs), 'handler_plan count/pairs match netdef')

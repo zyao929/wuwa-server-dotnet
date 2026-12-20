@@ -1,0 +1,257 @@
+{
+  "schema": "proto_gate_fault_injection_3_8_1.v1",
+  "seed": 20261220,
+  "passed": true,
+  "testCount": 6,
+  "tests": [
+    {
+      "test": "delete_auxiliary_type_field",
+      "expected": "Gate fails and reports schemaAllTypes",
+      "expectedCheck": "schemaAllTypes",
+      "actualExitCode": 1,
+      "actualPassed": false,
+      "failedChecks": [
+        "schemaAllTypes"
+      ],
+      "issueCount": 1,
+      "matchedExpected": true,
+      "mutation": {
+        "type": "nBM",
+        "fieldNumber": 1,
+        "fieldName": "JUM"
+      },
+      "issueSamples": [
+        {
+          "check": "schemaFieldNumbers",
+          "msgId": null,
+          "messageType": "nBM",
+          "fieldNumber": 1,
+          "fieldName": "JUM",
+          "expected": "present",
+          "actual": "missing",
+          "reason": "schema type missing real client field"
+        }
+      ],
+      "stdout": "\": 5595,\n    \"protoFieldsCompared\": 13779,\n    \"decodeMessageTypesCompared\": 5595,\n    \"decodeFieldsCompared\": 13779,\n    \"unresolvedFields\": 0,\n    \"emptyClientTypes\": 305,\n    \"unexplainedPlaceholderTypes\": 0,\n    \"clientNamespacedMsgIds\": 44,\n    \"clientEnums\": 321,\n    \"clientEnumValues\": 7293,\n    \"protoEnums\": 321,\n    \"protoEnumValues\": 7293,\n    \"schemaEnums\": 0,\n    \"issueCount\": 1\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "test": "modify_auxiliary_type_field_number",
+      "expected": "Gate fails and reports schemaAllTypes",
+      "expectedCheck": "schemaAllTypes",
+      "actualExitCode": 1,
+      "actualPassed": false,
+      "failedChecks": [
+        "schemaAllTypes"
+      ],
+      "issueCount": 2,
+      "matchedExpected": true,
+      "mutation": {
+        "type": "ntC",
+        "originalFieldNumber": 1,
+        "newFieldNumber": 777778,
+        "fieldName": "otC"
+      },
+      "issueSamples": [
+        {
+          "check": "schemaFieldNumbers",
+          "msgId": null,
+          "messageType": "ntC",
+          "fieldNumber": 1,
+          "fieldName": "otC",
+          "expected": "present",
+          "actual": "missing",
+          "reason": "schema type missing real client field"
+        },
+        {
+          "check": "schemaFieldNumbers",
+          "msgId": null,
+          "messageType": "ntC",
+          "fieldNumber": 777778,
+          "fieldName": "otC",
+          "expected": "absent",
+          "actual": "present",
+          "reason": "schema type has extra field"
+        }
+      ],
+      "stdout": "\": 5595,\n    \"protoFieldsCompared\": 13779,\n    \"decodeMessageTypesCompared\": 5595,\n    \"decodeFieldsCompared\": 13779,\n    \"unresolvedFields\": 0,\n    \"emptyClientTypes\": 305,\n    \"unexplainedPlaceholderTypes\": 0,\n    \"clientNamespacedMsgIds\": 44,\n    \"clientEnums\": 321,\n    \"clientEnumValues\": 7293,\n    \"protoEnums\": 321,\n    \"protoEnumValues\": 7293,\n    \"schemaEnums\": 0,\n    \"issueCount\": 2\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "test": "modify_auxiliary_type_field_type",
+      "expected": "Gate fails and reports schemaAllTypes",
+      "expectedCheck": "schemaAllTypes",
+      "actualExitCode": 1,
+      "actualPassed": false,
+      "failedChecks": [
+        "schemaAllTypes"
+      ],
+      "issueCount": 2,
+      "matchedExpected": true,
+      "mutation": {
+        "type": "ntC",
+        "fieldNumber": 3,
+        "fieldName": "yzs",
+        "originalType": "int64",
+        "newType": "bytes"
+      },
+      "issueSamples": [
+        {
+          "check": "schemaFieldTypes",
+          "msgId": null,
+          "messageType": "ntC",
+          "fieldNumber": 3,
+          "fieldName": "yzs",
+          "expected": "int64",
+          "actual": "bytes",
+          "reason": "schema field type differs from real client"
+        },
+        {
+          "check": "schemaFieldStructures",
+          "msgId": null,
+          "messageType": "ntC",
+          "fieldNumber": 3,
+          "fieldName": "yzs",
+          "expected": {
+            "repeated": false,
+            "map": false,
+            "keyType": null,
+            "valueType": "int64"
+          },
+          "actual": {
+            "repeated": false,
+            "map": false,
+            "keyType": null,
+            "valueType": "bytes"
+          },
+          "reason": "schema repeated/map structure differs"
+        }
+      ],
+      "stdout": "\": 5595,\n    \"protoFieldsCompared\": 13779,\n    \"decodeMessageTypesCompared\": 5595,\n    \"decodeFieldsCompared\": 13779,\n    \"unresolvedFields\": 0,\n    \"emptyClientTypes\": 305,\n    \"unexplainedPlaceholderTypes\": 0,\n    \"clientNamespacedMsgIds\": 44,\n    \"clientEnums\": 321,\n    \"clientEnumValues\": 7293,\n    \"protoEnums\": 321,\n    \"protoEnumValues\": 7293,\n    \"schemaEnums\": 0,\n    \"issueCount\": 2\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "test": "modify_proto_field_number",
+      "expected": "Gate fails and reports protoDeclarationAndFields",
+      "expectedCheck": "protoDeclarationAndFields",
+      "actualExitCode": 1,
+      "actualPassed": false,
+      "failedChecks": [
+        "protoDeclarationAndFields"
+      ],
+      "issueCount": 2,
+      "matchedExpected": true,
+      "mutation": {
+        "protoMessage": "VGv",
+        "clientType": "VGv",
+        "fieldNumber": 7,
+        "fieldName": "WGv",
+        "newNumber": 777784
+      },
+      "issueSamples": [
+        {
+          "check": "protoFieldNumbers",
+          "msgId": null,
+          "messageType": "VGv",
+          "fieldNumber": 7,
+          "fieldName": "WGv",
+          "expected": "present",
+          "actual": "missing",
+          "reason": "proto missing real client field"
+        },
+        {
+          "check": "protoFieldNumbers",
+          "msgId": null,
+          "messageType": "VGv",
+          "fieldNumber": 777784,
+          "fieldName": "WGv",
+          "expected": "absent",
+          "actual": "present",
+          "reason": "proto has extra field"
+        }
+      ],
+      "stdout": "\": 5595,\n    \"protoFieldsCompared\": 13778,\n    \"decodeMessageTypesCompared\": 5595,\n    \"decodeFieldsCompared\": 13779,\n    \"unresolvedFields\": 0,\n    \"emptyClientTypes\": 305,\n    \"unexplainedPlaceholderTypes\": 0,\n    \"clientNamespacedMsgIds\": 44,\n    \"clientEnums\": 321,\n    \"clientEnumValues\": 7293,\n    \"protoEnums\": 321,\n    \"protoEnumValues\": 7293,\n    \"schemaEnums\": 0,\n    \"issueCount\": 2\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "test": "delete_proto_enum_value",
+      "expected": "Gate fails and reports enums",
+      "expectedCheck": "enums",
+      "actualExitCode": 1,
+      "actualPassed": false,
+      "failedChecks": [
+        "enums"
+      ],
+      "issueCount": 1,
+      "matchedExpected": true,
+      "mutation": {
+        "enum": "$4u",
+        "protoEnum": "_4u",
+        "clientValue": "Proto_FloroRanchSkill",
+        "number": 0
+      },
+      "issueSamples": [
+        {
+          "check": "enums",
+          "msgId": null,
+          "messageType": "$4u",
+          "fieldNumber": null,
+          "fieldName": null,
+          "expected": {
+            "enum": "$4u",
+            "protoEnum": "_4u",
+            "clientValue": "Proto_FloroRanchSkill",
+            "expectedProtoName": "Proto_FloroRanchSkill",
+            "expectedNumber": 0,
+            "got": "missing"
+          },
+          "actual": "mismatch",
+          "reason": "enum name/value mismatch"
+        }
+      ],
+      "stdout": "\": 5595,\n    \"protoFieldsCompared\": 13779,\n    \"decodeMessageTypesCompared\": 5595,\n    \"decodeFieldsCompared\": 13779,\n    \"unresolvedFields\": 0,\n    \"emptyClientTypes\": 305,\n    \"unexplainedPlaceholderTypes\": 0,\n    \"clientNamespacedMsgIds\": 44,\n    \"clientEnums\": 321,\n    \"clientEnumValues\": 7293,\n    \"protoEnums\": 321,\n    \"protoEnumValues\": 7292,\n    \"schemaEnums\": 0,\n    \"issueCount\": 1\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "test": "delete_msgid_mapping",
+      "expected": "Gate fails and reports coverage",
+      "expectedCheck": "coverage",
+      "actualExitCode": 1,
+      "actualPassed": false,
+      "failedChecks": [
+        "coverage",
+        "msgIdTypeMapping"
+      ],
+      "issueCount": 2,
+      "matchedExpected": true,
+      "mutation": {
+        "msgId": 18455,
+        "clientType": "d8u"
+      },
+      "issueSamples": [
+        {
+          "check": "coverage",
+          "msgId": 18455,
+          "messageType": "d8u",
+          "fieldNumber": null,
+          "fieldName": null,
+          "expected": "present in schema",
+          "actual": "missing",
+          "reason": "MsgID missing from schema.messages"
+        },
+        {
+          "check": "msgIdTypeMapping",
+          "msgId": 18455,
+          "messageType": "d8u",
+          "fieldNumber": null,
+          "fieldName": null,
+          "expected": ".Aki.Protocol.d8u",
+          "actual": null,
+          "reason": "schema mapping differs"
+        }
+      ],
+      "stdout": "\": 5595,\n    \"protoFieldsCompared\": 13779,\n    \"decodeMessageTypesCompared\": 5595,\n    \"decodeFieldsCompared\": 13779,\n    \"unresolvedFields\": 0,\n    \"emptyClientTypes\": 305,\n    \"unexplainedPlaceholderTypes\": 0,\n    \"clientNamespacedMsgIds\": 44,\n    \"clientEnums\": 321,\n    \"clientEnumValues\": 7293,\n    \"protoEnums\": 321,\n    \"protoEnumValues\": 7293,\n    \"schemaEnums\": 0,\n    \"issueCount\": 2\n  }\n}\n",
+      "stderr": ""
+    }
+  ]
+}

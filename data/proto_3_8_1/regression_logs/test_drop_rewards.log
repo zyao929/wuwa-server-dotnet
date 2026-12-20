@@ -1,0 +1,48 @@
+== schema / counts ==
+  ok   schema 为 drop_rewards.audit.v2
+  ok   保留全部 7511 个原始奖励包 ID
+  ok   summary 与包表一致  {"group_candidate_unresolved": 101, "empty_no_group": 1208, "fixed_preview": 6192, "group_candidate_resolved": 10, "packagesTotal": 7511}
+  ok   空预览包 = 1208 + 101 + 10 = 1319
+  ok   直接预览 6192 + 空预览 1319 = 7511
+  ok   4869/6192 差异已归因：1323 个包含缺失值字段、4869 个全部显式
+  ok   解析失败 0、非法数量 0、DropPlan/DropShowPlan 缺失引用 0
+  ok   缺失引用诊断：DropGroup.UnitId->dropunit.Id 13319 / ->DropPackage.Id 12572 / 候选组直接缺失 361  {'DropGroup.UnitId->dropunit.Id (if treated as FK)': 13319, 'DropGroup.UnitId->DropPackage.Id (if treated as FK)': 12572, 'candidateGroup.UnitId unresolved (dropunit+DropPackage)': 361}
+  ok   递归循环已检测：57 条（含自引用）  57
+== official schema / relation evidence ==
+  ok   DropPlan 行 1..5 且每行仅 Id 字段
+  ok   所有包的 DropPlan 都命中 DropPlan.Id
+  ok   DropGroup 13348 行 / 4781 组
+  ok   DropGroup.GroupId==DropPackage.Id：974 行 / 346 个不同组
+  ok   DropGroup.UnitId 仅 29/13348 命中 dropunit.Id（未确认 FK）
+  ok   DropGroup.UnitId 776/13348 命中 DropPackage.Id
+  ok   空预览包中 111 个有同号 DropGroup、1208 个无
+  ok   候选组成员解析统计：434 个单元，16 个嵌套包，418 个未解析，0 个 dropunit
+== known official samples ==
+  ok   主任务 139000025 奖励包 20110 精确匹配官方 DropPreview  [[1, 1000], [3, 100], [43010002, 10], [43020002, 7], [2, 40000]]
+  ok   主任务 139000026 奖励包 20810 匹配
+  ok   DicIntInt.value() 缺失官方默认 0：5110102 的 item 19 为 0
+  ok   3016 的 43020014 缺失值为 0（旧版误写成 1）
+  ok   71401 候选分组：3016×4 -> 嵌套包 3016 预览（未确认，不计入 items）
+  ok   1001 候选分组 5 个 UnitId 无法解析，不标记空奖励
+  ok   1004 / 45078 空预览且无同号组，状态 empty_no_group
+  ok   自引用循环样例 9030001 被检出
+== questdata RewardId cross-check ==
+  ok   892 个任务引用 RewardId，全部 386 个包存在
+  ok   174 个任务的奖励包 DropPreview 为空，仅 14 个不同包  [1001, 1004, 45001, 45078, 45079, 45080, 45081, 45082, 45083, 45084, 45085, 62009, 5180204, 5180205]
+  ok   此前“1319 个包被 174 个任务引用”误述已纠正：1319 是全部空预览包数，任务实际只引用 14 个
+  ok   14 个空包均未被定性/硬编码为固定奖励，均保留可审计状态  {1001: 'group_candidate_unresolved', 1004: 'empty_no_group', 45001: 'empty_no_group', 45078: 'empty_no_group', 45079: 'empty_no_group', 45080: 'empty_no_group', 45081: 'empty_no_group', 45082: 'empty_no_group', 45083: 'empty_no_group', 45084: 'empty_no_group', 45085: 'empty_no_group', 62009: 'empty_no_group', 5180204: 'empty_no_group', 5180205: 'empty_no_group'}
+  ok   主线 Type1：84 个任务全部有固定 DropPreview，0 空  [84, 0]
+  ok   测试 Type100：113 个任务全为空预览（包 1001）  [113, 113]
+  ok   支线 Type2：286 个中 11 个空；隐藏 Type11：54 个中 47 个空  [286, 11] [54, 47]
+== exporter re-run vs raw db ==
+  ok   export_drop_rewards.py 重新导出成功
+  ok   重新导出 summary 与已提交 JSON 完全一致  {'group_candidate_unresolved': 101, 'empty_no_group': 1208, 'fixed_preview': 6192, 'group_candidate_resolved': 10, 'packagesTotal': 7511}
+  ok   重新导出 relationEvidence 与已提交 JSON 完全一致
+  ok   重新导出 diagnostics 与已提交 JSON 完全一致
+  ok   重新导出 packages 完全一致
+== official 3.7 BinData JSON cross-check ==
+  ok   3.7 官方 JSON DropPlan 也仅 Id
+  ok   3.7 官方 JSON 空 DropPreview 包也为 1319 个
+  ok   3.7 与 3.8 样本 20110/5110102/3016 一致
+
+[drop-rewards-audit] 40 通过 / 0 失败
