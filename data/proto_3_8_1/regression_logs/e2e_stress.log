@@ -1,0 +1,20 @@
+=== Phase 1: login -> h5n=2 -> tables -> 9-way concurrent economy ===
+    ok   9 路并发各自 HTTP 登录拿到 token
+    ok   9 路 KCP 握手 h5n=2 + 加密 103/105 全部成功  9/9
+    ok   拉表：25069 卡池 / 29540 商店 / 17423 背包（加密通道）  pools=24 shops=39 goods=566 50001=100 coin=20000
+    ok   并发经济：18 次购买恰好成功 13 次（20000/1500）  ok=13 fail=5
+    ok   并发经济：18 次十连恰好成功 10 次（100/10）  ok=10 fail=8
+    ok   并发读 180 次全部成功  ok=180
+    ok   并发后余额精确：50001=0, 贝币=500+抽卡三星贝币, 商品=13  50001=0 coin=500(gachaCoin=0) item41100011=13
+  E2E_SUMMARY {"clients":9,"totalRequests":247,"economyRequests":216,"wallMs":880,"reqPerSec":245,"p50":18,"p95":70,"p99":370,"max":376,"counts":{"buyOk":13,"buyFail":5,"gachaOk":10,"gachaFail":8,"readOk":180,"readFail":0,"coinFromGacha":0},"final":{"50001":0,"41100011":13,"coin":500}}
+
+  [e2e-phase1] 7 通过 / 0 失败
+=== Phase 2: server restart -> restore token/session/save checks ===
+    ok   重启后旧 token 失效 (Cvs=7)  Cvs=7
+    ok   重启后重新登录并进入世界  p7n=100000001
+    ok   重启后存档恢复：50001=0, 贝币与重启前一致, 商品=13  50001=0 coin=500(before=500) item=13
+    ok   重启后配表仍可读：卡池 24  pools=24
+    ok   重启后新账号 103 无角色  Cvs=0
+    ok   重启后新角色 ID=100000002（旧档 100000001 未覆盖）  Cvs=0 W5n=100000002
+
+  [e2e-phase2] 6 通过 / 0 失败

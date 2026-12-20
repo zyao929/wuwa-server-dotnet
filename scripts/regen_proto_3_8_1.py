@@ -106,13 +106,39 @@ def main():
     handler_name_diffs=[]
     for tname in sorted(fields):
         fl=[]
-        for f in sorted(fields[tname], key=lambda x:x['fieldNumber']):
-            # preserve old schema JSON key for existing (MsgID,field) to avoid breaking handlers; else sanitized actual
+        flds=sorted(fields[tname], key=lambda x:x['fieldNumber'])
+        # Precompute preferred legacy aliases and avoid duplicate JSON keys inside one message type.
+        rows=[]
+        for f in flds:
             aliases=sorted({alias[(mid, f['fieldNumber'])] for mid, at in md.items() if at==tname and (mid,f['fieldNumber']) in alias})
             oldname=aliases[0] if len(aliases)==1 else None
             if len(aliases)>1: handler_name_diffs.append({'type':tname,'fieldNumber':f['fieldNumber'],'aliases':aliases})
-            fname=oldname if oldname else sfield(f['name'])
-            if oldname and oldname != f['name']: handler_name_diffs.append({'type':tname,'fieldNumber':f['fieldNumber'],'legacyName':oldname,'originalName':f['name']})
+            preferred=oldname if oldname else sfield(f['name'])
+            rows.append({'f':f,'oldname':oldname,'sname':sfield(f['name']),'desired':preferred})
+        desired_counts={}
+        for r in rows: desired_counts[r['desired']]=desired_counts.get(r['desired'],0)+1
+        used=set(); chosen={}
+        # Fields whose actual sanitized client name equals the desired name win collisions.
+        for i,r in enumerate(rows):
+            if desired_counts[r['desired']]>1 and r['desired']==r['sname'] and r['sname'] not in used:
+                chosen[i]=r['sname']; used.add(r['sname'])
+        for i,r in enumerate(rows):
+            if i in chosen: continue
+            if r['oldname'] and r['oldname'] not in used:
+                chosen[i]=r['oldname']
+            elif r['sname'] not in used:
+                chosen[i]=r['sname']
+            else:
+                n=r['sname']+'_'+str(r['f']['fieldNumber'])
+                while n in used: n+='_x'
+                chosen[i]=n
+            used.add(chosen[i])
+        for i,r in enumerate(rows):
+            f=r['f']; oldname=r['oldname']; fname=chosen[i]; sname=r['sname']
+            if oldname and oldname != f['name'] and oldname != fname:
+                handler_name_diffs.append({'type':tname,'fieldNumber':f['fieldNumber'],'legacyName':oldname,'originalName':f['name'],'status':'alias_dropped_due_to_duplicate_name','resolvedSchemaName':fname})
+            elif oldname and oldname != f['name']:
+                handler_name_diffs.append({'type':tname,'fieldNumber':f['fieldNumber'],'legacyName':oldname,'originalName':f['name'],'status':'alias_retained'})
             if f['map']:
                 vt=f['valueType']; is_msg=vt in fields; kind='message' if is_msg else 'scalar'
                 item={'name':fname,'originalName':f['name'],'id':f['fieldNumber'],'type':vt if is_msg else vt,'rule':None,'map':True,'keyType':f['keyType'],'kind':kind,'ref':full_type(vt) if is_msg else None}

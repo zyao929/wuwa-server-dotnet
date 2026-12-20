@@ -162,3 +162,10 @@ JSON `provenance.clientOriginal` 与各 `resources` 条目包含：
 ## 十、结论
 
 本次已把基准库修到 v2：路径全部相对化（支持显式 root 参数），客户端来源链字段、原始副本 hash、工具脚本 hash/命令/本轮日志、ConfigDB 版本元数据副本、296 组冲突逐项记录（全部 ambiguous）、ConfigDB44 一律 E 级、客户端资源事实与官服运行行为分离（A=0；B=12 仅 client_resource_fact_confirmed），并由严格校验脚本在干净环境和当前完整环境实际通过。**当前“官服运行行为已确认”规则数仍为 0**，所有未获得官方证据的运行规则继续保持待验证。
+
+## 2026-12-20 协议分层说明（与原始 3919 基线区分）
+
+- **原始历史基线（3919 MsgID）**：commit `413e2df` 的原始 `protocolBaseline` 与旧协议快照，保留在 `data/official_baseline_3_8.json` 的 `protocolBaseline`、`data/proto_3_8_1/original_official_baseline_3_8.json` 与 `data/proto_3_8_1/baseline_old_protocol/`。
+- **真实 3.8.1 客户端来源（3951 MsgID）**：`NetDefine.js` 的 `messageDefine` 3951 条；`Protocol.js`/`NetDefine.js` 的 SHA-256 与来源哈希记录在 `data/official_baseline_3_8.json` 的 `realClientProtocolSource`、`data/proto_3_8_1/client_protocol_3_8_1.json` 与 `baseline_provenance.json`。
+- **当前生成协议（3951 MsgID）**：当前 `ProtocolData/protocol_final.proto`、`.tsv`、`protocol_schema.json`（schema 3951 messages / 5595 types / 13779 fields）；独立验证由 `scripts/proto_gate_3_8_1.py` 对照真实客户端 Manifest 完成，不以 `verify_official_baseline.py` 的自洽检查代替来源验证。
+- `verify_official_baseline.py` 已分开检查历史快照、真实客户端来源哈希和当前生成层的自洽性；当前实测 673 checks pass / 0 fail。

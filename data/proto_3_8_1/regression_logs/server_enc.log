@@ -1,0 +1,10 @@
+01:49:10 [store] loaded 1 players, nextId=100000002
+01:49:10 [boot] proto 3951 messages / config 2054 tables / players 1
+01:49:10 [skeletons] registered 1324 fallback handlers (echo groups 135)
+01:49:11 [role] names preloaded: 90 in 758ms
+01:49:12 [boot] handlers registered: 1324
+01:49:12 [kcp] game link ready on 13251/udp (bind 127.0.0.1, maxSessions=2000, perIp=16, idle=600000ms)
+01:49:12 [boot] mode=prod encryption=AES-256-ECB host=127.0.0.1 http(local)=15551 fetchHost=127.0.0.1 legacyPorts=False
+01:49:17 [http] listen 127.0.0.1:15551（/api/ping, /api/login, /health, CDN index）
+01:49:18 [udp] new session conv=7 from 127.0.0.1:34572
+01:49:18 [103] login account=secuser -> player 100000001

@@ -1,0 +1,122 @@
+{
+  "schema": "proto_regression_results_3_8_1.v1",
+  "runner": "python3 scripts/<name>.py (with dist/linux-arm64/wuwa-server temporarily moved aside so bin/Release/net9.0/wuwa-server.dll and current ProtocolData schema were used)",
+  "tests": [
+    {
+      "name": "security_regression",
+      "script": "scripts/security_regression.py",
+      "exitCode": 1,
+      "passed": 33,
+      "failed": 1,
+      "log": "data/proto_3_8_1/regression_logs/security_regression.log",
+      "serverLog": "data/proto_3_8_1/regression_logs/server_security.log",
+      "note": "FAIL: 22643 response 17440 real 3.8.1 NetDefine maps to empty IC_ (not legacy iC_); test expected legacy vjn=8. Protocol Gate passes against real client; existing test assertion is outdated."
+    },
+    {
+      "name": "encryption_regression",
+      "script": "scripts/encryption_regression.py",
+      "exitCode": 0,
+      "passed": 5,
+      "failed": 0,
+      "log": "data/proto_3_8_1/regression_logs/encryption_regression.log",
+      "serverLog": "data/proto_3_8_1/regression_logs/server_enc.log"
+    },
+    {
+      "name": "login_hmac_regression",
+      "script": "scripts/login_hmac_regression.py",
+      "exitCode": 0,
+      "passed": 8,
+      "failed": 0,
+      "log": "data/proto_3_8_1/regression_logs/login_hmac_regression.log",
+      "serverLog": "data/proto_3_8_1/regression_logs/server_hmac.log"
+    },
+    {
+      "name": "e2e_stress",
+      "script": "scripts/e2e_stress.py",
+      "exitCode": 0,
+      "passed": 13,
+      "failed": 0,
+      "phases": [
+        {
+          "phase": "e2e-phase1",
+          "passed": 7,
+          "failed": 0
+        },
+        {
+          "phase": "e2e-phase2",
+          "passed": 6,
+          "failed": 0
+        }
+      ],
+      "log": "data/proto_3_8_1/regression_logs/e2e_stress.log",
+      "serverLog": "data/proto_3_8_1/regression_logs/server_e2e.log"
+    },
+    {
+      "name": "mail_regression",
+      "script": "scripts/mail_regression.py",
+      "exitCode": 0,
+      "passed": 32,
+      "failed": 0,
+      "phases": [
+        {
+          "phase": "mail",
+          "passed": 30,
+          "failed": 0
+        },
+        {
+          "phase": "mail-sweep",
+          "passed": 2,
+          "failed": 0
+        }
+      ],
+      "log": "data/proto_3_8_1/regression_logs/mail_regression.log",
+      "serverLog": "data/proto_3_8_1/regression_logs/server_mail.log"
+    },
+    {
+      "name": "quest_regression",
+      "script": "scripts/quest_regression.py",
+      "exitCode": 0,
+      "passed": 23,
+      "failed": 0,
+      "phases": [
+        {
+          "phase": "quest-phase1",
+          "passed": 17,
+          "failed": 0
+        },
+        {
+          "phase": "quest-phase2",
+          "passed": 6,
+          "failed": 0
+        }
+      ],
+      "log": "data/proto_3_8_1/regression_logs/quest_regression.log",
+      "serverLog": "data/proto_3_8_1/regression_logs/server_quest.log"
+    },
+    {
+      "name": "quest_save_failure_regression",
+      "script": "scripts/quest_save_failure_regression.py",
+      "exitCode": 0,
+      "passed": 27,
+      "failed": 0,
+      "log": "data/proto_3_8_1/regression_logs/quest_save_failure_regression.log",
+      "serverLog": "data/proto_3_8_1/regression_logs/server_qsave.log"
+    },
+    {
+      "name": "test_drop_rewards",
+      "script": "scripts/test_drop_rewards.py",
+      "exitCode": 0,
+      "passed": 40,
+      "failed": 0,
+      "log": "data/proto_3_8_1/regression_logs/test_drop_rewards.log"
+    }
+  ],
+  "summary": {
+    "tests": 8,
+    "exitZero": 7,
+    "exitNonZero": 1,
+    "totalPassed": 181,
+    "totalFailed": 1,
+    "serverBootProto3951": true
+  }
+}

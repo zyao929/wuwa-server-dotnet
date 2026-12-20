@@ -1,0 +1,10 @@
+  ok   HMAC 模式缺少 ts/sign -> 401  {"code": 401, "success": false, "msg": "invalid login ts"}
+  ok   HMAC 模式错误签名 -> 401  {"code": 401, "success": false, "msg": "invalid login signature"}
+  ok   HMAC 模式 nonce 长度不足 -> 401  {"code": 401, "success": false, "msg": "invalid login nonce"}
+  ok   HMAC 模式过期时间戳 -> 401  {"code": 401, "success": false, "msg": "login ts expired"}
+  ok   HMAC 模式正确签名 -> 200/token  {"code": 0, "success": true, "msg": "ok", "token": "palice-e1b7f415b1566fe5849ab3aea1dac46f", "userD
+  ok   HMAC 模式同 nonce 重放 -> 401  {"code": 401, "success": false, "msg": "login nonce replay"}
+  ok   HMAC 模式 userId 被篡改 -> 401  {"code": 401, "success": false, "msg": "invalid login signature"}
+  ok   HMAC 模式新 nonce 可再次登录  {"code": 0, "success": true, "msg": "ok", "token": "palice-514c02dac43b56f9c71ff
+
+[login-hmac] 8 通过 / 0 失败

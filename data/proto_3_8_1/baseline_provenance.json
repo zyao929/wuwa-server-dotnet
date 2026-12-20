@@ -1,0 +1,96 @@
+{
+  "schema": "proto_baseline_provenance_3_8_1.v1",
+  "note": "Three layers kept distinct: (1) original historical 3919 MsgID baseline frozen from commit 413e2df; (2) real 3.8.1 APK client NetDefine.js 3951 MsgID source; (3) current generated 3951 MsgID protocol data derived from the real client manifest. verify_official_baseline.py self-check is not the independent source verification; Gate checks current files against the client manifest.",
+  "originalHistoricalBaseline": {
+    "commit": "413e2df137677ab26b96f22f197a65d85777a3a5",
+    "officialBaselineSnapshot": "data/proto_3_8_1/original_official_baseline_3_8.json",
+    "officialBaselineSnapshotSha256": "0a91eb37336d409ae01bd9aed7e2b351a19a21939db01db91b3b499c615a0d4b",
+    "protocolSnapshotDir": "data/proto_3_8_1/baseline_old_protocol",
+    "protocolHashes": {
+      "proto": "4abe1aec5426799764aaa50d3c3c2436ed3693551cf47862efa7099d76c91ce1",
+      "tsv": "1167efd25c1e12723327051e26ad7735aa67c71e0b801fba4ff18ca523bee5d6",
+      "schema": "2f9b318e1f0ba5b1ae86b2011915c17613df98f1e1312c7d2547c546efc788bb"
+    },
+    "protocolBaseline": {
+      "msgIdCount": 3919,
+      "msgIdTsvSha256": "1167efd25c1e12723327051e26ad7735aa67c71e0b801fba4ff18ca523bee5d6",
+      "msgIdSetSha256": "cbbc67c88220c5e344b1f10a0062668342fe97ea15c5bed0476725d6dd4fe85a",
+      "baselineMsgIdSetSha256": "cbbc67c88220c5e344b1f10a0062668342fe97ea15c5bed0476725d6dd4fe85a",
+      "baselineMatches": true,
+      "schemaMessages": 3919,
+      "schemaTypes": 5265,
+      "netdefRequestCount": 1324,
+      "netdefResponseCount": 1324,
+      "handlerPlanCount": 1324,
+      "handlerPlanPairsMatchNetdef": true
+    },
+    "snapshotMsgIdCount": 3919,
+    "snapshotMsgIdSetSha256": "cbbc67c88220c5e344b1f10a0062668342fe97ea15c5bed0476725d6dd4fe85a",
+    "schemaMessages": 3919,
+    "schemaTypes": 5265,
+    "schemaFields": 12711
+  },
+  "realClientSource": {
+    "version": "Wuthering Waves 3.8.1 APK client resources",
+    "protocolJs": {
+      "path": "apk38_20261219/paks/pakchunk3-Android_ASTC/Client/Content/Aki/JavaScript/Core/Define/Net/Protocol.js",
+      "sha256": "3356189638b3c531a2ff3b249dc2b07f1fbc0943f4b2ca9674d5bcb0790eed31"
+    },
+    "netDefineJs": {
+      "path": "apk38_20261219/paks/pakchunk3-Android_ASTC/Client/Content/Aki/JavaScript/Core/Define/Net/NetDefine.js",
+      "sha256": "41b6e24268a9917bca8bfae43dea453a4ce3112278024b456a004009f49d15b8"
+    },
+    "messageDefineCount": 3951,
+    "messageTypes": 5595,
+    "fieldTypes": 13779,
+    "netDefArrays": {
+      "Request": 1324,
+      "Response": 1324,
+      "Notify": 1192,
+      "Push": 111
+    },
+    "clientManifest": "data/proto_3_8_1/client_protocol_3_8_1.json",
+    "clientManifestSha256": "ec63d41f4e48904555bb63bdba2fab577ed196270138843f8ca8e83187394709",
+    "extractor": {
+      "path": "scripts/proto_extract_3_8_1.js",
+      "sha256": "4f1d0cf0693a7e20b1c208177c0241cf3d1975a497e9b17810760600abc8263b"
+    },
+    "extractorVersion": "2026-12-20-r2",
+    "zigrikaLtsCommit": "634582037e9bc806d10fa5d6decea251e5280e7f",
+    "zigrikaLtsPbSha256": "ab7304a9e80a39618d77330af314245b526216133c5839a9b705aeafced130c5",
+    "zigrikaLtsAkiSha256": "0b893890c1ae579239d86f6f9c83a055ec58b54bdc44ef9a13c3176ee236022c",
+    "zigrikaMasterCommitExcluded": "ba15a941b7baea5bfad15325096f6827c491a90d (4.0 BETA; not used for 3.8 structure)"
+  },
+  "currentGenerated": {
+    "derivedFrom": "data/proto_3_8_1/client_protocol_3_8_1.json",
+    "derivedFromSha256": "ec63d41f4e48904555bb63bdba2fab577ed196270138843f8ca8e83187394709",
+    "hashes": {
+      "proto": "4c27df476d774ce9e46ecb19e55ffeada68d3537979016c18a0f0cf6e7a3202c",
+      "tsv": "4303aaa91ee37457da1afcf06dfbcfc568d6fea72486bcb21031011960b1baa6",
+      "schema": "313cbb25096e71270bbf1be3629d0607cd8a71b153e1adf5f62a96409a685311"
+    },
+    "msgIdCount": 3951,
+    "msgIdSetSha256": "e0101bea32521923d4102ff961c5252a84d975941a5301068d585f43ca7612c9",
+    "schemaMessages": 3951,
+    "schemaTypes": 5595,
+    "schemaFields": 13779,
+    "schemaEnums": 0,
+    "protoMessageDeclarations": 5595,
+    "protoFields": 13779,
+    "protoEnums": 321,
+    "protoEnumValues": 7293,
+    "verification": "scripts/proto_gate_3_8_1.py independent comparison against realClientSource manifest"
+  },
+  "differences": {
+    "msgIds": "3919 historical -> 3951 real client/current (+32)",
+    "schemaTypes": "5265 -> 5595 (+330)",
+    "schemaFields": "12711 -> 13779 (+1068)",
+    "protoMessages": "5400 -> 5595 (+195)",
+    "protoFields": "13057 -> 13779 (+722)",
+    "placeholders": "221 old auto-added -> 0; 305 real empty client classes retained with evidence",
+    "unresolved": "199 old extractor -> 0 (all 199 listed in baseline_unresolved_fixed.tsv)",
+    "enums": "321 client objects/7293 values retained; schema.enums 0 because 0 fields explicitly reference an enum",
+    "handlerAliases": "25 old aliases examined; 24 retained, 1 dropped because CombatMessage.aZn field 1 Q4n collided with real field 6 Q4n; field 1 uses client XLs",
+    "selfConsistencyNote": "data/official_baseline_3_8.json current hashes/counts were synced to generated files only to keep verify_official_baseline operational; historical original snapshot and independent real-client manifest are kept separately."
+  }
+}
