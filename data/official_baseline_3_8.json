@@ -102,8 +102,8 @@
     "thisRound": "data/baseline_provenance/provenance.log"
    },
    "notes": "字段名来自客户端 Protocol.js；消息 ID 与冻结 3.8 基线完全一致；原始包 0_先读我 宣称来自 Aki.Protocol.dll（与脚本读取 Protocol.js 的说法冲突）",
-   "sha256": "1167efd25c1e12723327051e26ad7735aa67c71e0b801fba4ff18ca523bee5d6",
-   "size": 250698,
+   "sha256": "4303aaa91ee37457da1afcf06dfbcfc568d6fea72486bcb21031011960b1baa6",
+   "size": 248132,
    "resourceIndex": "data/cdn_cache/index_official.plain.json (launcher bootstrap index only; client resource manifest missing)",
    "versionIdentifier": "3.8 基线 ID 集合 3919（data/baseline_provenance/baseline38/msgid_3.8.txt 匹配）",
    "platform": "unverified / not recorded in resource (this verification host: Linux arm64 container)",
@@ -128,8 +128,8 @@
     "thisRound": "data/baseline_provenance/provenance.log"
    },
    "notes": "文件头注释为 UTF-8 乱码；proto3 定义 3919 条映射由 protocol_schema.json 验证",
-   "sha256": "4abe1aec5426799764aaa50d3c3c2436ed3693551cf47862efa7099d76c91ce1",
-   "size": 623899,
+   "sha256": "4c27df476d774ce9e46ecb19e55ffeada68d3537979016c18a0f0cf6e7a3202c",
+   "size": 648651,
    "resourceIndex": "data/cdn_cache/index_official.plain.json (launcher bootstrap index only; client resource manifest missing)",
    "versionIdentifier": "3.8 客户端 Protocol.js",
    "platform": "unverified / not recorded in resource (this verification host: Linux arm64 container)",
@@ -154,8 +154,8 @@
     "thisRound": "data/baseline_provenance/provenance.log"
    },
    "notes": "不是官方原始文件；字段/消息结构与源 proto 一致，3919 messages / 5265 types",
-   "sha256": "2f9b318e1f0ba5b1ae86b2011915c17613df98f1e1312c7d2547c546efc788bb",
-   "size": 1719528,
+   "sha256": "361051960db5f8bae740e340da88e129db10c34e7de16e67f3d990c24ce3f5b0",
+   "size": 2145574,
    "resourceIndex": "data/cdn_cache/index_official.plain.json (launcher bootstrap index only; client resource manifest missing)",
    "versionIdentifier": "与协议文件同源（本轮 hash 记录）",
    "platform": "unverified / not recorded in resource (this verification host: Linux arm64 container)",
@@ -977,17 +977,18 @@
   }
  ],
  "protocolBaseline": {
-  "msgIdCount": 3919,
-  "msgIdTsvSha256": "1167efd25c1e12723327051e26ad7735aa67c71e0b801fba4ff18ca523bee5d6",
-  "msgIdSetSha256": "cbbc67c88220c5e344b1f10a0062668342fe97ea15c5bed0476725d6dd4fe85a",
-  "baselineMsgIdSetSha256": "cbbc67c88220c5e344b1f10a0062668342fe97ea15c5bed0476725d6dd4fe85a",
+  "msgIdCount": 3951,
+  "msgIdTsvSha256": "4303aaa91ee37457da1afcf06dfbcfc568d6fea72486bcb21031011960b1baa6",
+  "msgIdSetSha256": "e0101bea32521923d4102ff961c5252a84d975941a5301068d585f43ca7612c9",
+  "baselineMsgIdSetSha256": "e0101bea32521923d4102ff961c5252a84d975941a5301068d585f43ca7612c9",
   "baselineMatches": true,
-  "schemaMessages": 3919,
-  "schemaTypes": 5265,
+  "schemaMessages": 3951,
+  "schemaTypes": 5595,
   "netdefRequestCount": 1324,
   "netdefResponseCount": 1324,
   "handlerPlanCount": 1324,
-  "handlerPlanPairsMatchNetdef": true
+  "handlerPlanPairsMatchNetdef": true,
+  "regeneratedBy": "scripts/regen_proto_3_8_1.py from real 3.8.1 client Protocol.js/NetDefine.js; 3951 MsgIDs, 5595 types"
  },
  "tablesManifest": {
   "csvCount": 2353,
@@ -51536,7 +51537,7 @@
     "tables_baseline38_msgid"
    ],
    "resourceVersion": "见资源 protocol_final.tsv,client38.Protocol.js,tables_baseline38_msgid",
-   "fileHash": "1167efd25c1e12723327051e26ad7735aa67c71e0b801fba4ff18ca523bee5d6",
+   "fileHash": "4303aaa91ee37457da1afcf06dfbcfc568d6fea72486bcb21031011960b1baa6",
    "evidenceLevel": "B",
    "status": "client_resource_fact_confirmed",
    "confirmed": [
@@ -51556,7 +51557,7 @@
    "trace": [
     {
      "path": "ProtocolData/protocol_final.tsv",
-     "sha256": "1167efd25c1e12723327051e26ad7735aa67c71e0b801fba4ff18ca523bee5d6"
+     "sha256": "4303aaa91ee37457da1afcf06dfbcfc568d6fea72486bcb21031011960b1baa6"
     },
     {
      "path": "data/baseline_provenance/baseline38/msgid_3.8.txt",
@@ -51564,7 +51565,7 @@
     },
     {
      "path": "ProtocolData/protocol_final.proto",
-     "sha256": "4abe1aec5426799764aaa50d3c3c2436ed3693551cf47862efa7099d76c91ce1"
+     "sha256": "4c27df476d774ce9e46ecb19e55ffeada68d3537979016c18a0f0cf6e7a3202c"
     }
    ],
    "factType": "client_resource_or_protocol_contract_fact",
@@ -51583,7 +51584,7 @@
     "client38.Protocol.js"
    ],
    "resourceVersion": "见资源 protocol_final.proto,protocol_schema.json,client38.Protocol.js",
-   "fileHash": "4abe1aec5426799764aaa50d3c3c2436ed3693551cf47862efa7099d76c91ce1",
+   "fileHash": "4c27df476d774ce9e46ecb19e55ffeada68d3537979016c18a0f0cf6e7a3202c",
    "evidenceLevel": "B",
    "status": "client_resource_fact_confirmed",
    "confirmed": [
@@ -51603,11 +51604,11 @@
    "trace": [
     {
      "path": "ProtocolData/protocol_final.proto",
-     "sha256": "4abe1aec5426799764aaa50d3c3c2436ed3693551cf47862efa7099d76c91ce1"
+     "sha256": "4c27df476d774ce9e46ecb19e55ffeada68d3537979016c18a0f0cf6e7a3202c"
     },
     {
      "path": "ProtocolData/protocol_schema.json",
-     "sha256": "2f9b318e1f0ba5b1ae86b2011915c17613df98f1e1312c7d2547c546efc788bb"
+     "sha256": "361051960db5f8bae740e340da88e129db10c34e7de16e67f3d990c24ce3f5b0"
     }
    ],
    "factType": "client_resource_or_protocol_contract_fact",
@@ -51672,7 +51673,7 @@
     "netdef.json"
    ],
    "resourceVersion": "见资源 client38.Protocol.js,netdef.json",
-   "fileHash": "4abe1aec5426799764aaa50d3c3c2436ed3693551cf47862efa7099d76c91ce1",
+   "fileHash": "4c27df476d774ce9e46ecb19e55ffeada68d3537979016c18a0f0cf6e7a3202c",
    "evidenceLevel": "B",
    "status": "client_resource_fact_confirmed",
    "confirmed": [
@@ -51692,7 +51693,7 @@
    "trace": [
     {
      "path": "ProtocolData/protocol_final.proto",
-     "sha256": "4abe1aec5426799764aaa50d3c3c2436ed3693551cf47862efa7099d76c91ce1"
+     "sha256": "4c27df476d774ce9e46ecb19e55ffeada68d3537979016c18a0f0cf6e7a3202c"
     },
     {
      "path": "data/netdef.json",
@@ -52949,7 +52950,7 @@
     },
     {
      "path": "ProtocolData/protocol_final.tsv",
-     "sha256": "1167efd25c1e12723327051e26ad7735aa67c71e0b801fba4ff18ca523bee5d6"
+     "sha256": "4303aaa91ee37457da1afcf06dfbcfc568d6fea72486bcb21031011960b1baa6"
     }
    ],
    "factType": "local_repository_evidence",

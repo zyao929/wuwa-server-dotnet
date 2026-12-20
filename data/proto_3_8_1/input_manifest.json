@@ -1,0 +1,216 @@
+{
+  "schema": "proto_input_manifest_3_8_1.v1",
+  "baselineMainCommit": "413e2df137677ab26b96f22f197a65d85777a3a5",
+  "pr2Commit": "ef377a850ef7a44f7477d57494317ed1b74407f6",
+  "pr2Branch": "audit/proto-3.8-live",
+  "zigrikaLtsCommit": "634582037e9bc806d10fa5d6decea251e5280e7f",
+  "zigrikaMasterCommit": "ba15a941b7baea5bfad15325096f6827c491a90d",
+  "zigrikaRepo": "https://github.com/shilonyin/zigrika",
+  "ltsPbSha256": "ab7304a9e80a39618d77330af314245b526216133c5839a9b705aeafced130c5",
+  "ltsAkiGeneratedSha256": "0b893890c1ae579239d86f6f9c83a055ec58b54bdc44ef9a13c3176ee236022c",
+  "clientProtocolJs": {
+    "path": "/root/游戏/apk38_20261219/paks/pakchunk3-Android_ASTC/Client/Content/Aki/JavaScript/Core/Define/Net/Protocol.js",
+    "sha256": "3356189638b3c531a2ff3b249dc2b07f1fbc0943f4b2ca9674d5bcb0790eed31"
+  },
+  "clientNetDefineJs": {
+    "path": "/root/游戏/apk38_20261219/paks/pakchunk3-Android_ASTC/Client/Content/Aki/JavaScript/Core/Define/Net/NetDefine.js",
+    "sha256": "41b6e24268a9917bca8bfae43dea453a4ce3112278024b456a004009f49d15b8"
+  },
+  "extractor": {
+    "path": "/root/游戏/wuwa-server-dotnet/scripts/proto_extract_3_8_1.js",
+    "sha256": "4f1d0cf0693a7e20b1c208177c0241cf3d1975a497e9b17810760600abc8263b",
+    "version": "2026-12-20-r2"
+  },
+  "extractorCommand": "node scripts/proto_extract_3_8_1.js --protocol-js <real 3.8.1 APK .../Net/Protocol.js> --netdefine-js <real 3.8.1 APK .../Net/NetDefine.js> --out data/proto_3_8_1/client_protocol_3_8_1.json",
+  "previousProtocolHashes": {
+    "ProtocolData/protocol_final.proto": "4abe1aec5426799764aaa50d3c3c2436ed3693551cf47862efa7099d76c91ce1",
+    "ProtocolData/protocol_final.tsv": "1167efd25c1e12723327051e26ad7735aa67c71e0b801fba4ff18ca523bee5d6",
+    "ProtocolData/protocol_schema.json": "2f9b318e1f0ba5b1ae86b2011915c17613df98f1e1312c7d2547c546efc788bb"
+  },
+  "generatedProtocolHashes": {
+    "ProtocolData/protocol_final.proto": "4c27df476d774ce9e46ecb19e55ffeada68d3537979016c18a0f0cf6e7a3202c",
+    "ProtocolData/protocol_final.tsv": "4303aaa91ee37457da1afcf06dfbcfc568d6fea72486bcb21031011960b1baa6",
+    "ProtocolData/protocol_schema.json": "361051960db5f8bae740e340da88e129db10c34e7de16e67f3d990c24ce3f5b0"
+  },
+  "clientManifest": {
+    "path": "data/proto_3_8_1/client_protocol_3_8_1.json",
+    "sha256": "ec63d41f4e48904555bb63bdba2fab577ed196270138843f8ca8e83187394709"
+  },
+  "generator": {
+    "path": "scripts/regen_proto_3_8_1.py",
+    "sha256": "40fa58f18a1c82ad0fe99d3e309416dd6238c476d6117364703183bffc266186"
+  },
+  "history": {
+    "oldProtoMessages": 5400,
+    "oldTsvIds": 3919,
+    "oldSchemaTypes": 5265,
+    "oldSchemaEnums": 0,
+    "oldAutoAddedMessages": 221,
+    "oldUnresolvedFields": 199,
+    "newClientMessageTypes": 5595,
+    "newTsvIds": 3951,
+    "newSchemaTypes": 5595,
+    "newSchemaFields": 13779
+  },
+  "handlerCompatibility": {
+    "legacyFieldAliases": [
+      {
+        "type": "BY0",
+        "fieldNumber": 7,
+        "legacyName": "hV",
+        "originalName": "h_v"
+      },
+      {
+        "type": "CC_",
+        "fieldNumber": 9,
+        "legacyName": "iL",
+        "originalName": "i_l"
+      },
+      {
+        "type": "CC_",
+        "fieldNumber": 13,
+        "legacyName": "rL",
+        "originalName": "r_l"
+      },
+      {
+        "type": "CombatMessage.aZn",
+        "fieldNumber": 1,
+        "legacyName": "Q4n",
+        "originalName": "XLs"
+      },
+      {
+        "type": "DP0",
+        "fieldNumber": 11,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "Ibf",
+        "fieldNumber": 11,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "KOf",
+        "fieldNumber": 10,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "Kus",
+        "fieldNumber": 11,
+        "legacyName": "_D_Rs",
+        "originalName": "$Rs"
+      },
+      {
+        "type": "Lwf",
+        "fieldNumber": 10,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "Of_",
+        "fieldNumber": 8,
+        "legacyName": "ML",
+        "originalName": "M_l"
+      },
+      {
+        "type": "UY0",
+        "fieldNumber": 6,
+        "legacyName": "hV",
+        "originalName": "h_v"
+      },
+      {
+        "type": "bR1",
+        "fieldNumber": 10,
+        "legacyName": "oU",
+        "originalName": "o_u"
+      },
+      {
+        "type": "d_s",
+        "fieldNumber": 14,
+        "legacyName": "uS",
+        "originalName": "u_s"
+      },
+      {
+        "type": "fss",
+        "fieldNumber": 30,
+        "legacyName": "PY",
+        "originalName": "P_y"
+      },
+      {
+        "type": "fts",
+        "fieldNumber": 14,
+        "legacyName": "Q6n",
+        "originalName": "$Ps"
+      },
+      {
+        "type": "i$d",
+        "fieldNumber": 14,
+        "legacyName": "nbm",
+        "originalName": "H$d"
+      },
+      {
+        "type": "jGf",
+        "fieldNumber": 10,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "kP0",
+        "fieldNumber": 10,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "kf_",
+        "fieldNumber": 7,
+        "legacyName": "SL",
+        "originalName": "S_l"
+      },
+      {
+        "type": "kf_",
+        "fieldNumber": 13,
+        "legacyName": "ML",
+        "originalName": "M_l"
+      },
+      {
+        "type": "rjf",
+        "fieldNumber": 6,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "s_g",
+        "fieldNumber": 11,
+        "legacyName": "tG",
+        "originalName": "t_g"
+      },
+      {
+        "type": "spf",
+        "fieldNumber": 15,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      },
+      {
+        "type": "t41",
+        "fieldNumber": 6,
+        "legacyName": "_U",
+        "originalName": "__u"
+      },
+      {
+        "type": "xP0",
+        "fieldNumber": 2,
+        "legacyName": "lG",
+        "originalName": "l_g"
+      }
+    ],
+    "note": "schema field.name preserves legacy schema key for existing MsgIDs; originalName is the real 3.8.1 client field name"
+  },
+  "baselineUnresolved": {
+    "oldUnresolvedFields": 199,
+    "fixedByExtractorR2": 199,
+    "stillUnresolved": 0,
+    "baselineFile": "data/proto_3_8_1/baseline_unresolved_fixed.tsv"
+  }
+}

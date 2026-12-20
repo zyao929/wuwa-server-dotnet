@@ -1,0 +1,47 @@
+# 3.8 LIVE Proto completeness run log (2026-12-20)
+baseline_main_commit=413e2df137677ab26b96f22f197a65d85777a3a5
+pr2_commit=ef377a850ef7a44f7477d57494317ed1b74407f6
+branch=feat/proto-3.8-live-completion
+client_protocol_js_sha256=3356189638b3c531a2ff3b249dc2b07f1fbc0943f4b2ca9674d5bcb0790eed31
+client_netdefine_js_sha256=41b6e24268a9917bca8bfae43dea453a4ce3112278024b456a004009f49d15b8
+zigrika_lts_commit=634582037e9bc806d10fa5d6decea251e5280e7f
+zigrika_master_commit=ba15a941b7baea5bfad15325096f6827c491a90d
+
+# 1. Real client extraction (extractor 2026-12-20-r2, fixed $ identifiers + map capture indexes + recursive namespaces)
+node scripts/proto_extract_3_8_1.js --protocol-js <3.8.1 APK .../Net/Protocol.js> --netdefine-js <3.8.1 APK .../Net/NetDefine.js> --out data/proto_3_8_1/client_protocol_3_8_1.json
+exit=0
+{"messageTypes":5595,"fieldTypes":13779,"messageDefine":3951,"enums":321,"enumValues":7293,"unresolved":0}
+
+# 2. Regenerate ProtocolData trio
+python3 scripts/regen_proto_3_8_1.py
+exit=0
+{"messages":5595,"mapped":3951,"schemaTypes":5595,"schemaFields":13779,"tsvRows":3951,"emptyTypes":305,"enums":321,"unresolved":0,"aliases":25}
+proto_sha256=4c27df476d774ce9e46ecb19e55ffeada68d3537979016c18a0f0cf6e7a3202c
+tsv_sha256=4303aaa91ee37457da1afcf06dfbcfc568d6fea72486bcb21031011960b1baa6
+schema_sha256=361051960db5f8bae740e340da88e129db10c34e7de16e67f3d990c24ce3f5b0
+
+# 3. Gate: pre-fix baseline (old protocol dir) must fail with located issues
+python3 scripts/proto_gate_3_8_1.py --protocol-dir /tmp/proto_old_3_8 --out data/proto_3_8_1/gate_report_baseline.json --no-hash-check
+exit=1 (expected; 1518 located issues in baseline old files)
+
+# 4. Gate: completed protocol must pass
+python3 scripts/proto_gate_3_8_1.py --out data/proto_3_8_1/gate_report.json
+exit=0; passed=true; issueCount=0; summary: clientMsgIds=3951 tsvMsgIds=3951 schemaMsgIds=3951 comparedFields=7401 unresolvedFields=0 emptyClientTypes=305 unexplainedPlaceholderTypes=0 clientNamespacedMsgIds=44 clientEnums=321 clientEnumValues=7293 schemaEnums=0
+
+# 5. Proto syntax / Node loader
+node -e "pb=require('tools/node_ref_client/node_modules/protobufjs'); root=pb.parse(fs.readFileSync('ProtocolData/protocol_final.proto','utf8'),{keepCase:true}); root.resolveAll()"
+exit=0
+WUWA_PROTO=$PWD/ProtocolData/protocol_final.proto WUWA_MESSAGES=$PWD/ProtocolData/protocol_final.tsv node -e "const p=require('./tools/node_ref_client/proto.js'); const l=p.load(); console.log(JSON.stringify({stats:p.stats(),missing:l.missing.length}))"
+exit=0; {"stats":{"ids":3951,"types":3951},"missing":0}
+
+# 6. C# compile / schema load / selftests / baseline verifier
+DOTNET_gcServer=0 DOTNET_GCHeapHardLimit=0x40000000 /root/.dotnet/dotnet build -c Release
+exit=0 (9 warnings, 0 errors)
+timeout 8s env DOTNET_gcServer=0 DOTNET_GCHeapHardLimit=0x40000000 WUWA_NO_HTTP=1 WUWA_DEV_MODE=1 WUWA_KCP_PORT=13999 /root/.dotnet/dotnet bin/Release/net9.0/wuwa-server.dll
+log contains: [boot] proto 3951 messages; process stopped by timeout (exit=124 after successful boot)
+WUWA_SELFTEST_SEQ=1 ...wuwa-server.dll => exit=0; [seq-selftest] 23 通过 / 0 失败
+WUWA_SELFTEST_WIRE=1 ...wuwa-server.dll => exit=0; [wire-crc-selftest] 4 通过 / 0 失败
+python3 scripts/verify_official_baseline.py => exit=0; [baseline-verify] PASS ... checks pass=659 fail=0
+
+# 7. Not rerun this round
+security_regression.py, encryption_regression.py, e2e_stress.py, mail_regression.py, quest_regression.py, login_hmac_regression.py, quest_save_failure_regression.py, test_drop_rewards.py
