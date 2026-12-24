@@ -1,0 +1,6 @@
+05:45:47 [store] loaded 0 players, nextId=100000001
+05:45:47 [boot] proto 4145 messages / config 2054 tables / players 0
+05:45:47 [skeletons] registered 1324 fallback handlers (echo groups 135)
+05:45:47 [boot] handlers registered: 1330
+05:45:47 [kcp] game link ready on 23100/udp (bind 127.0.0.1, maxSessions=2000, perIp=16, idle=600000ms)
+05:45:47 [boot] mode=dev encryption=plain host=127.0.0.1 http(local)=5500 fetchHost=127.0.0.1 legacyPorts=False

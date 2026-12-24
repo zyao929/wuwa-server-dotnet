@@ -13,6 +13,7 @@ public sealed class GameRuntime
     public UdpKcpServer? Kcp { get; private set; }
     public object Gate { get; } = new();
     public bool DevMode { get; }
+    public bool ProtocolV4 { get; }
     public string? DevToken { get; }
     public int EncryptType { get; }
     public string Host { get; }
@@ -29,6 +30,7 @@ public sealed class GameRuntime
     public GameRuntime()
     {
         DevMode = Environment.GetEnvironmentVariable("WUWA_DEV_MODE") == "1";
+        ProtocolV4 = Environment.GetEnvironmentVariable("WUWA_PROTOCOL") == "4.0";
         DevToken = Environment.GetEnvironmentVariable("WUWA_DEV_TOKEN");
         // Secure default: AES handshake in production; plaintext only in dev/test mode or when explicitly set to 0.
         var encEnv = Environment.GetEnvironmentVariable("WUWA_ENCRYPT_TYPE");
@@ -44,10 +46,12 @@ public sealed class GameRuntime
         LegacyPorts = Environment.GetEnvironmentVariable("WUWA_LEGACY_PORTS") == "1";
         LoginRpm = int.TryParse(Environment.GetEnvironmentVariable("WUWA_LOGIN_RPM"), out var rpm) ? rpm : 30;
 
-        Pb = PbSchema.Load(Path.Combine(Paths.ProtocolDir, "protocol_schema.json"));
+        var schemaPath = ProtocolV4 ? Path.Combine(Paths.ProtocolDir, "candidate_4_0", "protocol_schema.json") : Path.Combine(Paths.ProtocolDir, "protocol_schema.json");
+        Pb = PbSchema.Load(schemaPath);
         Config = new GameConfig();
         Store = new PlayerStore();
-        Dispatcher = new Dispatcher(Pb, Config);
+        var netdefPath = ProtocolV4 ? Path.Combine(Paths.DataDir, "candidate_4_0", "netdef.json") : null;
+        Dispatcher = new Dispatcher(Pb, Config, netdefPath);
         Log.Info($"[boot] proto {Pb.Messages.Count} messages / config {Config.TableCount} tables / players {Store.AllIds.Count}");
         Dispatcher.InstallSkeletons();
         Services.RegisterAll(this);

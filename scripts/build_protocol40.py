@@ -114,7 +114,7 @@ def main():
                              "fields": [fmap[n] for n in sorted(fmap)]}
         if one: oneofs[key] = one
     schema_enums = {"." + norm(k): {x["name"]: x["value"] for x in v["enum_values"]} for k, v in sorted(real_enums.items())}
-    schema = {"messages": dict(sorted(mapped.items(), key=lambda kv: int(kv[0]))), "types": schema_types, "enums": schema_enums,
+    schema = {"messages": {k: "." + norm(v) for k, v in sorted(mapped.items(), key=lambda kv: int(kv[0]))}, "types": schema_types, "enums": schema_enums,
               "oneofs": oneofs,
               "meta": {"target": "Wuthering Waves 4.0 LIVE PC production resource", "source_assembly": "Aki.Protocol.dll",
                        "source_assembly_sha256": ref["sha256"], "extraction": ".NET 9 reflection of public message properties and *FieldNumber constants",

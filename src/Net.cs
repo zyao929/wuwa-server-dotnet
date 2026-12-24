@@ -114,10 +114,10 @@ public sealed class Dispatcher
     public Dictionary<int, Action<Ctx>> Handlers { get; } = new();
     public long Received, Handled, Unhandled, SkeletonHandled;
 
-    public Dispatcher(PbSchema pb, GameConfig config)
+    public Dispatcher(PbSchema pb, GameConfig config, string? netdefPath = null)
     {
         Pb = pb; Config = config;
-        var nd = J.ReadObjFile(Path.Combine(Paths.DataDir, "netdef.json"));
+        var nd = J.ReadObjFile(netdefPath ?? Path.Combine(Paths.DataDir, "netdef.json"));
         if (nd["requestIds"] is JsonArray req && nd["responseIds"] is JsonArray rsp)
         {
             var n = Math.Min(req.Count, rsp.Count);

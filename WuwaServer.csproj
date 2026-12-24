@@ -12,5 +12,8 @@
     <!-- Low-memory/Android-container friendly GC; also avoids CoreCLR heap-init failures on constrained hosts. -->
     <RuntimeHostConfigurationOption Include="System.GC.Server" Value="false" />
     <RuntimeHostConfigurationOption Include="System.GC.HeapHardLimit" Value="0x40000000" />
+    <!-- Standalone tooling projects under tools/ have their own entry points/dependencies. -->
+    <Compile Remove="tools/protocol40/**/*.cs" />
+    <None Remove="tools/protocol40/**/*.cs" />
   </ItemGroup>
 </Project>

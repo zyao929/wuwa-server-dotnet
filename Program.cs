@@ -4,6 +4,8 @@ if (Environment.GetEnvironmentVariable("WUWA_SELFTEST_SEQ") == "1")
     return SeqWindowSelfTest.Run();
 if (Environment.GetEnvironmentVariable("WUWA_SELFTEST_WIRE") == "1")
     return WireCrcSelfTest.Run();
+if (Environment.GetEnvironmentVariable("WUWA_SELFTEST_V4") == "1")
+    return V4SelfTest.Run();
 
 var cts = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };

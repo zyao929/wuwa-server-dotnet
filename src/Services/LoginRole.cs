@@ -7,6 +7,7 @@ public static class Services
 {
     public static void RegisterAll(GameRuntime rt)
     {
+        if (rt.ProtocolV4) { ProtocolV4Service.Register(rt); return; }
         LoginRoleService.Register(rt);
         RoleService.Register(rt);
         MailService.Register(rt);
