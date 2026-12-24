@@ -1,0 +1,71 @@
+{
+ "pak": "pc_pakchunk18-WindowsNoEditor.pak",
+ "sha256": "352c12e525eb6d6f65ef59185b90d1b74fcfb8c487e766b7c046163da7f15f26",
+ "size": 106784628,
+ "records": [
+  {
+   "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.Common.dll",
+   "extracted_size": 164352,
+   "extracted_sha256": "7efe0d0fc6f3949000035229a9100ae5b642c9d12983b3160ac2efd4d457b40f",
+   "extracted_sha1": "65d3009db96b090d61d14ca24722c07f5f447564",
+   "method": "None",
+   "output_path": "paks\\pc_pakchunk18-WindowsNoEditor\\Client\\Content\\Aki\\ScriptAssemblies\\Aki.Common.dll"
+  },
+  {
+   "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.Core.dll",
+   "extracted_size": 742912,
+   "extracted_sha256": "df2374cea7819653b3eb0ca16773e72213be63426ae510d4a52896bd5740ceff",
+   "extracted_sha1": "380bd9e1c06e64ba34c042ad61502103c4942893",
+   "method": "None",
+   "output_path": "paks\\pc_pakchunk18-WindowsNoEditor\\Client\\Content\\Aki\\ScriptAssemblies\\Aki.Core.dll"
+  },
+  {
+   "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.Game.dll",
+   "extracted_size": 64935936,
+   "extracted_sha256": "a3f89c02a932f76dfe6ab0db46887649a824ac053ed806143a2cd9db76fb0036",
+   "extracted_sha1": "1b34e4ca5bd6a7abef04e2f336349ed72e127b3e",
+   "method": "None",
+   "output_path": "paks\\pc_pakchunk18-WindowsNoEditor\\Client\\Content\\Aki\\ScriptAssemblies\\Aki.Game.dll"
+  },
+  {
+   "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.Generated.dll",
+   "extracted_size": 10563584,
+   "extracted_sha256": "774e89baa8ce42dabb1009f5dd09556699dc6c4a2cddab0f516bcb444ebbca11",
+   "extracted_sha1": "115738b53dc4bab4e81a41b78f71cd97fd3df1a6",
+   "method": "None",
+   "output_path": "paks\\pc_pakchunk18-WindowsNoEditor\\Client\\Content\\Aki\\ScriptAssemblies\\Aki.Generated.dll"
+  },
+  {
+   "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.Protocol.dll",
+   "extracted_size": 14222336,
+   "extracted_sha256": "f722491861b1281b35fff6cf1507947b5f0a800afd709ae3f3ab25fed17841ff",
+   "extracted_sha1": "1bb228452d1fc67a5418bbe478f5f4f3a6cb57c2",
+   "method": "None",
+   "output_path": "paks\\pc_pakchunk18-WindowsNoEditor\\Client\\Content\\Aki\\ScriptAssemblies\\Aki.Protocol.dll"
+  },
+  {
+   "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.TdInterface.dll",
+   "extracted_size": 14388224,
+   "extracted_sha256": "d68c8ee7342d15431f11ab20c435a9ad9120c4f7219cc8c2945c2e9e9e5e77e5",
+   "extracted_sha1": "d14fe4a156d711a7093874b182a254a34b1d605e",
+   "method": "None",
+   "output_path": "paks\\pc_pakchunk18-WindowsNoEditor\\Client\\Content\\Aki\\ScriptAssemblies\\Aki.TdInterface.dll"
+  },
+  {
+   "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.UnitTest.dll",
+   "extracted_size": 86528,
+   "extracted_sha256": "a4bc5727836b378ddc92a50508e176cb655e6cc2d4b1532a13eaac5ef769f0eb",
+   "extracted_sha1": "5bbab3fa0effd9be9e12eb97ac40e86c32db06a0",
+   "method": "None",
+   "output_path": "paks\\pc_pakchunk18-WindowsNoEditor\\Client\\Content\\Aki\\ScriptAssemblies\\Aki.UnitTest.dll"
+  },
+  {
+   "relative_path": "Client/Content/Aki/ScriptAssemblies//jit_profile.dat",
+   "extracted_size": 1670178,
+   "extracted_sha256": "81ba93698bb5523acf946c5e1a96a147fd782049d519bfc92f67b298e322dfc8",
+   "extracted_sha1": "e857ffb6660ac40b909de1ceca3dad0d8ff5ffc8",
+   "method": "None",
+   "output_path": "paks\\pc_pakchunk18-WindowsNoEditor\\Client\\Content\\Aki\\ScriptAssemblies\\jit_profile.dat"
+  }
+ ]
+}
