@@ -1,0 +1,60 @@
+{
+  "schema": "wuwa_apk_baseline.v1",
+  "observed_at_utc": "2026-12-24T20:00:25.749963+00:00",
+  "source": {
+    "kind": "local_file_provided_by_user",
+    "label": "user-supplied official-channel (官渠) APK",
+    "original_path": "C:\\Users\\Administrator\\Downloads\\鸣潮_4.0.1_187841710_33_官渠_5316ab06ee0aea0e3e0a5f16eb3ec00c_shelled.apk"
+  },
+  "apk": {
+    "filename": "鸣潮_4.0.1_187841710_33_官渠_5316ab06ee0aea0e3e0a5f16eb3ec00c_shelled.apk",
+    "size_bytes": 1404431400,
+    "mtime_utc": "2026-12-24T18:48:41.120784+00:00",
+    "sha256": "8846b66e75354a860ee47e81a39ecbeb39960818e1815a4bf0875779ecaef8aa",
+    "md5": "5316ab06ee0aea0e3e0a5f16eb3ec00c",
+    "zip_entries": 2613,
+    "zip_test_bad_member": null,
+    "signature_related_members": []
+  },
+  "android_manifest": {
+    "package": "com.kurogame.mingchao",
+    "version_name": "4.0.1",
+    "version_code": "187841710",
+    "min_sdk": "24",
+    "target_sdk": "33",
+    "effective_target_sdk": 33,
+    "main_activity": "com.kurogame.mingchao.KrSdkSplashActivity",
+    "certificate_count": 1
+  },
+  "signing_certificates": [
+    {
+      "subject": {
+        "country_name": "CN",
+        "state_or_province_name": "GuangDong",
+        "locality_name": "GuangZhou",
+        "organization_name": "Guangzhou Kuro Technology Co. Ltd",
+        "organizational_unit_name": "Guangzhou Kuro Technology Co. Ltd",
+        "common_name": "KuroGame"
+      },
+      "issuer": {
+        "country_name": "CN",
+        "state_or_province_name": "GuangDong",
+        "locality_name": "GuangZhou",
+        "organization_name": "Guangzhou Kuro Technology Co. Ltd",
+        "organizational_unit_name": "Guangzhou Kuro Technology Co. Ltd",
+        "common_name": "KuroGame"
+      },
+      "serial_number": "1518356218",
+      "sha1": "456574abddec74010a18261d40a113836573bd96",
+      "sha256": "b8ef6c7946afd218271616aa73d54b04b68cc2de56047e914038674aeba56a46",
+      "not_valid_before": "2022-06-17 11:52:09+00:00",
+      "not_valid_after": "2122-05-24 11:52:09+00:00",
+      "signature_algorithm": "rsassa_pkcs1v15"
+    }
+  ],
+  "obb_member": {
+    "path": "assets/main.obb.png",
+    "size_bytes": 1256908414,
+    "sha256": "9d88cad015045c94767fa27ed961c4a252d923c4ce5d959f4f2f7dd01b4ddb95"
+  }
+}

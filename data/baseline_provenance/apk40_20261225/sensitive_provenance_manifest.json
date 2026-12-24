@@ -1,0 +1,52 @@
+{
+  "schema": "wuwa_4.0.1_sensitive_provenance_manifest.v1",
+  "location": "artifacts/apk40_20261225/sensitive_provenance/ (outside Git)",
+  "note": "Local-only copies; content may contain embedded client access codes or pak key material.",
+  "files": [
+    {
+      "name": "DefaultKuroApp.ini",
+      "size": 275,
+      "sha256": "e6c70ea765b6e6a6f2816586dd1e23e4e2a8cdc50f6126851f27f6460206cd3d"
+    },
+    {
+      "name": "DefaultKuroNetwork.ini",
+      "size": 643,
+      "sha256": "a6fa00b8e5be7c6e8a044d40f3214fa49b1d542d988f79557bf3b2df08ba97a1"
+    },
+    {
+      "name": "DefaultKuroPakKey.ini",
+      "size": 142,
+      "sha256": "c941086b991cd2d4c6be5baa7ff69ea25bd3f034c0384a1bda6b93487aaa7387"
+    },
+    {
+      "name": "official_external_keys_254.json",
+      "size": 58162,
+      "sha256": "83c9a9e7b16cdf8b18e5703b0d8b717544672710dea77a2e1bae1b9f7f46fbab"
+    },
+    {
+      "name": "official_external_keys_combined.json",
+      "size": 83397,
+      "sha256": "af32b5e2f43d43f4cfca525c69773fb2021e93bebc2c2a1fb5f5392585c96cfe"
+    },
+    {
+      "name": "official_index_enc.b64",
+      "size": 9432,
+      "sha256": "acfba28a5746e9bed9b285d6c2d225d0e357e737041afe81def4432ffb277dee"
+    },
+    {
+      "name": "official_index_plain.json",
+      "size": 7065,
+      "sha256": "461a8fdf1d575b40d5a71711e6b4b159f88a60e203e04e7aa93fb20fa3af53df"
+    },
+    {
+      "name": "official_KeyList.b64",
+      "size": 428,
+      "sha256": "f6a18db5f48f451a5a3d3b5a0ab02fcfe647b377b1d2c083264c518be6857db4"
+    },
+    {
+      "name": "official_KeyList_plain.json",
+      "size": 311,
+      "sha256": "7dbbb5440e96b2ed7822beeb8f691c8cd89214d7d744fb6804ecae01eec93b23"
+    }
+  ]
+}

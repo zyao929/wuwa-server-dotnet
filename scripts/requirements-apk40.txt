@@ -1,0 +1,8 @@
+# Reproducible APK/Pak inspection tooling for WUWA-4.0-MIGRATION-001.
+# Installed/tested with Python 3.12.14 on Windows x64.
+androguard==4.1.4
+asn1crypto==1.5.1
+cryptography==51.0.1
+pycryptodome>=3.20
+lz4>=4.3
+zstandard>=0.23
