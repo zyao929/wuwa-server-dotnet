@@ -1,0 +1,1175 @@
+{
+ "category_definitions": {
+  "audio": "Wwise WEM/BNK",
+  "binary_misc": "miscellaneous binary blobs (format not structurally parsed)",
+  "code_and_symbols": "managed DLLs, PDB symbols, WASM",
+  "config_text_script": "config, descriptors, CSV, JS, PEM",
+  "database": "SQLite ConfigDB/hotpatch databases",
+  "icu_data": "ICU data tables",
+  "image_and_font": "PNG/PSD/fonts",
+  "localization_metadata": "UE locres/locmeta",
+  "shader_cache": "shader bytecode / pipeline cache",
+  "unclassified": "extension not in classification map",
+  "unreal_asset": "Unreal assets/bulk payloads (.uasset/.uexp/.ubulk/.umap/.res)"
+ },
+ "counters": {
+  "apk_zip_bad": null,
+  "obb_zip_bad": null,
+  "pak_failed": 0,
+  "pak_manifest_ok": true,
+  "pak_skipped": 0
+ },
+ "files": {
+  "duplicate_groups": "duplicate_hash_groups.jsonl.gz",
+  "empty": [
+   {
+    "extension": ".ini",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "relative_path": "Engine/Config/Base.ini"
+   },
+   {
+    "extension": ".ini",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "relative_path": "Engine/Config/BaseInstallBundle.ini"
+   }
+  ],
+  "failures": [],
+  "pak_detail": "files_manifest.jsonl.gz",
+  "pak_slim": "pak_resources_manifest.jsonl.gz",
+  "structure_warnings": [
+   {
+    "note": "json-error:Expecting value: line 32 column 2 (char 783)",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "relative_path": "Engine/Plugins/Runtime/HoudiniEngine/HoudiniEngine.uplugin",
+    "sha256": "dc493d6136c578b3503aeb0b9f6dace7ae32af84745dffd742c588c58ef00580",
+    "size": 844
+   },
+   {
+    "note": "json-error:Expecting value: line 28 column 2 (char 628)",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "relative_path": "Engine/Plugins/Runtime/HairStrands/HairStrands.uplugin",
+    "sha256": "0d5054fc87512e431e2ddd67b5e686ba07d627d309c66cac2182d6044444427b",
+    "size": 707
+   },
+   {
+    "note": "json-error:Expecting value: line 36 column 2 (char 697)",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "relative_path": "Client/Plugins/genesis-ue-plugin/RenderExporter/RenderExporter.uplugin",
+    "sha256": "0a235be69d46c7eb5784439cfb36f14b16702655532cd8fcbe0017d589e1207e",
+    "size": 821
+   },
+   {
+    "note": "json-error:Expecting value: line 23 column 5 (char 589)",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "relative_path": "Engine/Plugins/Experimental/ChaosSolverPlugin/ChaosSolverPlugin.uplugin",
+    "sha256": "f57b22fea757843d8e48f14145054c17a9ca9f31e04d8c9c0547bc06da863b02",
+    "size": 595
+   },
+   {
+    "note": "json-error:Expecting value: line 23 column 5 (char 591)",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "relative_path": "Engine/Plugins/Experimental/FieldSystemPlugin/FieldSystemPlugin.uplugin",
+    "sha256": "c2bffbcca321c92f88077347ccc0a0aca1c2b8b925453a24e1330bf12d7fc860",
+    "size": 597
+   },
+   {
+    "note": "json-error:Expecting value: line 35 column 2 (char 677)",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "relative_path": "Engine/Plugins/T4M/T4M.uplugin",
+    "sha256": "c6be09c27b7be5966f43dbb30d0a0d5dab5133de6d713996518eabf6a99e9afe",
+    "size": 681
+   }
+  ],
+  "unrecognized": [
+   {
+    "extension": ".bin",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/GlobalShaderCache-GLSL_ES3_1_ANDROID.bin",
+    "sha256": "e9e777197aed8ec4341c74314f6bc2fe4a3c5489c6ad5072fd8c515256263868",
+    "size": 1016216
+   },
+   {
+    "extension": ".bin",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/GlobalShaderCache-SF_VULKAN_ES31_ANDROID_NOUB.bin",
+    "sha256": "64da3af4598e3553ef5e6ade481241fcb8b90a29ddc1cbf29d89b68f47845c57",
+    "size": 2139736
+   },
+   {
+    "extension": ".bytes",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ThirdPartyLicense/MagtLicense/com.kurogame.mingchao_10013_pack.bytes",
+    "sha256": "eb679323c3268b9cf63c51c09fc35d9d7842773becac96f7d384fab5a7f3c8b3",
+    "size": 1960
+   },
+   {
+    "extension": ".pem",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Certificates/cacert.pem",
+    "sha256": "40989220a9ff35c750054262107d7844964aa21a5035afa05044edf99e28cbd4",
+    "size": 227370
+   },
+   {
+    "extension": ".locmeta",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Localization/Game/Game.locmeta",
+    "sha256": "a652ed00877555eb84f083d37f90d55fa91bea169324dc70639dde0626f6e7a9",
+    "size": 43
+   },
+   {
+    "extension": ".upipelinecache",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/PipelineCaches/Android/Client_GLSL_ES3_1_ANDROID.stable.upipelinecache",
+    "sha256": "76e0eecda1e7e994c644620aa4d935798a9e6eeb71e8fdee7a1a540b67c1c54c",
+    "size": 4025002
+   },
+   {
+    "extension": ".upipelinecache",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/PipelineCaches/Android/Client_SF_VULKAN_ES31_ANDROID_NOUB.stable.upipelinecache",
+    "sha256": "da468810e6a32827cd664ef76220f5a6348806f29aa3c81f5952f41d6be56503",
+    "size": 21649825
+   },
+   {
+    "extension": ".upipelinecache",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/PipelineCaches/Android/OnLoad/Client_SF_VULKAN_ES31_ANDROID_NOUB.stable.upipelinecache",
+    "sha256": "199498497331bee32d9a6fd02ee21a09650a0034dd4533cc9ae7aed6f0d2054f",
+    "size": 33132339
+   },
+   {
+    "extension": ".upluginmanifest",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Plugins/Client.upluginmanifest",
+    "sha256": "66ee83afaec5d2bfe2de71a2be94532a1dc4ba73625937eaff7162f6169ccab4",
+    "size": 173263
+   },
+   {
+    "extension": ".locmeta",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Plugins/genesis-ue-plugin/RenderExporter/Content/Localization/RenderExporter/RenderExporter.locmeta",
+    "sha256": "efe62f2e402bede2914eff789cde4ac97969009f06c87a87d89f9dda442dc9e6",
+    "size": 76
+   },
+   {
+    "extension": ".wasm",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Plugins/Puerts/Puerts/Content/JavaScript/kuro/mappings.wasm",
+    "sha256": "be2dc7da3885e55013c8da58d7ba356705d932459db94ada37d5de2fa8733cfe",
+    "size": 48693
+   },
+   {
+    "extension": ".icu",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/cnvalias.icu",
+    "sha256": "3c652ca3a4dbab2817d112cb174ebffc42a6e3215fa9d2ce4d4ba3ceeb97b86b",
+    "size": 63982
+   },
+   {
+    "extension": ".cfu",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/confusables.cfu",
+    "sha256": "54b6c9b4fd8ed43937e4215604a13ebfcf71baf672559e0aaef644ea28163d86",
+    "size": 45536
+   },
+   {
+    "extension": ".nrm",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/nfkc.nrm",
+    "sha256": "bb31dd85424a3ba36c90fa7c0bfdff5b63f91e94e0aa1cc3630a9ab1f8396532",
+    "size": 53856
+   },
+   {
+    "extension": ".nrm",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/nfkc_cf.nrm",
+    "sha256": "d5c0dd9b39505a0935727cbc0b470f34f72a4d1682dd7b38b845808586ec91d6",
+    "size": 51232
+   },
+   {
+    "extension": ".icu",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/ulayout.icu",
+    "sha256": "03bc52619bfca7e7405b4514a2977894a227674c54e224e28b802cdbe08946d9",
+    "size": 13376
+   },
+   {
+    "extension": ".icu",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/unames.icu",
+    "sha256": "62f1a3076b6cb630f97ad0d760408ad16d45a67e6a344e34a1b303ef61290c3a",
+    "size": 274560
+   },
+   {
+    "extension": ".nrm",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/uts46.nrm",
+    "sha256": "75bf5ddadf3423305c40c67e09e8a38f1a10a912f9810d041966d8a86db29bcb",
+    "size": 58416
+   },
+   {
+    "extension": ".dict",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/burmesedict.dict",
+    "sha256": "7968fff0fd8a4336516480b7d85e88254d5b1a0cbe2c62b9bd5962f31e306e3a",
+    "size": 254438
+   },
+   {
+    "extension": ".brk",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/char.brk",
+    "sha256": "0d5069285bd16b99d459455bb3e3950880b5cad7cbdf865719171041912f7b5b",
+    "size": 23072
+   },
+   {
+    "extension": ".dict",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/cjdict.dict",
+    "sha256": "41e269570f2bded5265a4a6c02ca054f9603a430e334124123f8f3baf9e1b7c5",
+    "size": 2003560
+   },
+   {
+    "extension": ".dict",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/khmerdict.dict",
+    "sha256": "0fe8140aa7edb646a4a8a951b6ac4e47defc70de4def8a64cf6132110c318c4a",
+    "size": 445542
+   },
+   {
+    "extension": ".dict",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/laodict.dict",
+    "sha256": "25bf2087c1d1d6c673a13ec4f1aacee187889d9ab0c4ee830cbd1656bd80c499",
+    "size": 52100
+   },
+   {
+    "extension": ".brk",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/line.brk",
+    "sha256": "d5f7e98eaaa8f0ebe30056c6864df8e01b00f1bd421f9d02888a40509c9b943d",
+    "size": 53856
+   },
+   {
+    "extension": ".brk",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/line_cj.brk",
+    "sha256": "18d8594fb9167d485940a78ffeba09f22ec7f2aa8e8549273a1d6492d07786c9",
+    "size": 53936
+   },
+   {
+    "extension": ".brk",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/line_loose.brk",
+    "sha256": "9d1255c389fa895e7f212ef16fed9a25a507b4a642f36972a76d0ca6849f3dd2",
+    "size": 53784
+   },
+   {
+    "extension": ".brk",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/line_loose_cj.brk",
+    "sha256": "643605b61fbca9b13df2cb2cf583ec7f4490e95e712a8168ebfb20520b6065d1",
+    "size": 56472
+   },
+   {
+    "extension": ".brk",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/line_normal.brk",
+    "sha256": "b29c4358c5d605dc14be6b1c16fd6bb022582051502952bf91c3ce087371c63d",
+    "size": 53552
+   },
+   {
+    "extension": ".brk",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/line_normal_cj.brk",
+    "sha256": "5bbb622f2bc517dbd53920cf942ba241699526b38e9589e36c6bbd14d6551eb4",
+    "size": 55448
+   },
+   {
+    "extension": ".brk",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/sent.brk",
+    "sha256": "abf28a39ac93311eb8bb56c2d0e925fd55b07170250fcfcaefc736dc7c605ed1",
+    "size": 37112
+   },
+   {
+    "extension": ".brk",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/sent_el.brk",
+    "sha256": "3cc9c8edc37cdc75f7d60c3cf12655a6a4e85b46bd5632bb1aba62a331544aba",
+    "size": 37144
+   },
+   {
+    "extension": ".dict",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/thaidict.dict",
+    "sha256": "04a9c7f7ab10f7f2123a3782ccb300310ea3a601dbac09a8173d540e01c2e949",
+    "size": 126135
+   },
+   {
+    "extension": ".brk",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/title.brk",
+    "sha256": "4d943922782c3640e8f6cd68e4b87d73fa4dad7e18a266d6301d023f2309cf77",
+    "size": 20216
+   },
+   {
+    "extension": ".brk",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/word.brk",
+    "sha256": "0e6aa7b6fa1e3439ae18cc5ff3980fcd59438311a06b71afdb924d822fb12d5f",
+    "size": 44896
+   },
+   {
+    "extension": ".brk",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/brkitr/word_POSIX.brk",
+    "sha256": "d2a53c0f3cdda9bb26ee250268850bb93d6894abd12d162bc1ea7fb880444851",
+    "size": 44928
+   },
+   {
+    "extension": ".icu",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Internationalization/icudt64l/coll/ucadata.icu",
+    "sha256": "2aaebaf1c407bb3d3e2b54ec6dd6ff2f28c096b8dbf33bcf3df4f770097046a1",
+    "size": 522880
+   },
+   {
+    "extension": ".locmeta",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Localization/Engine/Engine.locmeta",
+    "sha256": "e42cb8af1d4182b5d3e810c8e709ea3a98fdb336bf4bbec8d575b34cea535cf5",
+    "size": 45
+   },
+   {
+    "extension": ".tps",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Slate/Fonts/DroidSans.tps",
+    "sha256": "ac42e4a0d6275747ea99822f4907fcafbc57224075ec234e58ff452e45d04dc9",
+    "size": 272
+   },
+   {
+    "extension": ".tps",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Slate/Fonts/Noto.tps",
+    "sha256": "37eea1d198ec62476950bf83d09cd9fc8a3f00348af8305bc315f0fd64d64d9c",
+    "size": 811
+   },
+   {
+    "extension": ".tps",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Slate/Fonts/Roboto.tps",
+    "sha256": "f2e9d0f8d1f93da42ae4deb360687e71e70bebeede4b939b99adc0b42c12002d",
+    "size": 691
+   },
+   {
+    "extension": ".psd",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Slate/Old/Tiles/DottedCircleBox_L.psd",
+    "sha256": "ffa2a87448b567aa4c8c425cd5d1f8253492996c5e0a268ae9b0285d393bf98b",
+    "size": 34801
+   },
+   {
+    "extension": ".psd",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Slate/Old/Tiles/DottedCircleBox_LR.psd",
+    "sha256": "2fc8d058e88caaa4bc1e145cfafdabc89be569d7f6e8d8de256f7e2fb6aaacbf",
+    "size": 36009
+   },
+   {
+    "extension": ".psd",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Slate/Old/Tiles/DottedCircleBox_R.psd",
+    "sha256": "bb61692061754a07f9fdd288dbbe1055f725c31e1557e86f8512d76dcf68596d",
+    "size": 34823
+   },
+   {
+    "extension": ".psd",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Slate/Old/Tiles/pin/pin.psd",
+    "sha256": "7f2aad0d1a9b6e3638a0443ac64f57d2cc0f8e0e257775ec444d55ca9b4310f5",
+    "size": 50054
+   },
+   {
+    "extension": ".psd",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Content/Slate/Old/Tiles/pin/reitment.psd",
+    "sha256": "24756811305f7db5c560d7dc280b8df447b01f759a634daa4b2563d8aaee56e3",
+    "size": 601227
+   },
+   {
+    "extension": ".locmeta",
+    "pak": "pakchunk0-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Engine/Plugins/Runtime/Intel/XeSS/Content/Localization/XeSS/XeSS.locmeta",
+    "sha256": "2a561ce8791477bf1d7d9948aa81e1673132ed77c3824efbee433c5e258c96ce",
+    "size": 43
+   },
+   {
+    "extension": ".ushaderbytecode",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content//ShaderArchive-Client-GLSL_ES3_1_ANDROID.ushaderbytecode",
+    "sha256": "7c9cbddf6ab22e4ba6da86287782e93b56de03d24c2e1887a00cc3402a05cb52",
+    "size": 8942066
+   },
+   {
+    "extension": ".ushaderbytecode",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content//ShaderArchive-Client-SF_VULKAN_ES31_ANDROID_NOUB.ushaderbytecode",
+    "sha256": "59cfc4f8ae97562b54dc0a72cc4aa2cf009a7284627bf97f399d99e835c7c815",
+    "size": 13329338
+   },
+   {
+    "extension": ".ushaderbytecode",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content//ShaderArchive-Global-GLSL_ES3_1_ANDROID.ushaderbytecode",
+    "sha256": "a54780b6358f57eee6cf3756d365ba7ab93677988e0db36831cd5a9e6a7e55b3",
+    "size": 6811821
+   },
+   {
+    "extension": ".ushaderbytecode",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content//ShaderArchive-Global-SF_VULKAN_ES31_ANDROID_NOUB.ushaderbytecode",
+    "sha256": "e80d8d89d5339599fe77d865783dcb562d8d2d66722211cbc84a41eab44832c2",
+    "size": 28811739
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/Microsoft.CSharp.pdb",
+    "sha256": "c4dcbc5f5c89163a9fc4213a263e776b13ebdfd9f092f178e941d48b12881709",
+    "size": 132028
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/Microsoft.Win32.Primitives.pdb",
+    "sha256": "704665291bc62c2d3bee6304c46de21eee46e380ed77bcaa60b8250343ecdd79",
+    "size": 944
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/netstandard.pdb",
+    "sha256": "5d5233dc0da6a00ab98859df9a8682be6b2340aad63cd6bb72a6883ec81ede48",
+    "size": 5912
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Buffers.pdb",
+    "sha256": "bcf2794f7ff08e9ccee710a181cfd10cd4099498718907c6ce04bc74ec9da40f",
+    "size": 1404
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Collections.Concurrent.pdb",
+    "sha256": "1fcd03747feaf4bd41b8cf062c13d3a70fe4b686592c52eb33436bae0be1259f",
+    "size": 29044
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Collections.Immutable.pdb",
+    "sha256": "3c0759ac4c73a4aefd7ab77c45b121725ec97810ef7a84030902437be1b926ba",
+    "size": 111804
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Collections.NonGeneric.pdb",
+    "sha256": "42e95a7ab81ac4fb5af987d00e490ea1cf4ced5c43043e1b2dfbd8ef27cf5109",
+    "size": 14844
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Collections.pdb",
+    "sha256": "25cd86d94145323139240b35cefa1c677ed4a51415a31b222f4f842e08569a91",
+    "size": 50288
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Collections.Specialized.pdb",
+    "sha256": "7e21a45bb03d30bfba6d37d67a661bd8e869a38103609bb3d2c3439ed0acb091",
+    "size": 15768
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.ComponentModel.pdb",
+    "sha256": "e05a3beb77f1380d269a370f32183d7a8a7fa7ad768247b011992a2e6b2ff45d",
+    "size": 1416
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.ComponentModel.Primitives.pdb",
+    "sha256": "781ae00dfb71119ed927616ae3885e817928a16e90c43391010cbf1413edb6ba",
+    "size": 11252
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Console.pdb",
+    "sha256": "1905362bfe3b03938752744435885bbe13808cd85ac761c53d71d6a39f40d8b6",
+    "size": 13020
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Diagnostics.StackTrace.pdb",
+    "sha256": "fd82e6896fe7079e60ea49b597b11595f3cfd909cbcbd460630354177c0c4e22",
+    "size": 3788
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Diagnostics.Tracing.pdb",
+    "sha256": "b8e37f0b7d70a634b46f3d4fdf0634458399b32f5d8c4cf7cd78c62739b68370",
+    "size": 944
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Formats.Asn1.pdb",
+    "sha256": "9e84e15b66f5829fc8d78eeb609ff38c869d0093d1e39c10f5e9f3c6b090a7d8",
+    "size": 32420
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Globalization.Calendars.pdb",
+    "sha256": "acc7815edce96abbd0bde05744aa5e6ef598e1194b2696ad0ae1f69e36369a2b",
+    "size": 1452
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Globalization.Extensions.pdb",
+    "sha256": "3406f5f90e0d61d3a7a1ab4181e074e92b1135b36c627dbbe9f407ace6cbc01f",
+    "size": 1452
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Globalization.pdb",
+    "sha256": "a5572f3c1a6ad0d07d1dbfbdf9f885c369b9cfe06833eb511ee7009dff02ec44",
+    "size": 1420
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.IO.Compression.Brotli.pdb",
+    "sha256": "de419ec17955c347faf39d0d9bc5b75347ec9b7ef0af494cf06adfb11789e7ef",
+    "size": 10888
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.IO.Compression.FileSystem.pdb",
+    "sha256": "f3f47940f07a5b2bc51009d37f31702832122239a4ae4c3c93fde178c29ae53c",
+    "size": 1516
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.IO.Compression.pdb",
+    "sha256": "987cf085af6cc9a97abf36b65eb9a820aaefccb28e9f276eab8b96d7465f8e7f",
+    "size": 38504
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.IO.Compression.ZipFile.pdb",
+    "sha256": "be207a73c62ad714231f79f21ff76e0e80548a5dcf0ec8b082d18b3f2beba53a",
+    "size": 8212
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.IO.MemoryMappedFiles.pdb",
+    "sha256": "5f8fa7c64eb3486a993905dd56c438c82df17aa16d1f089df8c711a137d8fe66",
+    "size": 12488
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.IO.Pipelines.pdb",
+    "sha256": "4a0fe433fd62369d92a1ad22e902561dc5b36b27bd9b679a67bd4b5a3917d454",
+    "size": 25276
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.IO.Pipes.pdb",
+    "sha256": "262693e82787a846f6a5baf0577a70977aa6814f4939e70339b365dc6cb2cb8f",
+    "size": 19208
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Linq.Expressions.pdb",
+    "sha256": "7b290d01fa6b739745ffb1461618f30c7b31ea85d9aeefb7aaefab0cff16604f",
+    "size": 263796
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Linq.pdb",
+    "sha256": "8ff83e1d1e271f0ed6288e74f167e26f023b0aee33303a95b2c376f4e88f3a4c",
+    "size": 49692
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Memory.pdb",
+    "sha256": "112312d991ddb89a2b30fd5b8868bd5b85137fdf654f5d17cfe34233a7a6fe12",
+    "size": 19484
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Net.Primitives.pdb",
+    "sha256": "132a94ba8fc8605544c7906e7f91e60eec61ef9df6ec669a2ccbdbc8bb0403ed",
+    "size": 36664
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Numerics.Vectors.pdb",
+    "sha256": "65ed2ca4177e45161d952e62435f4381b33cda1db2002fa4c884110a7eef9f97",
+    "size": 944
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.ObjectModel.pdb",
+    "sha256": "f20676b1a8cc0db216b7dc4e0721bb9e630118dbf83915ab7ae9698c8f2292a4",
+    "size": 9648
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.pdb",
+    "sha256": "c79f2cafcadb01d959655036b57febe6de843984047d0aabecbb3b65cc57c91b",
+    "size": 4144
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Private.CoreLib.pdb",
+    "sha256": "fc8350379a497d0ad4db953e6e3b32cd53dcf6c0c2fa994ae7576a44a2970fca",
+    "size": 1971508
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Private.Uri.pdb",
+    "sha256": "1e5bacb2dc6f4a0b40e747e4ec7141fcfb79daddea9766919d819d3e720ccc14",
+    "size": 36284
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Reflection.Emit.ILGeneration.pdb",
+    "sha256": "cd1658174af8ec437f32a2fc8879f3727074d360eeef335fa69d73fda9a55510",
+    "size": 944
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Reflection.Emit.Lightweight.pdb",
+    "sha256": "f914e3c9f92e3cd602390f23a2c7ecc1a3f51ef40eb22bf753442c34100a6a09",
+    "size": 944
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Reflection.Emit.pdb",
+    "sha256": "9e74d0f2ccae448e7aa8e8ee649b2b52c2ac7cde22b1dac8c73eeaca30554e90",
+    "size": 43508
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Reflection.Metadata.pdb",
+    "sha256": "7115fcea9cd4134852c2b698512fdfe2e09a7e60ed5394dadc7adfbb964f8ccb",
+    "size": 196288
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Reflection.Primitives.pdb",
+    "sha256": "6af776c308100192befdacd114ca8a6f9d7518ff12cf74cf3ba9d017f885073b",
+    "size": 944
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Runtime.CompilerServices.Unsafe.pdb",
+    "sha256": "8d41a86fd3f90134bd2b9becd3385613c67657307cd526fa885c955f4c7db050",
+    "size": 1476
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Runtime.InteropServices.pdb",
+    "sha256": "3d9118a9a30ef03c422c967f137f7289018500c9e8dc49fef94f7e125eeaef64",
+    "size": 15372
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Runtime.Intrinsics.pdb",
+    "sha256": "850ca80ec95fbaad226910e016ecca88c7234de0619ff1356b201231ced6592d",
+    "size": 944
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Runtime.Loader.pdb",
+    "sha256": "9d88ea6f0b35f3d7b7123d92dca4678d9c511785f573b2010a8281f6dd82f0b2",
+    "size": 944
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Runtime.Numerics.pdb",
+    "sha256": "aff186027b7a85724932747375102cd42b4f2f89b1119fc7f1683e2540662d57",
+    "size": 61940
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Runtime.pdb",
+    "sha256": "58c26bfc533cc6c0f503bd7960dbd40b5690269d64a485ee1c58e835ee05f2fa",
+    "size": 992
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Security.AccessControl.pdb",
+    "sha256": "b9c1ac8547e20c11f19015470ec768d00115bb04a9b4cd323984e3cb45e40383",
+    "size": 13432
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Security.Claims.pdb",
+    "sha256": "61b43637bd0190170a0f74d4142e2b7ecd39d645af4ec0778f6f0be28d5c7859",
+    "size": 11184
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Security.Cryptography.pdb",
+    "sha256": "a79839c1dd702e32c8c9eb49e001b087fe06f709f20046ce5ef3802bb2f5b30b",
+    "size": 320412
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Security.Principal.Windows.pdb",
+    "sha256": "8f18a66e050513d5db6c89604df45144037c0621c87575cb856d9d1ff771d8e4",
+    "size": 6184
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Text.Encoding.Extensions.pdb",
+    "sha256": "cbe107837f91d4d89b9ea899afc04b206f4740ad8e6a1d11719240e86ba20673",
+    "size": 944
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Text.Encoding.pdb",
+    "sha256": "204797e23a9e0c3da5b5ed5d8bb3f6a93bf885c1f638c2efe6a3a4d35477a17a",
+    "size": 1420
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Text.Encodings.Web.pdb",
+    "sha256": "08fddfc4cfd7e8062434a063cd9c0010e5a4c04b168c7450b3fa08022d190e62",
+    "size": 22328
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Text.Json.pdb",
+    "sha256": "431ff8e9b41df938553372cdcbdbc9b4daf40f34255f8ef56b2f36b1764d7b7b",
+    "size": 255896
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Text.RegularExpressions.pdb",
+    "sha256": "7735d5adbe3b1d37585ea0d5c12055c8061ba39bd47a2b47328d970baf3c8f77",
+    "size": 125868
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Threading.Overlapped.pdb",
+    "sha256": "122ffe71aebed2b03352da22ff60439c78213b626162b9f591b2fbaa1cf09c51",
+    "size": 944
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Threading.pdb",
+    "sha256": "471661096730952c41ae3c9126a57fc7f007214a40a945b7852e46035372d529",
+    "size": 11264
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Threading.Thread.pdb",
+    "sha256": "1e35a11b5df9f4b934d087325e3e788bb06a62508e29c01be7a1b192cb0127c3",
+    "size": 944
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Threading.ThreadPool.pdb",
+    "sha256": "cbe107837f91d4d89b9ea899afc04b206f4740ad8e6a1d11719240e86ba20673",
+    "size": 944
+   },
+   {
+    "extension": ".pdb",
+    "pak": "pakchunk1-Android_ASTC.pak",
+    "reason": "no structural parser in current validator",
+    "relative_path": "Client/Content/Aki/ScriptAssemblies/arm64-v8a/System.Web.HttpUtility.pdb",
+    "sha256": "7da759c08878a9908a06761d2713e38ab0829e7d91b83dd6e941dfb464e7e34d",
+    "size": 8224
+   }
+  ]
+ },
+ "generated_at_utc": "2026-12-24T20:20:26.576444+00:00",
+ "layers": {
+  "obb_zip_members": {
+   "bytes": 1256903116,
+   "count": 23
+  },
+  "outer_apk_members": {
+   "bytes": 1710470931,
+   "count": 2613
+  },
+  "pak_entries": {
+   "bytes": 1986644189,
+   "count": 64918
+  }
+ },
+ "pak_resources": {
+  "binary_nonempty_unparsed": 30358,
+  "by_category": {
+   "audio": {
+    "bytes": 3307238,
+    "files": 13
+   },
+   "binary_misc": {
+    "bytes": 3157912,
+    "files": 3
+   },
+   "code_and_symbols": {
+    "bytes": 34253985,
+    "files": 190
+   },
+   "config_text_script": {
+    "bytes": 2980338,
+    "files": 532
+   },
+   "database": {
+    "bytes": 2285568,
+    "files": 34
+   },
+   "icu_data": {
+    "bytes": 4500029,
+    "files": 25
+   },
+   "image_and_font": {
+    "bytes": 105470785,
+    "files": 367
+   },
+   "localization_metadata": {
+    "bytes": 2002483,
+    "files": 22
+   },
+   "shader_cache": {
+    "bytes": 116702130,
+    "files": 7
+   },
+   "unreal_asset": {
+    "bytes": 1711983721,
+    "files": 63725
+   }
+  },
+  "by_extension": {
+   ".bin": {
+    "bytes": 3155952,
+    "files": 2
+   },
+   ".bnk": {
+    "bytes": 47546,
+    "files": 5
+   },
+   ".brk": {
+    "bytes": 534416,
+    "files": 12
+   },
+   ".bytes": {
+    "bytes": 1960,
+    "files": 1
+   },
+   ".cfu": {
+    "bytes": 45536,
+    "files": 1
+   },
+   ".csv": {
+    "bytes": 82312,
+    "files": 2
+   },
+   ".db": {
+    "bytes": 2285568,
+    "files": 34
+   },
+   ".dict": {
+    "bytes": 2881775,
+    "files": 5
+   },
+   ".dll": {
+    "bytes": 30163552,
+    "files": 130
+   },
+   ".icu": {
+    "bytes": 874798,
+    "files": 4
+   },
+   ".ini": {
+    "bytes": 2119058,
+    "files": 349
+   },
+   ".js": {
+    "bytes": 228216,
+    "files": 22
+   },
+   ".locmeta": {
+    "bytes": 207,
+    "files": 4
+   },
+   ".locres": {
+    "bytes": 2002276,
+    "files": 18
+   },
+   ".nrm": {
+    "bytes": 163504,
+    "files": 3
+   },
+   ".pdb": {
+    "bytes": 4041740,
+    "files": 59
+   },
+   ".pem": {
+    "bytes": 227370,
+    "files": 1
+   },
+   ".png": {
+    "bytes": 5319801,
+    "files": 316
+   },
+   ".psd": {
+    "bytes": 756914,
+    "files": 5
+   },
+   ".res": {
+    "bytes": 17570136,
+    "files": 3438
+   },
+   ".tps": {
+    "bytes": 1774,
+    "files": 3
+   },
+   ".ttf": {
+    "bytes": 5842492,
+    "files": 14
+   },
+   ".uasset": {
+    "bytes": 126839476,
+    "files": 29925
+   },
+   ".ubulk": {
+    "bytes": 213599114,
+    "files": 429
+   },
+   ".uexp": {
+    "bytes": 1353888971,
+    "files": 29929
+   },
+   ".ufont": {
+    "bytes": 93549804,
+    "files": 29
+   },
+   ".umap": {
+    "bytes": 86024,
+    "files": 4
+   },
+   ".upipelinecache": {
+    "bytes": 58807166,
+    "files": 3
+   },
+   ".uplugin": {
+    "bytes": 142570,
+    "files": 156
+   },
+   ".upluginmanifest": {
+    "bytes": 173263,
+    "files": 1
+   },
+   ".uproject": {
+    "bytes": 7549,
+    "files": 1
+   },
+   ".ushaderbytecode": {
+    "bytes": 57894964,
+    "files": 4
+   },
+   ".wasm": {
+    "bytes": 48693,
+    "files": 1
+   },
+   ".wem": {
+    "bytes": 3259692,
+    "files": 8
+   }
+  },
+  "duplicate_bytes": 26852663,
+  "duplicate_extra_instances": 3378,
+  "duplicate_hash_groups": 821,
+  "empty_files": 2,
+  "failed": 0,
+  "ok": 64918,
+  "structure_verified": 34443,
+  "structure_warnings_noncorrupt": 6,
+  "total_bytes": 1986644189,
+  "total_files": 64918,
+  "unique_nonempty_sha256": 61540,
+  "unknown_format": 109
+ },
+ "runtime": {
+  "elapsed_seconds": 62.72,
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.14"
+ },
+ "schema": "wuwa_4.0.1_resource_inventory.v1",
+ "scope": "pak resources are logical extracted files; APK/OBB member inventories are packaging layers and include nested containers (do not sum layers as unique files)"
+}
