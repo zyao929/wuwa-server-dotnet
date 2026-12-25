@@ -1,0 +1,81 @@
+name: .NET Validation
+
+on:
+  push:
+    branches:
+      - upgrade/wuwa-4.0-live
+  pull_request:
+    branches:
+      - upgrade/wuwa-4.0-live
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dotnet-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discover-build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Discover solution and project files
+        id: discover
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t solutions < <(find . -type f -name '*.sln' -not -path '*/bin/*' -not -path '*/obj/*' | sort)
+          mapfile -t projects < <(find . -type f -name '*.csproj' -not -path '*/bin/*' -not -path '*/obj/*' | sort)
+          if ((${#solutions[@]})); then
+            printf 'solution=%s\n' "${solutions[0]}" >> "$GITHUB_OUTPUT"
+            echo "Found solution: ${solutions[0]}"
+          elif ((${#projects[@]})); then
+            printf 'project=%s\n' "${projects[0]}" >> "$GITHUB_OUTPUT"
+            echo "No solution found; selected project: ${projects[0]}"
+          else
+            echo "No .sln or .csproj found." >&2
+            exit 1
+          fi
+
+      - name: Restore
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="${{ steps.discover.outputs.solution }}"
+          if [[ -z "$target" ]]; then target="${{ steps.discover.outputs.project }}"; fi
+          dotnet restore "$target"
+
+      - name: Build
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="${{ steps.discover.outputs.solution }}"
+          if [[ -z "$target" ]]; then target="${{ steps.discover.outputs.project }}"; fi
+          dotnet build "$target" --configuration Release --no-restore
+
+      - name: Test
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="${{ steps.discover.outputs.solution }}"
+          if [[ -z "$target" ]]; then target="${{ steps.discover.outputs.project }}"; fi
+          dotnet test "$target" --configuration Release --no-build --logger "trx;LogFileName=validation.trx"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-test-results
+          path: '**/TestResults/**/*.trx'
+          if-no-files-found: warn
+          retention-days: 14
