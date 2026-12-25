@@ -193,6 +193,9 @@ public sealed class PlayerStore
         }
     }
 
+    /// <summary>Test-only hook: return true to throw inside the real Save failure path before file I/O.</summary>
+    internal Func<JsonObject, bool>? SaveFault { get; set; }
+
     public bool Save(JsonObject p)
     {
         lock (_gate)
@@ -203,6 +206,7 @@ public sealed class PlayerStore
             var tmp = path + "." + Environment.ProcessId + ".tmp";
             try
             {
+                if (SaveFault?.Invoke(p) == true) throw new IOException("injected PlayerStore.Save failure");
                 File.WriteAllText(tmp, J.ToJson(p, true));
                 File.Move(tmp, path, true);
                 return true;

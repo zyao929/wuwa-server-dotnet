@@ -104,6 +104,48 @@ public static class V4SelfTest
         Check(Num(recon.Wire, "ErrorCode") == 0 && s2.InGame && Num(recon.Wire, "LastRecvSeqNo") == 7 && recon.Pushes.Any(p => p.Id == 17182), "107 reconnect accepts issued token + bound PlayerId and resyncs roles");
         var badRecon = Call(rt2, s2, 107, new JsonObject { ["PlayerId"] = pid, ["ReconnectToken"] = "wrong" });
         Check(Num(badRecon.Wire, "ErrorCode") == 26, "107 reconnect rejects wrong token with 4.0 ErrorCode 26");
+
+        // R4-01: inject failures inside the real PlayerStore.Save path; handlers must roll back and report failure.
+        var failEnterSession = new Session { AccountId = "tok", PlayerId = pid, InGame = false };
+        var lastLoginBefore = J.Long(rt2.Store.Get(pid)!["lastLoginAt"]);
+        rt2.Store.SaveFault = p => J.Long(p["playerId"]) == pid;
+        var failEnter = Call(rt2, failEnterSession, 105, new JsonObject());
+        rt2.Store.SaveFault = null;
+        var mem105 = rt2.Store.Get(pid)!;
+        Check(Num(failEnter.Wire, "Code") == 2600148 && failEnter.Pushes.Count == 0 && !failEnterSession.InGame
+            && J.Long(mem105["lastLoginAt"]) == lastLoginBefore
+            && J.Long(J.ReadObjFile(savePath)["lastLoginAt"]) == lastLoginBefore,
+            "R4-01 105 Save failure returns ErrSavePlayerData=2600148, no 17182 push/InGame, lastLoginAt rolled back");
+        Check(J.ToJson(mem105, true) == File.ReadAllText(savePath), "R4-01 105 Save failure leaves in-memory player identical to disk");
+
+        var failUseSession = new Session { AccountId = "tok", PlayerId = pid, InGame = true };
+        var itemBefore = J.Long(rt2.Store.Get(pid)!["items"]?["50001"]?["count"]);
+        rt2.Store.SaveFault = p => J.Long(p["playerId"]) == pid;
+        var failUse = Call(rt2, failUseSession, 15964, new JsonObject { ["ItemId"] = 50001, ["Count"] = 3 });
+        rt2.Store.SaveFault = null;
+        var memUse = rt2.Store.Get(pid)!;
+        Check(Num(failUse.Wire, "ErrCode") == 2600148 && failUse.Pushes.Count == 0
+            && J.Long(memUse["items"]?["50001"]?["count"]) == itemBefore
+            && J.Long(J.ReadObjFile(savePath)["items"]?["50001"]?["count"]) == itemBefore,
+            "R4-01 15964 Save failure returns ErrSavePlayerData=2600148, no item push, count rolled back");
+        Check(J.ToJson(memUse, true) == File.ReadAllText(savePath), "R4-01 15964 Save failure leaves in-memory player identical to disk");
+
+        var failCreateSession = new Session { AccountId = "create-save-fail" };
+        rt2.Store.SaveFault = p => p["roles"] is JsonObject r && r.ContainsKey("1402");
+        var failCreate = Call(rt2, failCreateSession, 101, new JsonObject { ["Sex"] = 0, ["Name"] = "SaveFail" });
+        rt2.Store.SaveFault = null;
+        var failPid = rt2.Store.FindByAccount("create-save-fail") ?? 0;
+        var failMem = failPid > 0 ? rt2.Store.Get(failPid) : null;
+        var failDiskPath = Path.Combine(temp, failPid + ".json");
+        Check(Num(failCreate.Wire, "Code") == 2600148 && Num(failCreate.Wire, "PlayerId") == 0
+            && failCreate.Pushes.Count == 0 && failCreateSession.PlayerId == 0
+            && failPid > 0 && failMem is not null && File.Exists(failDiskPath)
+            && failMem["roles"] is JsonObject fr && fr.Count == 0
+            && failMem["items"] is JsonObject fi && fi.Count == 0
+            && failMem["weapons"] is JsonObject fw && fw.Count == 0
+            && J.Long(J.ReadObjFile(failDiskPath)["lastLoginAt"]) == 0,
+            "R4-01 101 final Save failure returns ErrSavePlayerData=2600148, no success session, starter grants rolled back");
+        Check(failMem is not null && J.ToJson(failMem, true) == File.ReadAllText(failDiskPath), "R4-01 101 final Save failure leaves base in-memory player identical to disk");
         Console.WriteLine($"[v4-selftest] {(_fail == 0 ? "PASS" : "FAIL")} passed={_ok} failed={_fail}");
         try { Directory.Delete(temp, true); } catch { }
         return _fail == 0 ? 0 : 1;

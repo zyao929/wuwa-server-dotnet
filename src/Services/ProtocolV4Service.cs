@@ -10,6 +10,7 @@ public static class ProtocolV4Service
     const int OK = 0, InvalidToken = 7, NoAccount = 26, GateCreate = 32;
     const int CreateCharacterFailed = 100004, CharacterAlreadyCreated = 1100205;
     const int ErrRoleInvalidNameLength = 200019, ErrItemNotEnough = 200099, ErrItemInvalidParams = 200103;
+    const int ErrSavePlayerData = 2600148;
     static JsonObject? _catalog;
     static readonly object CatalogGate = new();
 
@@ -81,6 +82,13 @@ public static class ProtocolV4Service
         return arr;
     }
 
+    static void RestorePlayer(JsonObject target, JsonObject snapshot)
+    {
+        foreach (var key in target.Select(kv => kv.Key).ToList())
+            if (!snapshot.ContainsKey(key)) target.Remove(key);
+        foreach (var (key, val) in snapshot) target[key] = val?.DeepClone();
+    }
+
     public static void Register(GameRuntime rt)
     {
         var d = rt.Dispatcher;
@@ -123,12 +131,19 @@ public static class ProtocolV4Service
             if (rt.Store.FindByAccount(accountId) != null) { ctx.Respond(new JsonObject { ["Code"] = CharacterAlreadyCreated, ["Name"] = name }); return; }
             var p = rt.Store.Create(accountId, name, sex);
             if (p is null) { ctx.Respond(new JsonObject { ["Code"] = CreateCharacterFailed, ["Name"] = name }); return; }
+            var snapshot = (JsonObject)p.DeepClone();
             S.Roles(p)["1402"] = S.NewRole(1402);
             S.BagAdd(p, 50001, 100, rt.Config); S.BagAdd(p, 50002, 100, rt.Config);
             S.BagAdd(p, 50003, 1000, rt.Config); S.BagAdd(p, 2, 20000, rt.Config);
             var incr = S.NewWeaponIncrId(p);
             S.Weapons(p)[incr.ToString()] = new JsonObject { ["incrId"] = incr, ["weaponId"] = 21010013, ["level"] = 1, ["exp"] = 0, ["breach"] = 0, ["refine"] = 1 };
-            p["lastLoginAt"] = S.NowMs(); rt.Store.Save(p);
+            p["lastLoginAt"] = S.NowMs();
+            if (!rt.Store.Save(p))
+            {
+                RestorePlayer(p, snapshot);
+                ctx.Respond(new JsonObject { ["Code"] = ErrSavePlayerData, ["Name"] = name });
+                return;
+            }
             ctx.Session.PlayerId = J.Long(p["playerId"]); ctx.Session.InGame = false;
             ctx.Respond(new JsonObject { ["Code"] = OK, ["Name"] = name, ["PlayerId"] = (int)J.Long(p["playerId"]), ["CreateTime"] = (int)(J.Long(p["createdAt"]) / 1000) });
             Log.Info($"[v4][101] created account={accountId} player={p["playerId"]} name={name}");
@@ -138,7 +153,15 @@ public static class ProtocolV4Service
         {
             var p = ctx.OwnPlayer();
             if (p is null) { ctx.Respond(new JsonObject { ["Code"] = GateCreate }); return; }
-            p["lastLoginAt"] = S.NowMs(); ctx.Session.InGame = true; rt.Store.Save(p);
+            var snapshot = (JsonObject)p.DeepClone();
+            p["lastLoginAt"] = S.NowMs();
+            if (!rt.Store.Save(p))
+            {
+                RestorePlayer(p, snapshot);
+                ctx.Respond(new JsonObject { ["Code"] = ErrSavePlayerData });
+                return;
+            }
+            ctx.Session.InGame = true;
             ctx.Respond(new JsonObject { ["Code"] = OK, ["ClientWaitingMode"] = 0, ["ClientWaitingTime"] = 0, ["ClientAutoInInterval"] = 0 });
             ctx.Push(17182, new JsonObject { ["RoleList"] = RoleList(rt, p) });
         });
@@ -197,9 +220,15 @@ public static class ProtocolV4Service
             if (items is null || !items.ContainsKey(id.ToString())) { ctx.Respond(new JsonObject { ["ErrCode"] = ErrItemInvalidParams }); return; }
             var have = S.BagCount(p, id);
             if (have < count) { ctx.Respond(new JsonObject { ["ErrCode"] = ErrItemNotEnough }); return; }
+            var snapshot = (JsonObject)p.DeepClone();
             S.BagSpend(p, id, count);
+            if (!rt.Store.Save(p))
+            {
+                RestorePlayer(p, snapshot);
+                ctx.Respond(new JsonObject { ["ErrCode"] = ErrSavePlayerData });
+                return;
+            }
             var remain = S.BagCount(p, id);
-            rt.Store.Save(p);
             ctx.Respond(new JsonObject { ["ErrCode"] = OK });
             if (remain <= 0)
                 ctx.Push(19931, new JsonObject { ["NormalItemIdList"] = new JsonArray { (int)id } });
