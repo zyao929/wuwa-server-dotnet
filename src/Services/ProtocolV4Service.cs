@@ -12,7 +12,7 @@ public static class ProtocolV4Service
     const int ErrRoleNoConfig = 200005, ErrRoleNotActive = 200007, ErrRoleConfigNotRight = 200014, ErrRoleLevelMax = 200015;
     const int ErrRoleInvalidNameLength = 200019, ErrRoleExpInvalid = 200020;
     const int ErrRoleItemListEmpty = 200024, ErrRoleItemListCountOutRange = 200025, ErrRoleItemExpError = 200026, ErrRoleItemListNoEnough = 200030;
-    const int ErrItemNotEnough = 200099, ErrItemInvalidParams = 200103, ErrItemUseFail = 200105;
+    const int ErrItemNotEnough = 200099, ErrItemInvalidParams = 200103, ErrItemUseFail = 200105, ErrPkgCapacityNotEnough = 200108;
     const int ErrSavePlayerData = 2600148;
     static JsonObject? _catalog;
     static JsonObject? _roleGrowth;
@@ -34,23 +34,53 @@ public static class ProtocolV4Service
         }
     }
 
-    static void BagAddWithCap(JsonObject p, long itemId, long n, long maxStack)
+    static long SlotsFor(long count, long maxStack)
     {
-        if (n <= 0 || itemId <= 0) return;
+        if (count <= 0) return 0;
+        var s = maxStack > 0 ? maxStack : 9999L;
+        return (count + s - 1) / s;
+    }
+
+    static long CountNormalBagSlots(JsonObject p, JsonObject catalogItems, JsonObject expItemsCfg)
+    {
+        long total = 0;
+        foreach (var (k, v) in S.Items(p))
+        {
+            if (!int.TryParse(k, out var id) || id <= 0) continue;
+            var o = v as JsonObject;
+            var cnt = o != null ? J.Long(o["count"]) : J.Long(v);
+            if (cnt <= 0) continue;
+            if (o != null && J.Long(o["endTime"]) > 0) continue;
+            // ItemType == 0 are currencies (e.g. Shell Credit 2) and do not occupy normal bag slots.
+            if (catalogItems[k] is JsonObject ci && J.Long(ci["type"]) == 0) continue;
+            var maxStack = expItemsCfg[k] is JsonObject ei ? J.Long(ei["maxStackableNum"], 9999) : 9999L;
+            total += SlotsFor(cnt, maxStack);
+        }
+        return total;
+    }
+
+    /// <summary>
+    /// Adds exactly <paramref name="addCount"/> units to <paramref name="p"/> without silent truncation.
+    /// Returns false if adding would exceed <paramref name="maxCapacity"/> or int32 wire bounds.
+    /// </summary>
+    static bool TryAddBagExact(JsonObject p, long itemId, long addCount, long maxCapacity)
+    {
+        if (addCount <= 0 || itemId <= 0 || maxCapacity <= 0) return false;
+        var cap = Math.Min(maxCapacity, int.MaxValue);
         var items = S.Items(p);
         var key = itemId.ToString();
-        var cap = maxStack > 0 ? maxStack : 99999999L;
+        long cur = 0;
+        JsonObject? existingObj = null;
         if (items.TryGetPropertyValue(key, out var v) && v is not null)
         {
-            var cur = v is JsonObject o ? J.Long(o["count"]) : J.Long(v);
-            var nv = Math.Min(cap, cur + n);
-            if (v is JsonObject o2) o2["count"] = nv;
-            else items[key] = new JsonObject { ["count"] = nv, ["uniqId"] = Random.Shared.Next(100000, 999999), ["endTime"] = 0 };
+            existingObj = v as JsonObject;
+            cur = existingObj != null ? J.Long(existingObj["count"]) : J.Long(v);
         }
-        else
-        {
-            items[key] = new JsonObject { ["count"] = Math.Min(cap, n), ["uniqId"] = Random.Shared.Next(100000, 999999), ["endTime"] = 0 };
-        }
+        if (cur < 0 || addCount > cap - cur) return false;
+        var nv = cur + addCount;
+        if (existingObj != null) existingObj["count"] = nv;
+        else items[key] = new JsonObject { ["count"] = nv, ["uniqId"] = Random.Shared.Next(100000, 999999), ["endTime"] = 0 };
+        return S.BagCount(p, itemId) - cur == addCount;
     }
 
     static JsonArray RoleList(GameRuntime rt, JsonObject p)
@@ -328,23 +358,34 @@ public static class ProtocolV4Service
             if (requested.Count == 0 || rawGainExp <= 0) { Fail(ErrRoleItemListEmpty); return; }
 
             var sortedRefundItems = expItemsCfg
-                .Select(kv => (Id: int.Parse(kv.Key), BasicExp: J.Long(kv.Value?["basicExp"]), MaxStack: J.Long(kv.Value?["maxStackableNum"], 9999)))
+                .Select(kv => (
+                    Id: int.Parse(kv.Key),
+                    BasicExp: J.Long(kv.Value?["basicExp"]),
+                    MaxStack: Math.Max(1L, J.Long(kv.Value?["maxStackableNum"], 9999)),
+                    MaxCapacity: Math.Min((long)int.MaxValue, Math.Max(1L, J.Long(kv.Value?["maxCapacity"], 999999999)))
+                ))
                 .Where(x => x.BasicExp > 0)
                 .OrderByDescending(x => x.BasicExp)
                 .ToList();
+            if (sortedRefundItems.Count == 0) { Fail(ErrRoleConfigNotRight); return; }
+            var minBasicExp = sortedRefundItems[^1].BasicExp;
+            var bagSlotCapacity = Math.Max(1L, J.Long(growth["bagSlotCapacity"], 200));
 
             var outcome = rt.Store.TryUpdatePlayer(ctx.Session.PlayerId, working =>
             {
+                RoleUpResult Reject(int code, long lv = 0, long exp = 0) =>
+                    new(code, (int)lv, (int)exp, new JsonObject(), new JsonArray(), new JsonArray(), 0, 0, 0);
+
                 var role = S.Role(working, roleId);
                 if (role is null)
-                    return (false, new RoleUpResult(ErrRoleNotActive, 0, 0, new JsonObject(), new JsonArray(), new JsonArray()));
+                    return (false, Reject(ErrRoleNotActive));
 
                 var curLevel = Math.Max(1L, J.Long(role["level"], 1));
                 var curExp = Math.Max(0L, J.Long(role["exp"], 0));
                 var breach = Math.Max(0L, J.Long(role["breach"], 0));
 
                 if (rolesCfg[roleId.ToString()] is not JsonObject roleCfg)
-                    return (false, new RoleUpResult(ErrRoleNoConfig, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+                    return (false, Reject(ErrRoleNoConfig, curLevel, curExp));
 
                 var roleMaxLevel = J.Long(roleCfg["maxLevel"]);
                 var levelConsumeId = J.Long(roleCfg["levelConsumeId"]).ToString();
@@ -353,39 +394,39 @@ public static class ProtocolV4Service
                 if (breachCapsCfg[breachId] is not JsonObject breachMap
                     || breachMap[breach.ToString()] is null
                     || curvesCfg[levelConsumeId] is not JsonObject curve)
-                    return (false, new RoleUpResult(ErrRoleConfigNotRight, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+                    return (false, Reject(ErrRoleConfigNotRight, curLevel, curExp));
 
                 var breachCap = J.Long(breachMap[breach.ToString()]);
                 var effectiveCap = Math.Min(roleMaxLevel, breachCap);
                 if (effectiveCap <= 0)
-                    return (false, new RoleUpResult(ErrRoleConfigNotRight, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+                    return (false, Reject(ErrRoleConfigNotRight, curLevel, curExp));
 
                 if (curLevel >= effectiveCap)
-                    return (false, new RoleUpResult(ErrRoleLevelMax, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+                    return (false, Reject(ErrRoleLevelMax, curLevel, curExp));
 
                 long expNeededToCap = 0;
                 for (var lv = curLevel + 1; lv <= effectiveCap; lv++)
                 {
                     var req = J.Long(curve[lv.ToString()]);
                     if (req <= 0)
-                        return (false, new RoleUpResult(ErrRoleConfigNotRight, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+                        return (false, Reject(ErrRoleConfigNotRight, curLevel, curExp));
                     expNeededToCap += req;
                 }
                 expNeededToCap -= curExp;
                 if (expNeededToCap <= 0)
-                    return (false, new RoleUpResult(ErrRoleLevelMax, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+                    return (false, Reject(ErrRoleLevelMax, curLevel, curExp));
 
                 foreach (var (itemId, needCnt) in requested)
                 {
                     if (S.BagCount(working, itemId) < needCnt)
-                        return (false, new RoleUpResult(ErrRoleItemListNoEnough, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+                        return (false, Reject(ErrRoleItemListNoEnough, curLevel, curExp));
                 }
 
                 var effectiveExp = Math.Min(rawGainExp, expNeededToCap);
                 var overExp = rawGainExp - effectiveExp;
                 var shellCost = (effectiveExp * expConvCount + expConvDiv - 1) / expConvDiv;
                 if (shellCost > 0 && S.BagCount(working, shellCreditId) < shellCost)
-                    return (false, new RoleUpResult(ErrItemNotEnough, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+                    return (false, Reject(ErrItemNotEnough, curLevel, curExp));
 
                 var affectedItems = new SortedSet<int>();
                 foreach (var (itemId, needCnt) in requested)
@@ -418,21 +459,66 @@ public static class ProtocolV4Service
                     }
                 }
 
+                // Overflow EXP refund with real multi-stack + bag-slot capacity enforcement and zero silent truncation.
+                // Official 4.0 LIVE rule (Aki.Game.dll RoleModel::CalculateExpBackItem IL 0000..0066):
+                // greedy descending decomposition across RoleExpItem.BasicExp (20000->8000->3000->1000).
+                // If a denomination hits MaxCapcity or bag_size slot capacity, remaining EXP rolls down to smaller
+                // denominations; if refundable EXP (>= minBasicExp) still cannot fit, reject atomically (200108).
                 var refundMap = new JsonObject();
+                long refundedExp = 0;
+                long rem = overExp;
                 if (overExp > 0)
                 {
-                    long rem = overExp;
+                    var usedSlots = CountNormalBagSlots(working, catalogItems, expItemsCfg);
+                    var freeSlots = bagSlotCapacity - usedSlots;
+
                     foreach (var ri in sortedRefundItems)
                     {
-                        var backCnt = rem / ri.BasicExp;
-                        rem %= ri.BasicExp;
-                        if (backCnt > 0)
+                        var wantCnt = rem / ri.BasicExp;
+                        if (wantCnt <= 0) continue;
+
+                        var curCnt = S.BagCount(working, ri.Id);
+                        var capRoom = Math.Max(0L, ri.MaxCapacity - curCnt);
+                        var curSlots = SlotsFor(curCnt, ri.MaxStack);
+                        var partialRoom = curSlots * ri.MaxStack - curCnt;
+                        long extraSlotRoom = 0;
+                        if (freeSlots > 0)
                         {
-                            BagAddWithCap(working, ri.Id, backCnt, ri.MaxStack);
-                            refundMap[ri.Id.ToString()] = (int)Math.Min(backCnt, int.MaxValue);
-                            affectedItems.Add(ri.Id);
+                            // Overflow-safe multiplication bounded by capRoom.
+                            extraSlotRoom = freeSlots >= (capRoom / ri.MaxStack) + 1
+                                ? capRoom
+                                : freeSlots * ri.MaxStack;
                         }
+                        var slotRoom = partialRoom >= capRoom - extraSlotRoom ? capRoom : partialRoom + extraSlotRoom;
+                        var maxAddable = Math.Min(capRoom, slotRoom);
+                        var actualAdd = Math.Min(wantCnt, maxAddable);
+                        if (actualAdd <= 0) continue;
+
+                        var newSlots = SlotsFor(curCnt + actualAdd, ri.MaxStack);
+                        var slotsDelta = newSlots - curSlots;
+                        if (slotsDelta > Math.Max(0L, freeSlots))
+                            return (false, Reject(ErrPkgCapacityNotEnough, curLevel, curExp));
+
+                        if (!TryAddBagExact(working, ri.Id, actualAdd, ri.MaxCapacity))
+                            return (false, Reject(ErrPkgCapacityNotEnough, curLevel, curExp));
+
+                        freeSlots -= slotsDelta;
+                        refundMap[ri.Id.ToString()] = (int)actualAdd;
+                        rem -= actualAdd * ri.BasicExp;
+                        refundedExp += actualAdd * ri.BasicExp;
+                        affectedItems.Add(ri.Id);
                     }
+
+                    // Explicit integrity verification:
+                    // 1) Any unrefunded value >= minBasicExp (1000) means bag capacity/stack limits could not
+                    //    accommodate all refundable potions -> atomically reject the whole operation.
+                    if (rem >= minBasicExp)
+                        return (false, Reject(ErrPkgCapacityNotEnough, curLevel, curExp));
+
+                    // 2) Strict total EXP value conservation invariant:
+                    //    rawGainExp == effectiveExp + refundedExp + discardedSubUnitExp (0 <= rem < minBasicExp).
+                    if (rem < 0 || effectiveExp + refundedExp + rem != rawGainExp)
+                        return (false, Reject(ErrRoleExpInvalid, curLevel, curExp));
                 }
 
                 role["level"] = newLevel;
@@ -448,7 +534,7 @@ public static class ProtocolV4Service
                     else updatedItems.Add(new JsonObject { ["Id"] = aid, ["Count"] = (int)Math.Min(remain, int.MaxValue) });
                 }
 
-                return (true, new RoleUpResult(OK, (int)newLevel, (int)newExp, refundMap, updatedItems, removedItems));
+                return (true, new RoleUpResult(OK, (int)newLevel, (int)newExp, refundMap, updatedItems, removedItems, overExp, refundedExp, rem));
             }, out var res);
 
             if (outcome == PlayerMutateOutcome.NotFound) { Fail(NoAccount); return; }
@@ -464,6 +550,11 @@ public static class ProtocolV4Service
                 Log.Warn($"[v4][22518] rejected role level-up: player={ctx.Session.PlayerId} roleId={roleId} code={code}");
                 Fail(code, res?.Level ?? 0, res?.Exp ?? 0);
                 return;
+            }
+
+            if (res.DiscardedSubUnitExp > 0)
+            {
+                Log.Info($"[v4][22518] overflow sub-unit remainder discarded per Aki.Game.dll RoleModel::CalculateExpBackItem: player={ctx.Session.PlayerId} roleId={roleId} overExp={res.OverExp} refundedExp={res.RefundedExp} discardedSubUnitExp={res.DiscardedSubUnitExp} (< minBasicExp={minBasicExp})");
             }
 
             ctx.Respond(new JsonObject
@@ -482,5 +573,5 @@ public static class ProtocolV4Service
         });
     }
 
-    sealed record RoleUpResult(int Code, int Level, int Exp, JsonObject RefundMap, JsonArray UpdatedItems, JsonArray RemovedItems);
+    sealed record RoleUpResult(int Code, int Level, int Exp, JsonObject RefundMap, JsonArray UpdatedItems, JsonArray RemovedItems, long OverExp, long RefundedExp, long DiscardedSubUnitExp);
 }

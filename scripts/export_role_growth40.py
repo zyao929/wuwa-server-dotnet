@@ -105,6 +105,7 @@ def main() -> int:
             fid = fb_i32(blob, t, 4)
             if fid != row_id:
                 raise ValueError(f"iteminfo mismatch row_id={row_id} fb_id={fid}")
+            max_cap = fb_i32(blob, t, 38, 999999999)
             max_stack = fb_i32(blob, t, 40, 99999999)
             if fid == 2:
                 shell_credit_max_stack = max_stack
@@ -113,6 +114,7 @@ def main() -> int:
                     {
                         "itemType": fb_i32(blob, t, 6),
                         "mainTypeId": fb_i32(blob, t, 30),
+                        "maxCapacity": max_cap,
                         "maxStackableNum": max_stack,
                         "showUseButton": fb_bool(blob, t, 54, False),
                     }
@@ -136,12 +138,16 @@ def main() -> int:
             mlv = fb_i32(blob, t, 10)
             breach_caps.setdefault(bg, {})[blv] = mlv
 
-    # 4) db_common_param.db :: ExpConversionCount (cost in Shell Credit ItemId=2 per 1000 EXP)
+    # 4) db_common_param.db :: ExpConversionCount & bag_size
     with open_ro(common_db) as con:
         row = con.execute("SELECT BinData FROM commonparam WHERE KeyName = 'ExpConversionCount'").fetchone()
         if not row or len(row[0]) < 4:
             raise ValueError("ExpConversionCount not found in db_common_param.db")
         exp_conversion_count = struct.unpack_from("<i", row[0], 0)[0]
+        row_bag = con.execute("SELECT BinData FROM commonparam WHERE KeyName = 'bag_size'").fetchone()
+        if not row_bag or len(row_bag[0]) < 4:
+            raise ValueError("bag_size not found in db_common_param.db")
+        bag_slot_capacity = struct.unpack_from("<i", row_bag[0], 0)[0]
 
     out_obj = {
         "schema": "wuwa_4.0.role_growth.v1",
@@ -163,23 +169,24 @@ def main() -> int:
                 "origin": "official PC 4.0.0 pakchunk44-WindowsNoEditor.pak",
                 "sha256": sha256_file(item_db),
                 "bytes": item_db.stat().st_size,
-                "tables": ["iteminfo"],
+                "tables": ["iteminfo(MaxCapcity,MaxStackableNum,ShowUseButton)"],
             },
             "db_common_param.db": {
                 "origin": "official Android 4.0.1 APK pakchunk1-Android_ASTC.pak",
                 "sha256": sha256_file(common_db),
                 "bytes": common_db.stat().st_size,
-                "tables": ["commonparam(ExpConversionCount)"],
+                "tables": ["commonparam(ExpConversionCount,bag_size)"],
             },
             "client_il_formula_evidence": {
                 "assembly": "Aki.Game.dll (Android 4.0.11 pakchunk18-Android_ASTC_P.pak, sha256=2e91779af58e3d2a1a62c038cb86c1ec0e7582d2c76b7c5e7411eabfe63ef5a2)",
                 "role_level_up_rpc": "RoleController::SendPbUpLevelRoleRequest -> 22518 PbUpLevelRoleRequest / 23120 PbUpLevelRoleResponse + 20088 PbRoleExpNotify",
                 "shell_credit_formula": "RoleModel::GetMoneyToLevelUp: ceil(effectiveExp * ExpConversionCount / 1000.0)",
-                "overflow_refund_formula": "RoleModel::CalculateExpBackItem: greedy descending RoleExpItem.BasicExp decomposition",
+                "overflow_refund_formula": "RoleModel::CalculateExpBackItem (IL 0000..0066): greedy descending floor(overExp/BasicExp) & overExp%BasicExp; sub-unit remainder < minBasicExp (1000) cannot form any RoleExpItem and is explicitly discarded (cf. Lv1->20 total 33,300 mod 1000 = 300)",
             },
         },
         "shellCreditItemId": 2,
         "shellCreditMaxStack": shell_credit_max_stack,
+        "bagSlotCapacity": bag_slot_capacity,
         "expConversionCount": exp_conversion_count,
         "expConversionDivisor": 1000,
         "roleExpItems": role_exp_items,

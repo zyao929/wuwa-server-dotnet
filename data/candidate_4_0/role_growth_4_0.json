@@ -1,4 +1,5 @@
 {
+  "bagSlotCapacity": 200,
   "breachCaps": {
     "100900": {
       "0": 90
@@ -1035,6 +1036,7 @@
       "id": 43010001,
       "itemType": 1,
       "mainTypeId": 4,
+      "maxCapacity": 999999999,
       "maxStackableNum": 9999,
       "showUseButton": false
     },
@@ -1043,6 +1045,7 @@
       "id": 43010002,
       "itemType": 1,
       "mainTypeId": 4,
+      "maxCapacity": 999999999,
       "maxStackableNum": 9999,
       "showUseButton": false
     },
@@ -1051,6 +1054,7 @@
       "id": 43010003,
       "itemType": 1,
       "mainTypeId": 4,
+      "maxCapacity": 999999999,
       "maxStackableNum": 9999,
       "showUseButton": false
     },
@@ -1059,6 +1063,7 @@
       "id": 43010004,
       "itemType": 1,
       "mainTypeId": 4,
+      "maxCapacity": 999999999,
       "maxStackableNum": 9999,
       "showUseButton": false
     }
@@ -2254,7 +2259,7 @@
   "sources": {
     "client_il_formula_evidence": {
       "assembly": "Aki.Game.dll (Android 4.0.11 pakchunk18-Android_ASTC_P.pak, sha256=2e91779af58e3d2a1a62c038cb86c1ec0e7582d2c76b7c5e7411eabfe63ef5a2)",
-      "overflow_refund_formula": "RoleModel::CalculateExpBackItem: greedy descending RoleExpItem.BasicExp decomposition",
+      "overflow_refund_formula": "RoleModel::CalculateExpBackItem (IL 0000..0066): greedy descending floor(overExp/BasicExp) & overExp%BasicExp; sub-unit remainder < minBasicExp (1000) cannot form any RoleExpItem and is explicitly discarded (cf. Lv1->20 total 33,300 mod 1000 = 300)",
       "role_level_up_rpc": "RoleController::SendPbUpLevelRoleRequest -> 22518 PbUpLevelRoleRequest / 23120 PbUpLevelRoleResponse + 20088 PbRoleExpNotify",
       "shell_credit_formula": "RoleModel::GetMoneyToLevelUp: ceil(effectiveExp * ExpConversionCount / 1000.0)"
     },
@@ -2263,7 +2268,7 @@
       "origin": "official Android 4.0.1 APK pakchunk1-Android_ASTC.pak",
       "sha256": "87c5abcd27a6ed06438e00847103a97d15f93bc648c2def7cf4a5d2b628701ee",
       "tables": [
-        "commonparam(ExpConversionCount)"
+        "commonparam(ExpConversionCount,bag_size)"
       ]
     },
     "db_item.db": {
@@ -2271,7 +2276,7 @@
       "origin": "official PC 4.0.0 pakchunk44-WindowsNoEditor.pak",
       "sha256": "341668a477805cf83e661b3ffb02eb43db3a46d20c7a940c0c2ba0c191769d15",
       "tables": [
-        "iteminfo"
+        "iteminfo(MaxCapcity,MaxStackableNum,ShowUseButton)"
       ]
     },
     "db_role.db": {

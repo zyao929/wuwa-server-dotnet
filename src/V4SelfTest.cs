@@ -206,6 +206,7 @@ public static class V4SelfTest
         try { Directory.Delete(temp, true); } catch { }
         RunAtomicCreateTests();
         RunRoleExpUseTests();
+        RunRoleExpRefundRemediationTests();
         Console.WriteLine($"[v4-selftest] {(_fail == 0 ? "PASS" : "FAIL")} passed={_ok} failed={_fail}");
         return _fail == 0 ? 0 : 1;
     }
@@ -483,14 +484,15 @@ public static class V4SelfTest
                 && HasItem(bagAfter.Wire, "NormalItemList", 2, 8345),
                 "R4-03 #9 restart preserves role Lv20(0), refunded potions, and credits 8345 identically");
 
-            // 9) Breakthrough breach=1 unlocks cap to Lv40; Lv20(0) + 1x43010003(8000) -> Lv21(3700), credits 8345 - 2800 = 5545.
+            // 9) Boundary-only fixture (NOT playable breakthrough; 4.0 PbOverRoleRequest is unimplemented):
+            // Directly sets breach=1 in save JSON solely to verify Lv20->40 curve cap gating.
             var pR = rtRestart.Store.Get(pidA)!;
             S.Role(pR, 1402)!["breach"] = 1;
             rtRestart.Store.Save(pR);
             var upAfterBreach = Call(rtRestart, sRestart, 22518, RoleUpReq(1402, (43010003, 1)));
             Check(Num(upAfterBreach.Wire, "Code") == 0 && Num(upAfterBreach.Wire, "Level") == 21 && Num(upAfterBreach.Wire, "Exp") == 3700
                 && S.BagCount(pR, 43010003) == 5 && S.BagCount(pR, 2) == 5545,
-                "R4-03 #5c breach=1 unlocks Lv20->40: +8000 EXP -> Lv21(3700), credits 8345->5545");
+                "R4-03 #5c [boundary fixture breach=1] Lv20->40 cap gate: +8000 EXP -> Lv21(3700), credits 8345->5545");
 
             // Insufficient Shell Credits (need 7000 for 20000 EXP, have 5545) -> ErrItemNotEnough=200099, zero mutation.
             var beforeNoCredits = File.ReadAllText(savePathA);
@@ -498,7 +500,7 @@ public static class V4SelfTest
             Check(Num(noCreds.Wire, "Code") == 200099 && noCreds.Pushes.Count == 0 && File.ReadAllText(savePathA) == beforeNoCredits,
                 "R4-03 #5d insufficient Shell Credits rejected (ErrItemNotEnough=200099) with zero mutation");
 
-            // Max level (breach=6, Lv90): rejected with ErrRoleLevelMax=200015, zero mutation.
+            // Boundary-only fixture (breach=6, Lv90): rejected with ErrRoleLevelMax=200015, zero mutation.
             S.Role(pR, 1402)!["breach"] = 6;
             S.Role(pR, 1402)!["level"] = 90;
             S.Role(pR, 1402)!["exp"] = 0;
@@ -506,7 +508,7 @@ public static class V4SelfTest
             var beforeMax = File.ReadAllText(savePathA);
             var atMax = Call(rtRestart, sRestart, 22518, RoleUpReq(1402, (43010001, 1)));
             Check(Num(atMax.Wire, "Code") == 200015 && atMax.Pushes.Count == 0 && File.ReadAllText(savePathA) == beforeMax,
-                "R4-03 #5e max level Lv90 (breach=6) rejects EXP use (ErrRoleLevelMax=200015) with zero mutation");
+                "R4-03 #5e [boundary fixture breach=6] max level Lv90 rejects EXP use (ErrRoleLevelMax=200015) with zero mutation");
         });
 
         // R4-03 #8: SaveCommitFault (after temp file write, before atomic rename) must keep memory & disk untouched and clean temp files.
@@ -526,6 +528,7 @@ public static class V4SelfTest
             var res = Call(rt, s, 22518, RoleUpReq(1402, (43010001, 1)));
             rt.Store.SaveCommitFault = null;
             Check(Num(res.Wire, "Code") == 2600148 && res.Pushes.Count == 0
+                && ((res.Wire["ItemMap"] as JsonObject)?.Count ?? 0) == 0
                 && S.BagCount(p, 43010001) == 1 && S.BagCount(p, 2) == 20000
                 && J.Long(S.Role(p, 1402)!["level"], 1) == 1 && J.Long(S.Role(p, 1402)!["exp"]) == 0
                 && File.ReadAllText(savePath) == beforeDisk && J.ToJson(p, true) == beforeDisk && TempCount(dir) == 0,
@@ -559,13 +562,424 @@ public static class V4SelfTest
             var losers = results.Where(r => Num(r.Wire, "Code") == 200030).ToList();
             var disk = J.ReadObjFile(savePath);
             Check(winners.Count == 1 && losers.Count == 7
+                && ((winners[0].Wire["ItemMap"] as JsonObject)?.Count ?? 0) == 0
+                && losers.All(r => r.Pushes.Count == 0 && ((r.Wire["ItemMap"] as JsonObject)?.Count ?? 0) == 0)
                 && HasPushRemoved(winners[0], 43010001)
                 && S.BagCount(p, 43010001) == 0 && S.BagCount(p, 2) == 19650
                 && J.Long(S.Role(p, 1402)!["level"], 1) == 3 && J.Long(S.Role(p, 1402)!["exp"]) == 200
                 && S.BagCount(disk, 43010001) == 0 && S.BagCount(disk, 2) == 19650
                 && J.Long(S.Role(disk, 1402)!["level"], 1) == 3 && J.Long(S.Role(disk, 1402)!["exp"]) == 200
                 && J.ToJson(p, true) == File.ReadAllText(savePath),
-                "R4-03 #7 8-way concurrent race on 1x43010001: exactly 1 succeeds (with 19931 remove push), 7 fail (200030), zero double-spend");
+                "R4-03 #7 8-way concurrent race on 1x43010001: 1 succeeds (19931 remove, empty ItemMap), 7 fail (200030), disk+mem identical");
+        });
+    }
+
+    static void SetBagCount(JsonObject p, int itemId, long count)
+    {
+        var items = S.Items(p);
+        var key = itemId.ToString();
+        if (count <= 0) { items.Remove(key); return; }
+        if (items[key] is JsonObject o) o["count"] = count;
+        else items[key] = new JsonObject { ["count"] = count, ["uniqId"] = Random.Shared.Next(100000, 999999), ["endTime"] = 0 };
+    }
+
+    static readonly (int Id, long BasicExp)[] RoleExpTiers =
+    {
+        (43010004, 20000),
+        (43010003, 8000),
+        (43010002, 3000),
+        (43010001, 1000),
+    };
+
+    static bool VerifyRefundParityAndConservation(
+        JsonObject beforeDisk, JsonObject afterDisk, JsonObject afterLive, string savePath,
+        JsonObject itemMap, Dictionary<int, long> spent,
+        long expectedRefundedExp, long expectedCreditsAfter, long expectedLv, long expectedExp)
+    {
+        // 1) ItemMap must contain only positive counts of valid Role EXP item IDs.
+        var validIds = new HashSet<string> { "43010001", "43010002", "43010003", "43010004" };
+        foreach (var (k, v) in itemMap)
+            if (!validIds.Contains(k) || J.Long(v) <= 0) return false;
+
+        // 2) For every EXP denomination, persisted disk & live count MUST equal: before - spent + ItemMap[id].
+        long totalRefundedExp = 0;
+        foreach (var (id, basicExp) in RoleExpTiers)
+        {
+            var before = S.BagCount(beforeDisk, id);
+            var used = spent.GetValueOrDefault(id);
+            var refunded = Num(itemMap, id.ToString());
+            var expectedAfter = before - used + refunded;
+            if (S.BagCount(afterDisk, id) != expectedAfter || S.BagCount(afterLive, id) != expectedAfter)
+                return false;
+            totalRefundedExp += refunded * basicExp;
+        }
+        if (totalRefundedExp != expectedRefundedExp) return false;
+
+        // 3) Role level/exp, Shell Credits, and exact memory==disk JSON equality.
+        var rDisk = S.Role(afterDisk, 1402);
+        var rLive = S.Role(afterLive, 1402);
+        if (rDisk is null || rLive is null) return false;
+        if (J.Long(rDisk["level"], 1) != expectedLv || J.Long(rDisk["exp"]) != expectedExp) return false;
+        if (J.Long(rLive["level"], 1) != expectedLv || J.Long(rLive["exp"]) != expectedExp) return false;
+        if (S.BagCount(afterDisk, 2) != expectedCreditsAfter || S.BagCount(afterLive, 2) != expectedCreditsAfter) return false;
+        return J.ToJson(afterLive, true) == File.ReadAllText(savePath);
+    }
+
+    static List<int> PickFillerNormalCatalogIds(int count)
+    {
+        var catalog = J.ReadObjFile(Path.Combine(Paths.DataDir, "candidate_4_0", "runtime_catalog.json"));
+        var items = catalog["items"] as JsonObject ?? new JsonObject();
+        var excluded = new HashSet<int> { 2, 50001, 50002, 50003, 43010001, 43010002, 43010003, 43010004 };
+        var res = new List<int>(count);
+        foreach (var (k, v) in items)
+        {
+            if (res.Count >= count) break;
+            if (!int.TryParse(k, out var id) || excluded.Contains(id)) continue;
+            if (v is JsonObject o && J.Long(o["type"]) == 0) continue; // skip currencies
+            res.Add(id);
+        }
+        return res;
+    }
+
+    static (Session S, long Pid, JsonObject Player, string SavePath) NewV4Player(GameRuntime rt, string dir, string acc, string name)
+    {
+        var tok = rt.Tokens.Issue(acc);
+        var s = new Session();
+        Call(rt, s, 103, new JsonObject { ["Token"] = tok });
+        var pid = Num(Call(rt, s, 101, new JsonObject { ["Sex"] = 1, ["Name"] = name }).Wire, "PlayerId");
+        Call(rt, s, 105, new JsonObject());
+        var p = rt.Store.Get(pid)!;
+        return (s, pid, p, Path.Combine(dir, pid + ".json"));
+    }
+
+    /// <summary>
+    /// R4-03 Independent Audit Remediation Suite:
+    /// Verifies exact ItemMap == persisted bag delta parity, MaxCapcity &amp; MaxStackableNum enforcement,
+    /// multi-slot spill, bag_size=200 capacity rejection atomicity, sub-1000 remainder rule,
+    /// multi-denomination exact conservation (rem==0), and SaveCommitFault rollback on refund-producing upgrades.
+    /// </summary>
+    static void RunRoleExpRefundRemediationTests()
+    {
+        var fillerIds = PickFillerNormalCatalogIds(196);
+        Check(fillerIds.Count == 196, "R4-03-REM fixture loaded 196 distinct non-currency normal catalog items");
+
+        // Case 1a: Refund target 43010004 at MaxCapcity=999999999 (0 room) -> rolls down 20000 EXP cleanly into 43010003/02/01.
+        WithFreshRuntime("r4_03_rem_1a_maxcap_full", (dir, rt) =>
+        {
+            var (s, _, p, savePath) = NewV4Player(rt, dir, "rem-1a", "RemMaxCapA");
+            S.Role(p, 1402)!["level"] = 19; S.Role(p, 1402)!["exp"] = 900; S.Role(p, 1402)!["breach"] = 0; // need 3000 -> Lv20, credits=1050
+            SetBagCount(p, 43010004, 999999999);
+            SetBagCount(p, 43010003, 5);
+            SetBagCount(p, 43010002, 5);
+            SetBagCount(p, 43010001, 5);
+            rt.Store.Save(p);
+            var beforeDisk = J.ReadObjFile(savePath);
+
+            // Feed 2x43010003(16000) + 1x43010002(3000) + 4x43010001(4000) = 23000 -> effective=3000, over=20000.
+            // 43010004 is full -> rolls down to 2x43010003 + 1x43010002 + 1x43010001 = 20000, rem=0.
+            var res = Call(rt, s, 22518, RoleUpReq(1402, (43010003, 2), (43010002, 1), (43010001, 4)));
+            var itemMap = res.Wire["ItemMap"] as JsonObject ?? new JsonObject();
+            var afterDisk = J.ReadObjFile(savePath);
+            var spent = new Dictionary<int, long> { [43010003] = 2, [43010002] = 1, [43010001] = 4 };
+            Check(Num(res.Wire, "Code") == 0 && Num(res.Wire, "Level") == 20 && Num(res.Wire, "Exp") == 0
+                && !itemMap.ContainsKey("43010004")
+                && Num(itemMap, "43010003") == 2 && Num(itemMap, "43010002") == 1 && Num(itemMap, "43010001") == 1
+                && VerifyRefundParityAndConservation(beforeDisk, afterDisk, p, savePath, itemMap, spent, 20000, 18950, 20, 0),
+                "R4-03-REM #1a target 43010004 at MaxCapcity=999999999: omitted from ItemMap, rolls down 20000 EXP with 1-to-1 disk parity");
+        });
+
+        // Case 1b: Refund target 43010004 at MaxCapcity-1 (999999998, only 1 room) with overExp=40000 (wants 2x43010004).
+        // Must refund EXACTLY 1x43010004 (never claim 2!) and roll down remaining 20000 into 43010003/02/01.
+        WithFreshRuntime("r4_03_rem_1b_maxcap_partial", (dir, rt) =>
+        {
+            var (s, _, p, savePath) = NewV4Player(rt, dir, "rem-1b", "RemMaxCapB");
+            S.Role(p, 1402)!["level"] = 19; S.Role(p, 1402)!["exp"] = 900; S.Role(p, 1402)!["breach"] = 0; // need 3000, credits=1050
+            SetBagCount(p, 43010004, 999999998);
+            SetBagCount(p, 43010003, 10);
+            SetBagCount(p, 43010002, 5);
+            SetBagCount(p, 43010001, 5);
+            rt.Store.Save(p);
+            var beforeDisk = J.ReadObjFile(savePath);
+
+            // Feed 5x43010003(40000) + 1x43010002(3000) = 43000 -> effective=3000, over=40000.
+            var res = Call(rt, s, 22518, RoleUpReq(1402, (43010003, 5), (43010002, 1)));
+            var itemMap = res.Wire["ItemMap"] as JsonObject ?? new JsonObject();
+            var afterDisk = J.ReadObjFile(savePath);
+            var spent = new Dictionary<int, long> { [43010003] = 5, [43010002] = 1 };
+            Check(Num(res.Wire, "Code") == 0 && Num(res.Wire, "Level") == 20 && Num(res.Wire, "Exp") == 0
+                && Num(itemMap, "43010004") == 1 && Num(itemMap, "43010003") == 2 && Num(itemMap, "43010002") == 1 && Num(itemMap, "43010001") == 1
+                && S.BagCount(afterDisk, 43010004) == 999999999
+                && VerifyRefundParityAndConservation(beforeDisk, afterDisk, p, savePath, itemMap, spent, 40000, 18950, 20, 0),
+                "R4-03-REM #1b target 43010004 at 999999998: ItemMap reports exact 1 (not 2), rolls down 20000 EXP, disk+mem 100% conserved");
+        });
+
+        // Case 1c: Target stack 43010004 at MaxStackableNum=9999 with bag_size=200/200 full (0 free slots) ->
+        // cannot open a 2nd stack for 43010004, so rolls down into existing partial stacks of 43010003/02/01 (slotsDelta=0).
+        WithFreshRuntime("r4_03_rem_1c_stack_cap_full_bag", (dir, rt) =>
+        {
+            var (s, _, p, savePath) = NewV4Player(rt, dir, "rem-1c", "RemStackCap");
+            S.Role(p, 1402)!["level"] = 19; S.Role(p, 1402)!["exp"] = 900; S.Role(p, 1402)!["breach"] = 0; // need 3000, credits=1050
+            // 3 starter normal items (50001/50002/50003) + 4 EXP items + 193 filler items = 200/200 normal slots.
+            for (var i = 0; i < 193; i++) SetBagCount(p, fillerIds[i], 1);
+            SetBagCount(p, 43010004, 9999); // full single stack, partialRoom=0
+            SetBagCount(p, 43010003, 5);    // existing partial stack
+            SetBagCount(p, 43010002, 5);    // existing partial stack
+            SetBagCount(p, 43010001, 5);    // existing partial stack
+            rt.Store.Save(p);
+            var beforeDisk = J.ReadObjFile(savePath);
+
+            // Feed 4x43010003(32000): 43010003 drops 5->1 (still 1 slot -> 200/200 used), overExp=29000.
+            // 43010004 cannot add (stack 9999 full & freeSlots=0) -> rolls down to 3x43010003 + 1x43010002 + 2x43010001 = 29000.
+            var res = Call(rt, s, 22518, RoleUpReq(1402, (43010003, 4)));
+            var itemMap = res.Wire["ItemMap"] as JsonObject ?? new JsonObject();
+            var afterDisk = J.ReadObjFile(savePath);
+            var spent = new Dictionary<int, long> { [43010003] = 4 };
+            Check(Num(res.Wire, "Code") == 0 && Num(res.Wire, "Level") == 20 && Num(res.Wire, "Exp") == 0
+                && !itemMap.ContainsKey("43010004")
+                && Num(itemMap, "43010003") == 3 && Num(itemMap, "43010002") == 1 && Num(itemMap, "43010001") == 2
+                && S.BagCount(afterDisk, 43010004) == 9999
+                && VerifyRefundParityAndConservation(beforeDisk, afterDisk, p, savePath, itemMap, spent, 29000, 18950, 20, 0),
+                "R4-03-REM #1c stack at MaxStackableNum=9999 with 200/200 slots full: rolls down 29000 EXP into existing partial stacks");
+        });
+
+        // Case 2: Multi-stack / multi-slot spill across MaxStackableNum=9999 (9998+2=10000 and 9999+2=10001) + restart persistence.
+        WithFreshRuntime("r4_03_rem_2_multistack", (dir, rt) =>
+        {
+            // 2a: 43010003 = 9998 (partialRoom=1) + 2 refund -> 10000 (crosses 9999 into 2nd slot) + 1x43010001 (new slot).
+            var (sA, _, pA, savePathA) = NewV4Player(rt, dir, "rem-2a", "RemMultiA");
+            S.Role(pA, 1402)!["level"] = 19; S.Role(pA, 1402)!["exp"] = 900; S.Role(pA, 1402)!["breach"] = 0;
+            SetBagCount(pA, 43010004, 2);
+            SetBagCount(pA, 43010003, 9998);
+            rt.Store.Save(pA);
+            var beforeA = J.ReadObjFile(savePathA);
+
+            var resA = Call(rt, sA, 22518, RoleUpReq(1402, (43010004, 1))); // overExp=17000 -> 2x43010003 + 1x43010001
+            var mapA = resA.Wire["ItemMap"] as JsonObject ?? new JsonObject();
+            var pushA = resA.Pushes.FirstOrDefault(x => x.Id == 24142).Body ?? new JsonObject();
+            var afterA = J.ReadObjFile(savePathA);
+            var spentA = new Dictionary<int, long> { [43010004] = 1 };
+            Check(Num(resA.Wire, "Code") == 0
+                && Num(mapA, "43010003") == 2 && Num(mapA, "43010001") == 1 && mapA.Count == 2
+                && HasItem(pushA, "NormalItemList", 43010003, 10000) && HasItem(pushA, "NormalItemList", 43010001, 1)
+                && VerifyRefundParityAndConservation(beforeA, afterA, pA, savePathA, mapA, spentA, 17000, 18950, 20, 0),
+                "R4-03-REM #2a multi-stack boundary cross 9998+2=10000 (2 slots) + 43010001=1: ItemMap, 24142 push, and disk exact");
+
+            // 2b: 43010003 = 9999 (full stack, partialRoom=0) + 2 refund -> 10001 (allocates 2nd stack) + restart read-back.
+            var (sB, _, pB, savePathB) = NewV4Player(rt, dir, "rem-2b", "RemMultiB");
+            S.Role(pB, 1402)!["level"] = 19; S.Role(pB, 1402)!["exp"] = 900; S.Role(pB, 1402)!["breach"] = 0;
+            SetBagCount(pB, 43010004, 2);
+            SetBagCount(pB, 43010003, 9999);
+            rt.Store.Save(pB);
+            var beforeB = J.ReadObjFile(savePathB);
+
+            var resB = Call(rt, sB, 22518, RoleUpReq(1402, (43010004, 1)));
+            var mapB = resB.Wire["ItemMap"] as JsonObject ?? new JsonObject();
+            var pushB = resB.Pushes.FirstOrDefault(x => x.Id == 24142).Body ?? new JsonObject();
+            var afterB = J.ReadObjFile(savePathB);
+            var spentB = new Dictionary<int, long> { [43010004] = 1 };
+            Check(Num(resB.Wire, "Code") == 0
+                && Num(mapB, "43010003") == 2 && Num(mapB, "43010001") == 1 && mapB.Count == 2
+                && HasItem(pushB, "NormalItemList", 43010003, 10001) && HasItem(pushB, "NormalItemList", 43010001, 1)
+                && VerifyRefundParityAndConservation(beforeB, afterB, pB, savePathB, mapB, spentB, 17000, 18950, 20, 0),
+                "R4-03-REM #2b full stack 9999+2=10001 spills to 2nd stack + 43010001=1: ItemMap, 24142 push, and disk exact");
+
+            // Fresh GameRuntime restart verifies multi-stack 10000 and 10001 persist across process restart.
+            var rtRe = new GameRuntime();
+            var sReA = new Session();
+            Call(rtRe, sReA, 103, new JsonObject { ["Token"] = rtRe.Tokens.Issue("rem-2a") });
+            Call(rtRe, sReA, 105, new JsonObject());
+            var bagReA = Call(rtRe, sReA, 18882, new JsonObject());
+            var sReB = new Session();
+            Call(rtRe, sReB, 103, new JsonObject { ["Token"] = rtRe.Tokens.Issue("rem-2b") });
+            Call(rtRe, sReB, 105, new JsonObject());
+            var bagReB = Call(rtRe, sReB, 18882, new JsonObject());
+            Check(HasItem(bagReA.Wire, "NormalItemList", 43010003, 10000) && HasItem(bagReA.Wire, "NormalItemList", 43010001, 1)
+                && HasItem(bagReB.Wire, "NormalItemList", 43010003, 10001) && HasItem(bagReB.Wire, "NormalItemList", 43010001, 1),
+                "R4-03-REM #2c restart preserves multi-stack counts 10000 and 10001 identically via 18882");
+        });
+
+        // Case 3: Insufficient bag space -> atomic ErrPkgCapacityNotEnough=200108, zero partial consume / upgrade / refund.
+        WithFreshRuntime("r4_03_rem_3_bag_full", (dir, rt) =>
+        {
+            // 3a: 200/200 slots full (0 free slots); overExp=17000 needs new slots for 43010003 & 43010001 -> atomic reject 200108.
+            var (sA, _, pA, savePathA) = NewV4Player(rt, dir, "rem-3a", "RemBagFullA");
+            S.Role(pA, 1402)!["level"] = 19; S.Role(pA, 1402)!["exp"] = 900; S.Role(pA, 1402)!["breach"] = 0;
+            // 3 starter normal items + 196 filler items + 1 slot for 43010004 (count=2) = 200/200 slots.
+            for (var i = 0; i < 196; i++) SetBagCount(pA, fillerIds[i], 1);
+            SetBagCount(pA, 43010004, 2);
+            rt.Store.Save(pA);
+            var beforeRawA = File.ReadAllText(savePathA);
+
+            var resA = Call(rt, sA, 22518, RoleUpReq(1402, (43010004, 1)));
+            var diskA = J.ReadObjFile(savePathA);
+            Check(Num(resA.Wire, "Code") == 200108 && resA.Pushes.Count == 0
+                && ((resA.Wire["ItemMap"] as JsonObject)?.Count ?? 0) == 0
+                && J.Long(S.Role(diskA, 1402)!["level"], 1) == 19 && J.Long(S.Role(diskA, 1402)!["exp"]) == 900
+                && S.BagCount(diskA, 43010004) == 2 && S.BagCount(diskA, 43010003) == 0 && S.BagCount(diskA, 43010001) == 0
+                && S.BagCount(diskA, 2) == 20000
+                && File.ReadAllText(savePathA) == beforeRawA && J.ToJson(pA, true) == beforeRawA,
+                "R4-03-REM #3a bag 200/200 full rejects with ErrPkgCapacityNotEnough=200108, zero partial consume/level-up/refund");
+
+            // 3b: 199/200 slots (1 free slot): 2x43010003 fits first slot, but remaining 1x43010001 needs 2nd slot ->
+            // entire transaction MUST roll back atomically (no partial 43010003=2 left behind!).
+            var (sB, _, pB, savePathB) = NewV4Player(rt, dir, "rem-3b", "RemBagFullB");
+            S.Role(pB, 1402)!["level"] = 19; S.Role(pB, 1402)!["exp"] = 900; S.Role(pB, 1402)!["breach"] = 0;
+            for (var i = 0; i < 195; i++) SetBagCount(pB, fillerIds[i], 1); // 3 + 195 + 1 = 199/200 slots
+            SetBagCount(pB, 43010004, 2);
+            rt.Store.Save(pB);
+            var beforeRawB = File.ReadAllText(savePathB);
+
+            var resB = Call(rt, sB, 22518, RoleUpReq(1402, (43010004, 1)));
+            var diskB = J.ReadObjFile(savePathB);
+            Check(Num(resB.Wire, "Code") == 200108 && resB.Pushes.Count == 0
+                && ((resB.Wire["ItemMap"] as JsonObject)?.Count ?? 0) == 0
+                && J.Long(S.Role(diskB, 1402)!["level"], 1) == 19 && J.Long(S.Role(diskB, 1402)!["exp"]) == 900
+                && S.BagCount(diskB, 43010004) == 2 && S.BagCount(diskB, 43010003) == 0 && S.BagCount(diskB, 43010001) == 0
+                && S.BagCount(diskB, 2) == 20000
+                && File.ReadAllText(savePathB) == beforeRawB && J.ToJson(pB, true) == beforeRawB,
+                "R4-03-REM #3b bag 199/200 (fits 1st refund tier, fails 2nd): atomic rollback 200108, zero partial refund/consume");
+
+            // 3c: All 4 denominations at MaxCapcity=999999999 -> overExp=17000 cannot fit any denomination -> atomic reject 200108.
+            var (sC, _, pC, savePathC) = NewV4Player(rt, dir, "rem-3c", "RemBagFullC");
+            S.Role(pC, 1402)!["level"] = 19; S.Role(pC, 1402)!["exp"] = 900; S.Role(pC, 1402)!["breach"] = 0;
+            SetBagCount(pC, 43010004, 999999999);
+            SetBagCount(pC, 43010003, 999999999);
+            SetBagCount(pC, 43010002, 999999999);
+            SetBagCount(pC, 43010001, 999999999);
+            rt.Store.Save(pC);
+            var beforeRawC = File.ReadAllText(savePathC);
+
+            var resC = Call(rt, sC, 22518, RoleUpReq(1402, (43010004, 1)));
+            var diskC = J.ReadObjFile(savePathC);
+            Check(Num(resC.Wire, "Code") == 200108 && resC.Pushes.Count == 0
+                && ((resC.Wire["ItemMap"] as JsonObject)?.Count ?? 0) == 0
+                && J.Long(S.Role(diskC, 1402)!["level"], 1) == 19 && J.Long(S.Role(diskC, 1402)!["exp"]) == 900
+                && S.BagCount(diskC, 43010004) == 999999999 && S.BagCount(diskC, 43010003) == 999999999
+                && S.BagCount(diskC, 43010002) == 999999999 && S.BagCount(diskC, 43010001) == 999999999
+                && S.BagCount(diskC, 2) == 20000
+                && File.ReadAllText(savePathC) == beforeRawC && J.ToJson(pC, true) == beforeRawC,
+                "R4-03-REM #3c all 4 EXP tiers at MaxCapcity=999999999: atomic reject 200108, zero state mutation");
+        });
+
+        // Case 4: Non-zero sub-unit remainder (0 < rem < 1000) per Aki.Game.dll RoleModel::CalculateExpBackItem:
+        // Explicitly verifies rawGainExp == effectiveExp + refundedExp + rem (0 < rem < 1000) with exact persisted parity.
+        WithFreshRuntime("r4_03_rem_4_subunit_rem", (dir, rt) =>
+        {
+            // 4a: Pure sub-unit overflow: Lv19(600) needs 3300 EXP (credits=ceil(3300*350/1000)=1155); feed 4x43010001(4000) ->
+            // effective=3300, over=700 (< 1000), ItemMap={}, rem=700, 4000 == 3300 + 0 + 700.
+            var (sA, _, pA, savePathA) = NewV4Player(rt, dir, "rem-4a", "RemSubUnitA");
+            S.Role(pA, 1402)!["level"] = 19; S.Role(pA, 1402)!["exp"] = 600; S.Role(pA, 1402)!["breach"] = 0;
+            SetBagCount(pA, 43010001, 5);
+            rt.Store.Save(pA);
+            var beforeA = J.ReadObjFile(savePathA);
+
+            var resA = Call(rt, sA, 22518, RoleUpReq(1402, (43010001, 4)));
+            var mapA = resA.Wire["ItemMap"] as JsonObject ?? new JsonObject();
+            var afterA = J.ReadObjFile(savePathA);
+            var spentA = new Dictionary<int, long> { [43010001] = 4 };
+            Check(Num(resA.Wire, "Code") == 0 && mapA.Count == 0
+                && (4000L == 3300L + 0L + 700L)
+                && VerifyRefundParityAndConservation(beforeA, afterA, pA, savePathA, mapA, spentA, 0, 18845, 20, 0),
+                "R4-03-REM #4a pure sub-unit overflow 700 (<1000): ItemMap={}, credits 20000->18845, conservation 4000=3300+0+700");
+
+            // 4b: Mixed overflow: Lv10(1000) needs 25300 EXP (credits=8855); feed 3x43010004(60000) ->
+            // over=34700 -> refunded=34000 (1x43010004+1x43010003+2x43010002), rem=700, 60000 == 25300 + 34000 + 700.
+            var (sB, _, pB, savePathB) = NewV4Player(rt, dir, "rem-4b", "RemSubUnitB");
+            S.Role(pB, 1402)!["level"] = 10; S.Role(pB, 1402)!["exp"] = 1000; S.Role(pB, 1402)!["breach"] = 0;
+            SetBagCount(pB, 43010004, 3);
+            rt.Store.Save(pB);
+            var beforeB = J.ReadObjFile(savePathB);
+
+            var resB = Call(rt, sB, 22518, RoleUpReq(1402, (43010004, 3)));
+            var mapB = resB.Wire["ItemMap"] as JsonObject ?? new JsonObject();
+            var afterB = J.ReadObjFile(savePathB);
+            var spentB = new Dictionary<int, long> { [43010004] = 3 };
+            Check(Num(resB.Wire, "Code") == 0 && mapB.Count == 3
+                && Num(mapB, "43010004") == 1 && Num(mapB, "43010003") == 1 && Num(mapB, "43010002") == 2
+                && (60000L == 25300L + 34000L + 700L)
+                && VerifyRefundParityAndConservation(beforeB, afterB, pB, savePathB, mapB, spentB, 34000, 11145, 20, 0),
+                "R4-03-REM #4b mixed overflow 34700: refunds 34000 (exact disk parity), explicit sub-unit rem=700, 60000=25300+34000+700");
+        });
+
+        // Case 5: Multi-denomination combination covering ALL 4 refund tiers with exact rem == 0 (100% value conservation) + restart.
+        WithFreshRuntime("r4_03_rem_5_multidenom_exact", (dir, rt) =>
+        {
+            var (s, _, p, savePath) = NewV4Player(rt, dir, "rem-5", "RemMultiD");
+            S.Role(p, 1402)!["level"] = 19; S.Role(p, 1402)!["exp"] = 900; S.Role(p, 1402)!["breach"] = 0; // need 3000, credits=1050
+            SetBagCount(p, 43010004, 2);
+            SetBagCount(p, 43010003, 3);
+            SetBagCount(p, 43010002, 4);
+            SetBagCount(p, 43010001, 5);
+            rt.Store.Save(p);
+            var beforeDisk = J.ReadObjFile(savePath);
+
+            // Feed 1x43010004(20000)+1x43010003(8000)+2x43010002(6000)+1x43010001(1000)=35000 -> effective=3000, over=32000.
+            // Expected refund = 1x43010004(20000) + 1x43010003(8000) + 1x43010002(3000) + 1x43010001(1000) = 32000 (rem == 0).
+            var res = Call(rt, s, 22518, RoleUpReq(1402, (43010004, 1), (43010003, 1), (43010002, 2), (43010001, 1)));
+            var itemMap = res.Wire["ItemMap"] as JsonObject ?? new JsonObject();
+            var expPush = res.Pushes.FirstOrDefault(x => x.Id == 20088).Body ?? new JsonObject();
+            var bagPush = res.Pushes.FirstOrDefault(x => x.Id == 24142).Body ?? new JsonObject();
+            var afterDisk = J.ReadObjFile(savePath);
+            var spent = new Dictionary<int, long> { [43010004] = 1, [43010003] = 1, [43010002] = 2, [43010001] = 1 };
+            Check(Num(res.Wire, "Code") == 0 && itemMap.Count == 4
+                && Num(itemMap, "43010004") == 1 && Num(itemMap, "43010003") == 1 && Num(itemMap, "43010002") == 1 && Num(itemMap, "43010001") == 1
+                && Num(expPush, "Level") == 20 && Num(expPush, "Exp") == 0
+                && HasItem(bagPush, "NormalItemList", 43010004, 2) && HasItem(bagPush, "NormalItemList", 43010003, 3)
+                && HasItem(bagPush, "NormalItemList", 43010002, 3) && HasItem(bagPush, "NormalItemList", 43010001, 5)
+                && HasItem(bagPush, "NormalItemList", 2, 18950)
+                && VerifyRefundParityAndConservation(beforeDisk, afterDisk, p, savePath, itemMap, spent, 32000, 18950, 20, 0),
+                "R4-03-REM #5 4-tier multi-denomination refund (32000 EXP, rem=0): 100% value conserved across ItemMap, pushes, disk+mem");
+
+            var rtRe = new GameRuntime();
+            var sRe = new Session();
+            Call(rtRe, sRe, 103, new JsonObject { ["Token"] = rtRe.Tokens.Issue("rem-5") });
+            Call(rtRe, sRe, 105, new JsonObject());
+            var bagRe = Call(rtRe, sRe, 18882, new JsonObject());
+            var rolesRe = Call(rtRe, sRe, 20879, new JsonObject());
+            var r0 = (rolesRe.Wire["RoleList"] as JsonArray)?[0] as JsonObject ?? new JsonObject();
+            Check(Num(r0, "Level") == 20 && Num(r0, "Exp") == 0
+                && HasItem(bagRe.Wire, "NormalItemList", 43010004, 2) && HasItem(bagRe.Wire, "NormalItemList", 43010003, 3)
+                && HasItem(bagRe.Wire, "NormalItemList", 43010002, 3) && HasItem(bagRe.Wire, "NormalItemList", 43010001, 5)
+                && HasItem(bagRe.Wire, "NormalItemList", 2, 18950),
+                "R4-03-REM #5b restart preserves exact 4-tier refund state and Lv20(0)");
+        });
+
+        // Case 6: SaveCommitFault injected on a refund-producing 4-tier level-up -> full atomic rollback + clean retry.
+        WithFreshRuntime("r4_03_rem_6_refund_commit_fault", (dir, rt) =>
+        {
+            var (s, pid, p, savePath) = NewV4Player(rt, dir, "rem-6", "RemFault");
+            S.Role(p, 1402)!["level"] = 19; S.Role(p, 1402)!["exp"] = 900; S.Role(p, 1402)!["breach"] = 0;
+            SetBagCount(p, 43010004, 2);
+            SetBagCount(p, 43010003, 3);
+            SetBagCount(p, 43010002, 4);
+            SetBagCount(p, 43010001, 5);
+            rt.Store.Save(p);
+            var beforeRaw = File.ReadAllText(savePath);
+            var beforeDisk = J.ReadObjFile(savePath);
+
+            rt.Store.SaveCommitFault = x => J.Long(x["playerId"]) == pid;
+            var failed = Call(rt, s, 22518, RoleUpReq(1402, (43010004, 1), (43010003, 1), (43010002, 2), (43010001, 1)));
+            rt.Store.SaveCommitFault = null;
+            var diskAfterFail = J.ReadObjFile(savePath);
+            Check(Num(failed.Wire, "Code") == 2600148 && failed.Pushes.Count == 0
+                && ((failed.Wire["ItemMap"] as JsonObject)?.Count ?? 0) == 0 && TempCount(dir) == 0
+                && J.Long(S.Role(diskAfterFail, 1402)!["level"], 1) == 19 && J.Long(S.Role(diskAfterFail, 1402)!["exp"]) == 900
+                && S.BagCount(diskAfterFail, 43010004) == 2 && S.BagCount(diskAfterFail, 43010003) == 3
+                && S.BagCount(diskAfterFail, 43010002) == 4 && S.BagCount(diskAfterFail, 43010001) == 5
+                && S.BagCount(diskAfterFail, 2) == 20000
+                && File.ReadAllText(savePath) == beforeRaw && J.ToJson(p, true) == beforeRaw,
+                "R4-03-REM #6a SaveCommitFault on 4-tier refund upgrade: full atomic rollback (role, consumed, credits, refunds, 0 .tmp)");
+
+            // After clearing fault, retrying the exact same request succeeds cleanly with full conservation.
+            var retry = Call(rt, s, 22518, RoleUpReq(1402, (43010004, 1), (43010003, 1), (43010002, 2), (43010001, 1)));
+            var retryMap = retry.Wire["ItemMap"] as JsonObject ?? new JsonObject();
+            var diskAfterRetry = J.ReadObjFile(savePath);
+            var spent = new Dictionary<int, long> { [43010004] = 1, [43010003] = 1, [43010002] = 2, [43010001] = 1 };
+            Check(Num(retry.Wire, "Code") == 0 && retryMap.Count == 4
+                && Num(retryMap, "43010004") == 1 && Num(retryMap, "43010003") == 1 && Num(retryMap, "43010002") == 1 && Num(retryMap, "43010001") == 1
+                && VerifyRefundParityAndConservation(beforeDisk, diskAfterRetry, p, savePath, retryMap, spent, 32000, 18950, 20, 0),
+                "R4-03-REM #6b retry after SaveCommitFault succeeds cleanly with exact 4-tier refund & persisted parity");
         });
     }
 }
+
