@@ -1,0 +1,46 @@
+{
+  "schema": "wuwa_r4_00b_file_hashes.v1",
+  "executor": "Antigravity",
+  "files": {
+    "extraction_manifest.json": {
+      "size_bytes": 12152,
+      "sha256": "85673a43c03be913cdb296f374d3498a966ad998f363011a469d94c4af5db38a"
+    },
+    "proto/netdef.json": {
+      "size_bytes": 99562,
+      "sha256": "8166f0c2958e7802174fa015133c547a16f83cf68d51cfb732e0eace59a73c0a"
+    },
+    "proto/protocol_enums.json": {
+      "size_bytes": 542640,
+      "sha256": "2bd212411a1f42203ea949e2b5a8cdedffd89dedc4397131bd20ff38fee50f71"
+    },
+    "proto/protocol_final.proto": {
+      "size_bytes": 1571882,
+      "sha256": "9463871c8d69ccd3dbef9006eb149fdf0c2f2c86b07cf6685dca7643d5ae5fba"
+    },
+    "proto/protocol_final.tsv": {
+      "size_bytes": 236369,
+      "sha256": "472a6590d036dbe6a6dc273f1f152181f366fe5c34de68ab7eb63555eabd396f"
+    },
+    "proto/protocol_schema.json": {
+      "size_bytes": 4791757,
+      "sha256": "684a20a49d61b7302ef528674c1e7dedd7334d18f6b1a947cf29eb64d82bdad6"
+    },
+    "raw_metadata/protocol_il_inspect.json.gz": {
+      "size_bytes": 437209,
+      "sha256": "f260f6531cb9aa8ce6d982cc25b3bedf85785c18d5467bce7eb9841b9c36c672"
+    },
+    "reports/diff_vs_candidate_4_0.json": {
+      "size_bytes": 505806,
+      "sha256": "bb547ad3469bfe80256e73a2664df42ec867a58a48094a9591e5ac97e2bcf3c1"
+    },
+    "reports/field_wire_evidence_ledger.json": {
+      "size_bytes": 3441,
+      "sha256": "95bf69e4f230db92fbf3cac5c51b57650fb823d43f67981cddd33530f359b715"
+    },
+    "source_manifest.json": {
+      "size_bytes": 3123,
+      "sha256": "0bf2ba1e8ca733ca8703f0fe509c5cf7c22afda2b71384cd636a1c1d9049776d"
+    }
+  }
+}

@@ -48,11 +48,15 @@ pip install --no-cache-dir -r scripts/protocol_extraction_4_0/requirements.txt
 ```bash
 python3 scripts/protocol_extraction_4_0/extract.py \
   --input /path/to/user_provided_android_4_0.apk \
+  --hotpatch-pak /path/to/pakchunk18-Android_ASTC_P.pak \
+  --hotpatch-note "Official Android 4.0 LIVE hotpatch pak (SHA-1 verified against ManifestResource.txt)" \
   --out-dir ProtocolData/extraction_4_0_rerun \
   --log-dir logs/protocol_extraction_4_0 \
-  --provided-at-utc 2026-12-26T04:00:00Z \
-  --channel-note "user-supplied official Android package"
+  --provided-at-utc 2026-12-26T04:10:57Z \
+  --channel-note "official Android 4.0 package"
 ```
+
+> 若输入为仅含基础 OBB 的 Android APK（不含 `Aki.Protocol.dll`），脚本会自动扫描 OBB 内 5 个 `.pak` 索引并如实记录；传入从官方 Android 热更清单核验下载的 `--hotpatch-pak pakchunk18-Android_ASTC_P.pak` 后，脚本会按 Kuro v12 格式自动解包并逐项校验 SHA-1，再将 `Aki.Protocol.dll` 送入 `ProtocolIlInspect`。
 
 ### 方式 B：配置文件
 
@@ -66,9 +70,9 @@ python3 scripts/protocol_extraction_4_0/extract.py --config /tmp/r4_00b_config.j
 
 运行完成后将在 `--out-dir` 与 `--log-dir` 生成：
 
-- `source_manifest.json`：输入文件名、字节数、SHA-256/SHA-1/MD5、内部 `AndroidManifest.xml` 元数据、ABI、签名证书摘要（读不到明确写 `unknown`）。
-- `extraction_manifest.json`：发现的协议来源、每步命令/退出码/耗时、完整失败列表（绝不静默跳过）。
-- `raw_metadata/protocol_il_inspect.json`：零依赖 .NET 元数据 + IL 扫描原始结果。
+- `source_manifest.json`：输入文件名、字节数、SHA-256/SHA-1/MD5、内部 `AndroidManifest.xml` 元数据、ABI、签名证书摘要（读不到明确写 `unknown`）及热更 `.pak` 哈希登记。
+- `extraction_manifest.json`：发现的协议来源、OBB 基础包索引扫描、热更包逐项解包 SHA-1 校验、每步命令/退出码/耗时、完整失败列表（绝不静默跳过）。
+- `raw_metadata/protocol_il_inspect.json.gz`：确定性 gzip（`mtime=0`）封装的零依赖 .NET 元数据 + IL 扫描原始结果。
 - `proto/`：确定性生成的 `protocol_schema.json`、`protocol_enums.json`（保留嵌套 `+Types+ENUMS`）、`protocol_final.proto`、`protocol_final.tsv`、`netdef.json`。
 - `reports/field_wire_evidence_ledger.json`：逐字段 wire 证据账本（明确区分 `il_confirmed` 与 `clr_only_unresolved`，不猜测推断）。
 - `reports/diff_vs_candidate_4_0.json`：与只读基线 `ProtocolData/candidate_4_0/` 的 5 分类结构化差异。
@@ -82,6 +86,10 @@ python3 scripts/protocol_extraction_4_0/extract.py --config /tmp/r4_00b_config.j
 ```bash
 python3 scripts/protocol_extraction_4_0/extract.py \
   --input /path/to/user_provided_android_4_0.apk \
+  --hotpatch-pak /path/to/pakchunk18-Android_ASTC_P.pak \
+  --hotpatch-note "Official Android 4.0 LIVE hotpatch pak (SHA-1 verified against ManifestResource.txt)" \
+  --provided-at-utc 2026-12-26T04:10:57Z \
+  --channel-note "official Android 4.0 package" \
   --out-dir /tmp/r4_00b_clean_rerun \
   --log-dir /tmp/r4_00b_clean_logs
 
@@ -89,7 +97,7 @@ python3 - <<'PY'
 import json, pathlib
 a = json.loads(pathlib.Path("ProtocolData/extraction_4_0_rerun/file_hashes.json").read_text())["files"]
 b = json.loads(pathlib.Path("/tmp/r4_00b_clean_rerun/file_hashes.json").read_text())["files"]
-deterministic = [k for k in sorted(set(a) | set(b)) if k.startswith(("proto/", "raw_metadata/", "reports/"))]
+deterministic = [k for k in sorted(set(a) | set(b)) if k == "source_manifest.json" or k.startswith(("proto/", "raw_metadata/", "reports/"))]
 mismatches = [k for k in deterministic if a.get(k) != b.get(k)]
 print(f"checked={len(deterministic)} mismatches={len(mismatches)}")
 if mismatches:
@@ -97,4 +105,4 @@ if mismatches:
 PY
 ```
 
-> **非确定字段说明：** `extraction_manifest.json` 中的 `duration_sec` 以及 `logs/*.log` 中的 UTC 时间戳会随执行时间变化；`proto/`、`raw_metadata/` 与 `reports/` 下的全部协议产物与差异报告均为确定性输出。
+> **非确定字段说明：** `extraction_manifest.json` 中的 `duration_sec` 以及 `logs/*.log` 中的 UTC 时间戳会随执行时间变化；`source_manifest.json`（传入相同 `--provided-at-utc`/`--channel-note`/`--hotpatch-note` 时）、`proto/`、`raw_metadata/` 与 `reports/` 下的全部协议产物与差异报告均为确定性输出。

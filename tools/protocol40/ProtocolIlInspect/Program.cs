@@ -224,8 +224,8 @@ List<IlCallEvent> ScanMethodIl(MethodDefinition mdef)
                 || target.Contains("MapField", StringComparison.Ordinal))
             {
                 events.Add(new IlCallEvent(target, intWindow.ToArray()));
+                intWindow.Clear();
             }
-            intWindow.Clear();
             continue;
         }
 
@@ -251,21 +251,27 @@ List<IlCallEvent> ScanMethodIl(MethodDefinition mdef)
             _ => 0,
         };
         i += skip;
-        if (op is 0x38 or 0x2B or 0x2A or 0x7A) intWindow.Clear();
+        // Clear intWindow on all branches, returns, throws, leaves, and static-field stores so prior statements do not bleed into tags.
+        if ((op >= 0x2A && op <= 0x45) || op == 0x7A || op == 0x80 || op == 0xDD || op == 0xDE)
+            intWindow.Clear();
     }
     return events;
 }
 
 static (int fieldNum, int wireType)? DecodeRawTagBytes(int[] rawBytes)
 {
-    if (rawBytes.Length == 0 || rawBytes.Length > 5) return null;
+    if (rawBytes.Length == 0) return null;
+    // Walk backwards from the final byte (which must have high bit 0) while preceding bytes have continuation bit 0x80 set.
+    int end = rawBytes.Length - 1;
+    if (rawBytes[end] < 0 || rawBytes[end] > 127) return null;
+    int start = end;
+    while (start > 0 && (end - start) < 4 && rawBytes[start - 1] >= 128 && rawBytes[start - 1] <= 255)
+        start--;
     ulong tag = 0;
     int shift = 0;
-    foreach (var b in rawBytes)
+    for (int j = start; j <= end; j++)
     {
-        if (b < 0 || b > 255) return null;
-        tag |= (ulong)(b & 0x7F) << shift;
-        if ((b & 0x80) == 0) break;
+        tag |= (ulong)(rawBytes[j] & 0x7F) << shift;
         shift += 7;
     }
     int fnum = (int)(tag >> 3);
@@ -379,16 +385,19 @@ foreach (var th in md.TypeDefinitions.OrderBy(GetTypeDefFullName, StringComparer
     }
     if (!hasDescriptorProp) continue;
 
-    // Scan WriteTo / InternalWriteTo / .cctor IL for wire-type & packed evidence
+    // Scan WriteTo / *InternalWriteTo / .cctor IL for wire-type, map key/val codec & packed evidence
     var ilEvidenceByTag = new Dictionary<int, List<IlFieldEvidence>>();
+    var mapCodecByTag = new Dictionary<int, (string? KeyType, string? ValType, int RawTag)>();
     foreach (var mh in td.GetMethods())
     {
         var mdef = md.GetMethodDefinition(mh);
         var mname = md.GetString(mdef.Name);
-        if (mname is not ("WriteTo" or "InternalWriteTo" or ".cctor")) continue;
+        if (mname != "WriteTo" && mname != ".cctor" && !mname.EndsWith("InternalWriteTo", StringComparison.Ordinal))
+            continue;
 
         var evs = ScanMethodIl(mdef);
         (int fieldNum, int wireType)? pendingTag = null;
+        var recentCodecs = new List<(string ProtoType, int RawTag)>();
         foreach (var ev in evs)
         {
             if (ev.Target.Contains("WriteRawTag", StringComparison.Ordinal))
@@ -403,17 +412,41 @@ foreach (var th in md.TypeDefinitions.OrderBy(GetTypeDefFullName, StringComparer
             }
             if (ev.Target.Contains("FieldCodec::For", StringComparison.Ordinal) && ev.IntArgs.Length >= 1)
             {
-                // FieldCodec.For*(uint tag, ...) encodes tag = (fieldNumber << 3) | wireType
                 int rawTag = ev.IntArgs[0];
                 int fnum = (int)((uint)rawTag >> 3);
                 int wt = rawTag & 7;
                 var ptype = WriteMethodToProtoType(ev.Target);
-                if (fnum > 0 && ptype != null)
+                if (ptype != null)
                 {
-                    if (!ilEvidenceByTag.TryGetValue(fnum, out var list))
-                        ilEvidenceByTag[fnum] = list = new List<IlFieldEvidence>();
-                    list.Add(new IlFieldEvidence(mname, ev.Target, fnum, wt, ptype, wt == 2 && ptype is not ("string" or "bytes" or "message")));
+                    recentCodecs.Add((ptype, rawTag));
+                    if (recentCodecs.Count > 4) recentCodecs.RemoveAt(0);
+                    // Only attach directly as a repeated FieldCodec if this is NOT a map entry key/val tag (fnum 1 or 2 inside .cctor right before MapField.Codec)
+                    if (fnum > 0)
+                    {
+                        if (!ilEvidenceByTag.TryGetValue(fnum, out var list))
+                            ilEvidenceByTag[fnum] = list = new List<IlFieldEvidence>();
+                        bool? isPacked = ptype is ("string" or "bytes" or "message") ? null : (wt == 2);
+                        list.Add(new IlFieldEvidence(mname, ev.Target, fnum, wt, ptype, isPacked));
+                    }
                 }
+                pendingTag = null;
+                continue;
+            }
+            if (ev.Target.Contains("MapField", StringComparison.Ordinal) && ev.Target.EndsWith("::.ctor", StringComparison.Ordinal) && ev.IntArgs.Length >= 1 && recentCodecs.Count >= 2)
+            {
+                // MapField<K,V>.Codec(FieldCodec<K> keyCodec, FieldCodec<V> valueCodec, uint tag)
+                int mapRawTag = ev.IntArgs[^1];
+                int mapFieldNum = (int)((uint)mapRawTag >> 3);
+                var kc = recentCodecs[^2];
+                var vc = recentCodecs[^1];
+                if (mapFieldNum > 0)
+                {
+                    mapCodecByTag[mapFieldNum] = (kc.ProtoType, vc.ProtoType, mapRawTag);
+                    // Remove the key/val tag=1/tag=2 entries that belonged to this MapField.Codec
+                    if (ilEvidenceByTag.TryGetValue(1, out var l1) && l1.Count > 0 && l1[^1].Method == ".cctor") l1.RemoveAt(l1.Count - 1);
+                    if (ilEvidenceByTag.TryGetValue(2, out var l2) && l2.Count > 0 && l2[^1].Method == ".cctor") l2.RemoveAt(l2.Count - 1);
+                }
+                recentCodecs.Clear();
                 pendingTag = null;
                 continue;
             }
@@ -453,11 +486,24 @@ foreach (var th in md.TypeDefinitions.OrderBy(GetTypeDefFullName, StringComparer
         }
 
         bool isOptional = hasProps.Contains(pname);
-        ilEvidenceByTag.TryGetValue(fnum, out var evList);
         string? ilProtoType = null;
+        string? ilMapKeyType = null;
         bool? ilPacked = null;
         string wireStatus = "clr_only_unresolved";
-        if (evList != null && evList.Count > 0)
+        List<IlFieldEvidence>? evList = null;
+
+        if (map && mapCodecByTag.TryGetValue(fnum, out var mc))
+        {
+            ilMapKeyType = mc.KeyType;
+            ilProtoType = mc.ValType;
+            wireStatus = (mc.KeyType != null && mc.ValType != null) ? "il_confirmed" : "clr_only_unresolved";
+            if (wireStatus == "il_confirmed") ilConfirmedFields++;
+            evList = new List<IlFieldEvidence>
+            {
+                new IlFieldEvidence(".cctor", "MapField.Codec", fnum, mc.RawTag & 7, $"map<{mc.KeyType},{mc.ValType}>", null)
+            };
+        }
+        else if (ilEvidenceByTag.TryGetValue(fnum, out evList) && evList.Count > 0)
         {
             var distinctTypes = evList.Select(e => e.ProtoType).Distinct().ToList();
             if (distinctTypes.Count == 1)
@@ -484,6 +530,7 @@ foreach (var th in md.TypeDefinitions.OrderBy(GetTypeDefFullName, StringComparer
             key_clr_type = keyClr,
             value_clr_type = valClr,
             value_is_enum = enumNameSet.Contains(valClr),
+            il_map_key_type = ilMapKeyType,
             il_proto_type = ilProtoType,
             il_packed = ilPacked,
             wire_evidence_status = wireStatus,

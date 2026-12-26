@@ -1,0 +1,80 @@
+{
+  "schema": "wuwa_r4_00b_source_manifest.v1",
+  "executor": "Antigravity",
+  "input": {
+    "original_filename": "鸣潮_4.0.1_187841710_33_官渠_5316ab06ee0aea0e3e0a5f16eb3ec00c_shelled.apk",
+    "is_directory": false,
+    "size_bytes": 1404431400,
+    "digests": {
+      "sha256": "8846b66e75354a860ee47e81a39ecbeb39960818e1815a4bf0875779ecaef8aa",
+      "sha1": "7bd2bed67aa9897d85923abd653dea9e0c3728dc",
+      "md5": "5316ab06ee0aea0e3e0a5f16eb3ec00c"
+    },
+    "provided_at_utc": "2026-12-26T04:10:57Z",
+    "channel_note": "Downloaded directly per user instruction from https://newfederation.kurogames-global.com/ -> download.kurogames.com/mc_WnGtDn85y8lJB4mTmYHYuNjIl9n6YGVm/official/cn/zh-Hans/android_app.json -> mirrors-package-mc.aki-game.com"
+  },
+  "package_metadata": {
+    "package_name": "com.kurogame.mingchao",
+    "version_name": "4.0.1",
+    "version_code": "187841710",
+    "min_sdk": "24",
+    "target_sdk": "33",
+    "abis": [
+      "arm64-v8a"
+    ],
+    "signing_certificates": [
+      {
+        "subject": {
+          "country_name": "CN",
+          "state_or_province_name": "GuangDong",
+          "locality_name": "GuangZhou",
+          "organization_name": "Guangzhou Kuro Technology Co. Ltd",
+          "organizational_unit_name": "Guangzhou Kuro Technology Co. Ltd",
+          "common_name": "KuroGame"
+        },
+        "issuer": {
+          "country_name": "CN",
+          "state_or_province_name": "GuangDong",
+          "locality_name": "GuangZhou",
+          "organization_name": "Guangzhou Kuro Technology Co. Ltd",
+          "organizational_unit_name": "Guangzhou Kuro Technology Co. Ltd",
+          "common_name": "KuroGame"
+        },
+        "sha256": "b8ef6c7946afd218271616aa73d54b04b68cc2de56047e914038674aeba56a46",
+        "sha1": "456574abddec74010a18261d40a113836573bd96",
+        "not_valid_before": "2022-06-17 11:52:09+00:00",
+        "not_valid_after": "2122-05-24 11:52:09+00:00",
+        "signature_algorithm": "rsassa_pkcs1v15"
+      }
+    ],
+    "signing_extraction_method": "androguard",
+    "signing_extraction_note": null,
+    "zip_integrity_ok": true,
+    "zip_bad_member": null,
+    "zip_entry_count": 2613,
+    "obb_members": [
+      "assets/main.obb.png"
+    ],
+    "nested_apk_members": [],
+    "manifest_parser": "pure_python_axml"
+  },
+  "integrity_errors": [],
+  "hotpatch_inputs": [
+    {
+      "filename": "pakchunk18-Android_ASTC_P.pak",
+      "size_bytes": 106459289,
+      "digests": {
+        "sha256": "83c0ef7fa44408965e5335dc26d558b1b7dca379f6c59fa5303c4566176c73fc",
+        "sha1": "34095ea61c652aac7a014d13ff054ce28c751944",
+        "md5": "8697e1825eb43121038e0672d130a530"
+      },
+      "note": "Official CN Android 4.0 LIVE hotpatch (res 4.0.11, ChangeList 10021710) traced from APK KuroPublicConfig.ini UrlPath=l2ptDfJ2fUk3OZtFu3FKZOiJEu92Y3Jt -> Android/config.json -> 4.0.11/ManifestResource.txt (SHA-1 verified)"
+    }
+  ],
+  "environment_summary": {
+    "os": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "python": "3.12.16 (main, Nov 17 2026, 23:02:19) [GCC 13.3.0]",
+    "tool": "extract.py/1.1.0"
+  }
+}

@@ -1,0 +1,10 @@
+[2026-12-26T04:35:54.783242+00:00] [INFO] Starting R4-00B extraction (extract.py/1.1.0, Executor: Antigravity)
+[2026-12-26T04:35:54.783388+00:00] [INFO] Input: /home/antigravity/downloads_r4_00b/鸣潮_4.0.1_187841710_33_官渠_5316ab06ee0aea0e3e0a5f16eb3ec00c_shelled.apk | HotpatchPaks: ['/home/antigravity/downloads_r4_00b/android_hotpatch/pakchunk18-Android_ASTC_P.pak'] | Out: /home/antigravity/zyao929/wuwa-server-dotnet/ProtocolData/extraction_4_0_rerun
+[2026-12-26T04:36:19.753720+00:00] [INFO] Registered input: file=鸣潮_4.0.1_187841710_33_官渠_5316ab06ee0aea0e3e0a5f16eb3ec00c_shelled.apk pkg=com.kurogame.mingchao ver=4.0.1 (187841710) certs=1
+[2026-12-26T04:36:34.052168+00:00] [INFO] Pak pakchunk102-Android_ASTC.pak index not readable with default key: no AES key decrypts index to footer SHA1
+[2026-12-26T04:36:48.294226+00:00] [INFO] Unpacking hotpatch pak: /home/antigravity/downloads_r4_00b/android_hotpatch/pakchunk18-Android_ASTC_P.pak
+[2026-12-26T04:36:50.406437+00:00] [INFO] Discovery complete: scanned=2636 dlls=1 js=0 obb_paks_scanned=5 hotpatch_paks=1
+[2026-12-26T04:36:50.406724+00:00] [INFO] Building ProtocolIlInspect: dotnet build /home/antigravity/zyao929/wuwa-server-dotnet/tools/protocol40/ProtocolIlInspect/ProtocolIlInspect.csproj -c Release --nologo -v:q
+[2026-12-26T04:36:57.633143+00:00] [INFO] Generated rerun artifacts: messages=4147 types=5912 real_enums=371 (nested_real=2) wire_status={'il_confirmed': 14609} il_corrected=16 optional=119 packed={'true': 1011}
+[2026-12-26T04:36:57.898052+00:00] [INFO] Candidate diff complete: {"CONFIRMED_CORRECTION": 18, "NEWLY_EXTRACTED": 1126, "FORMAT_OR_GENERATOR_CHANGE": 0, "UNRESOLVED": 0, "POSSIBLE_VERSION_OR_PLATFORM_DIFFERENCE": 9}
+[2026-12-26T04:36:58.067918+00:00] [INFO] Finished R4-00B run: status=EXTRACTED_FROM_DLL_IL failures=0 output_files=10

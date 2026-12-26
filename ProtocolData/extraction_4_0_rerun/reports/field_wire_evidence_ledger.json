@@ -1,0 +1,135 @@
+{
+  "schema": "wuwa_r4_00b_wire_evidence_ledger.v1",
+  "executor": "Antigravity",
+  "summary": {
+    "total_fields": 14609,
+    "by_wire_evidence_status": {
+      "il_confirmed": 14609
+    },
+    "optional_fields": 119,
+    "packed_flags": {
+      "true": 1011
+    },
+    "il_corrected_nondefault_int_fields_count": 16,
+    "unresolved_ambiguous_int_fields_count": 0,
+    "nested_real_enums_recovered": [
+      "Aki.Protocol.PbMapMarkType+Types+ENUMS",
+      "Aki.Protocol.SceneMonsterState+Types+ENUMS"
+    ]
+  },
+  "il_corrected_nondefault_int_fields": [
+    {
+      "type": ".Aki.Protocol.AddUnlockedDetectionTextNotify",
+      "field": "UnlockedDetectionTextIds",
+      "tag": 13,
+      "clr_default": "int32",
+      "il_confirmed_type": "sint32"
+    },
+    {
+      "type": ".Aki.Protocol.AddUnlockedGuideNotify",
+      "field": "UnlockedGuideIds",
+      "tag": 8,
+      "clr_default": "int32",
+      "il_confirmed_type": "sint32"
+    },
+    {
+      "type": ".Aki.Protocol.BoardGridDynamicConfig",
+      "field": "RowIndex",
+      "tag": 1,
+      "clr_default": "int32",
+      "il_confirmed_type": "sint32"
+    },
+    {
+      "type": ".Aki.Protocol.BoardGridDynamicConfig",
+      "field": "ColumnIndex",
+      "tag": 2,
+      "clr_default": "int32",
+      "il_confirmed_type": "sint32"
+    },
+    {
+      "type": ".Aki.Protocol.BoardGridDynamicConfig",
+      "field": "Flags",
+      "tag": 3,
+      "clr_default": "int64",
+      "il_confirmed_type": "sint64"
+    },
+    {
+      "type": ".Aki.Protocol.DamageShowNotify",
+      "field": "Damage",
+      "tag": 7,
+      "clr_default": "int32",
+      "il_confirmed_type": "sint32"
+    },
+    {
+      "type": ".Aki.Protocol.NetTestData",
+      "field": "DataSInt32",
+      "tag": 4,
+      "clr_default": "int32",
+      "il_confirmed_type": "sint32"
+    },
+    {
+      "type": ".Aki.Protocol.NetTestData",
+      "field": "DataSInt64",
+      "tag": 7,
+      "clr_default": "int64",
+      "il_confirmed_type": "sint64"
+    },
+    {
+      "type": ".Aki.Protocol.NetTestData",
+      "field": "DataFixed32",
+      "tag": 9,
+      "clr_default": "uint32",
+      "il_confirmed_type": "fixed32"
+    },
+    {
+      "type": ".Aki.Protocol.NetTestData",
+      "field": "DataFixed64",
+      "tag": 10,
+      "clr_default": "uint64",
+      "il_confirmed_type": "fixed64"
+    },
+    {
+      "type": ".Aki.Protocol.NetTestData",
+      "field": "DataSFixed32",
+      "tag": 11,
+      "clr_default": "int32",
+      "il_confirmed_type": "sfixed32"
+    },
+    {
+      "type": ".Aki.Protocol.NetTestData",
+      "field": "DataSFixed64",
+      "tag": 12,
+      "clr_default": "int64",
+      "il_confirmed_type": "sfixed64"
+    },
+    {
+      "type": ".Aki.Protocol.RoleTowerRankScoreRange",
+      "field": "MaxScore",
+      "tag": 2,
+      "clr_default": "uint64",
+      "il_confirmed_type": "fixed64"
+    },
+    {
+      "type": ".Aki.Protocol.RoleTowerRankScoreRange",
+      "field": "MinScore",
+      "tag": 3,
+      "clr_default": "uint64",
+      "il_confirmed_type": "fixed64"
+    },
+    {
+      "type": ".Aki.Protocol.UnlockDetectionLabelInfo",
+      "field": "UnlockedGuideIds",
+      "tag": 1,
+      "clr_default": "int32",
+      "il_confirmed_type": "sint32"
+    },
+    {
+      "type": ".Aki.Protocol.UnlockDetectionLabelInfo",
+      "field": "UnlockedDetectionTextIds",
+      "tag": 2,
+      "clr_default": "int32",
+      "il_confirmed_type": "sint32"
+    }
+  ],
+  "unresolved_ambiguous_int_fields": []
+}

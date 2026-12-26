@@ -1,0 +1,356 @@
+{
+  "schema": "wuwa_r4_00b_extraction_manifest.v1",
+  "executor": "Antigravity",
+  "tool": "extract.py/1.1.0",
+  "status": "EXTRACTED_FROM_DLL_IL",
+  "total_duration_sec": 63.251,
+  "discovered": {
+    "scanned_entries_count": 2636,
+    "protocol_dlls": [
+      {
+        "container": "pakchunk18-Android_ASTC_P.pak",
+        "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.Protocol.dll"
+      }
+    ],
+    "protocol_js": [],
+    "proto_files": [],
+    "pak_files": [
+      {
+        "container": "鸣潮_4.0.1_187841710_33_官渠_5316ab06ee0aea0e3e0a5f16eb3ec00c_shelled.apk!/assets/main.obb.png",
+        "relative_path": "Client/Content/Paks/pakchunk0-Android_ASTC.pak"
+      },
+      {
+        "container": "鸣潮_4.0.1_187841710_33_官渠_5316ab06ee0aea0e3e0a5f16eb3ec00c_shelled.apk!/assets/main.obb.png",
+        "relative_path": "Client/Content/Paks/pakchunk1-Android_ASTC.pak"
+      },
+      {
+        "container": "鸣潮_4.0.1_187841710_33_官渠_5316ab06ee0aea0e3e0a5f16eb3ec00c_shelled.apk!/assets/main.obb.png",
+        "relative_path": "Client/Content/Paks/pakchunk102-Android_ASTC.pak"
+      },
+      {
+        "container": "鸣潮_4.0.1_187841710_33_官渠_5316ab06ee0aea0e3e0a5f16eb3ec00c_shelled.apk!/assets/main.obb.png",
+        "relative_path": "Client/Content/Paks/pakchunk23-Android_ASTC.pak"
+      },
+      {
+        "container": "鸣潮_4.0.1_187841710_33_官渠_5316ab06ee0aea0e3e0a5f16eb3ec00c_shelled.apk!/assets/main.obb.png",
+        "relative_path": "Client/Content/Paks/pakchunk3-Android_ASTC.pak"
+      }
+    ],
+    "obb_containers": [
+      {
+        "member": "assets/main.obb.png",
+        "size_bytes": 1256908414,
+        "sha256": "9d88cad015045c94767fa27ed961c4a252d923c4ce5d959f4f2f7dd01b4ddb95"
+      }
+    ],
+    "obb_base_pak_scans": [
+      {
+        "pak_name": "pakchunk0-Android_ASTC.pak",
+        "size_bytes": 197702540,
+        "digests": {
+          "sha256": "fcecd93d2ef7330b8b4a61c906a3d8af7d91a0912420c2437c967df7bcb1d717",
+          "sha1": "c3d41b6dcd7cc4e6bcbdead87ca01922018526bd",
+          "md5": "f191c488b41991de8e1c0a8698566212"
+        },
+        "index_readable": true,
+        "entry_count": 8637,
+        "methods": [
+          "None",
+          "Oodle",
+          "Zlib"
+        ],
+        "extracted_count": 0,
+        "skipped_compressed_count": 0,
+        "failed_count": 0,
+        "protocol_dlls": [],
+        "aki_dlls": [],
+        "build_ini_metadata": {
+          "Client/Config/DefaultKuroApp.ini": [
+            "[/Script/KuroHotPatch.KuroAppSetting]",
+            "AppVersion=4.0.0",
+            "AppBuildNum=9813541",
+            "AppReleaseType=Product",
+            "InternalUse=CN_release",
+            "ParallelApp=p0",
+            "bLocalPackaging=False",
+            "bNeedHotPatch=true",
+            "bSeparateVideo=False",
+            "bEnableOptionalPackage=False",
+            "PakChunksToCopy=",
+            "bPakCopyCheck=True"
+          ],
+          "Client/Config/Package/ParamsConfig.ini": [
+            "[/Script/Package.Args]",
+            "BuildId=16969572660639",
+            "Stream=branch_4.0_final",
+            "Changelist=9813541",
+            "PatchVersion=4.0.0",
+            "WaterMask=false"
+          ]
+        },
+        "extracted_records": [],
+        "encrypted_index": true
+      },
+      {
+        "pak_name": "pakchunk1-Android_ASTC.pak",
+        "size_bytes": 219583758,
+        "digests": {
+          "sha256": "7cfdd9d8aa79079c8dd4be6e8e363c135d9d2cc33303e27f564ea04cb768c460",
+          "sha1": "51883bff1d5cf72dd11c5118a6ec07d2774d4e7c",
+          "md5": "ff8501d625805c6e9ed2eccccc80ff11"
+        },
+        "index_readable": true,
+        "entry_count": 3332,
+        "methods": [
+          "None",
+          "Oodle"
+        ],
+        "extracted_count": 0,
+        "skipped_compressed_count": 0,
+        "failed_count": 0,
+        "protocol_dlls": [],
+        "aki_dlls": [
+          "Client/Content/Aki/ScriptAssemblies/Aki.Launcher.dll"
+        ],
+        "build_ini_metadata": {},
+        "extracted_records": [],
+        "encrypted_index": true
+      },
+      {
+        "pak_name": "pakchunk102-Android_ASTC.pak",
+        "size_bytes": 903166,
+        "digests": {
+          "sha256": "b9156b5487bb3feea8a1a9ddf12257887cb6a3b783a9e5c9a31a1631b5062319",
+          "sha1": "00aae0a921cacfecf4d02bcab2fd2fa460a530c8",
+          "md5": "020c59d28a237487e4f5d059329c1ba8"
+        },
+        "index_readable": false,
+        "entry_count": 0,
+        "methods": [
+          "None"
+        ],
+        "extracted_count": 0,
+        "skipped_compressed_count": 0,
+        "failed_count": 0,
+        "protocol_dlls": [],
+        "aki_dlls": [],
+        "build_ini_metadata": {},
+        "extracted_records": [],
+        "encrypted_index": true,
+        "index_error": "no AES key decrypts index to footer SHA1"
+      },
+      {
+        "pak_name": "pakchunk23-Android_ASTC.pak",
+        "size_bytes": 838629647,
+        "digests": {
+          "sha256": "f506f35c0ec7c60375a4db4748f94e941912eae200aabd990b6ef0f28363ff7f",
+          "sha1": "bc7993b6127388f8a893d018baf90c6f61a26b4a",
+          "md5": "57a1244137b8bf1e7f8bc4cab50e6cd8"
+        },
+        "index_readable": true,
+        "entry_count": 52935,
+        "methods": [
+          "None",
+          "Oodle"
+        ],
+        "extracted_count": 0,
+        "skipped_compressed_count": 0,
+        "failed_count": 0,
+        "protocol_dlls": [],
+        "aki_dlls": [],
+        "build_ini_metadata": {},
+        "extracted_records": [],
+        "encrypted_index": true
+      },
+      {
+        "pak_name": "pakchunk3-Android_ASTC.pak",
+        "size_bytes": 934,
+        "digests": {
+          "sha256": "df7a04c266ea68a5e4f587a5917a6ab7085c344c963e6632ee666fafad93346b",
+          "sha1": "af564d218deb30bab94cc04be5e67375508771e9",
+          "md5": "84920e33d68b93e2ea728ed8ba0ed4c5"
+        },
+        "index_readable": true,
+        "entry_count": 1,
+        "methods": [
+          "None",
+          "Oodle"
+        ],
+        "extracted_count": 0,
+        "skipped_compressed_count": 0,
+        "failed_count": 0,
+        "protocol_dlls": [],
+        "aki_dlls": [],
+        "build_ini_metadata": {},
+        "extracted_records": [],
+        "encrypted_index": true
+      }
+    ],
+    "hotpatch_pak_results": [
+      {
+        "pak_name": "pakchunk18-Android_ASTC_P.pak",
+        "size_bytes": 106459289,
+        "digests": {
+          "sha256": "83c0ef7fa44408965e5335dc26d558b1b7dca379f6c59fa5303c4566176c73fc",
+          "sha1": "34095ea61c652aac7a014d13ff054ce28c751944",
+          "md5": "8697e1825eb43121038e0672d130a530"
+        },
+        "index_readable": true,
+        "entry_count": 7,
+        "methods": [
+          "None"
+        ],
+        "extracted_count": 7,
+        "skipped_compressed_count": 0,
+        "failed_count": 0,
+        "aki_dlls": [
+          "Client/Content/Aki/ScriptAssemblies//Aki.Core.dll",
+          "Client/Content/Aki/ScriptAssemblies//Aki.Game.dll",
+          "Client/Content/Aki/ScriptAssemblies//Aki.Generated.dll",
+          "Client/Content/Aki/ScriptAssemblies//Aki.Protocol.dll",
+          "Client/Content/Aki/ScriptAssemblies//Aki.TdInterface.dll",
+          "Client/Content/Aki/ScriptAssemblies//Aki.UnitTest.dll"
+        ],
+        "build_ini_metadata": {},
+        "extracted_records": [
+          {
+            "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.Core.dll",
+            "size_bytes": 735232,
+            "method": "None",
+            "stored_sha1_verified": true,
+            "sha256": "e6e0b4bacc977e916d826797605896e2365a6d3f6124d5786950d1c577a710e7"
+          },
+          {
+            "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.Game.dll",
+            "size_bytes": 65034240,
+            "method": "None",
+            "stored_sha1_verified": true,
+            "sha256": "2e91779af58e3d2a1a62c038cb86c1ec0e7582d2c76b7c5e7411eabfe63ef5a2"
+          },
+          {
+            "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.Generated.dll",
+            "size_bytes": 10564608,
+            "method": "None",
+            "stored_sha1_verified": true,
+            "sha256": "fce770f181a4db6e479fab1e1537e5a148366aabfc91eca5b237f476a2eb1ad9"
+          },
+          {
+            "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.Protocol.dll",
+            "size_bytes": 14227456,
+            "method": "None",
+            "stored_sha1_verified": true,
+            "sha256": "f9deacaabcde7abbab0127e3878da1fca6beeb1f40c897cd7e7417876269f647"
+          },
+          {
+            "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.TdInterface.dll",
+            "size_bytes": 14402048,
+            "method": "None",
+            "stored_sha1_verified": true,
+            "sha256": "3418d2bf2eea3fafc421f5a0010aa8ab3f75a15590a84b9bd479329d1175ff2b"
+          },
+          {
+            "relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.UnitTest.dll",
+            "size_bytes": 86528,
+            "method": "None",
+            "stored_sha1_verified": true,
+            "sha256": "43a5a090479639c01dc4eda2749161e7c9d213c93890169f9431e2b97ea6e318"
+          },
+          {
+            "relative_path": "Client/Content/Aki/ScriptAssemblies//jit_profile.dat",
+            "size_bytes": 1407975,
+            "method": "None",
+            "stored_sha1_verified": true,
+            "sha256": "879499fb5ea4edd23864c0be65c02804a9036cecc6760d8d07afbb8b74f5a846"
+          }
+        ],
+        "encrypted_index": true
+      }
+    ]
+  },
+  "generation_stats": {
+    "messages": 4147,
+    "types": 5912,
+    "real_enums": 371,
+    "nested_real_enums_recovered": [
+      "Aki.Protocol.PbMapMarkType+Types+ENUMS",
+      "Aki.Protocol.SceneMonsterState+Types+ENUMS"
+    ],
+    "oneof_groups": 120,
+    "optional_fields": 119,
+    "packed_flags": {
+      "true": 1011
+    },
+    "wire_evidence_counts": {
+      "il_confirmed": 14609
+    },
+    "il_corrected_count": 16,
+    "unresolved_ambiguous_int_count": 0
+  },
+  "candidate_diff_summary": {
+    "total_differences": 1153,
+    "by_category": {
+      "CONFIRMED_CORRECTION": 18,
+      "NEWLY_EXTRACTED": 1126,
+      "FORMAT_OR_GENERATOR_CHANGE": 0,
+      "UNRESOLVED": 0,
+      "POSSIBLE_VERSION_OR_PLATFORM_DIFFERENCE": 9
+    },
+    "by_scope": {
+      "msgid": 2,
+      "enum": 6,
+      "field": 1143,
+      "type": 2
+    },
+    "old_counts": {
+      "messages": 4145,
+      "types": 5910,
+      "enums": 369,
+      "fields": 14605
+    },
+    "new_counts": {
+      "messages": 4147,
+      "types": 5912,
+      "enums": 371,
+      "fields": 14609
+    }
+  },
+  "steps": [
+    {
+      "step": "source_registration",
+      "exit_code": 0,
+      "duration_sec": 21.593
+    },
+    {
+      "step": "discover_protocol_sources",
+      "exit_code": 0,
+      "duration_sec": 30.653,
+      "found": {
+        "scanned_entries_count": 2636,
+        "protocol_dlls": 1,
+        "protocol_js": 0,
+        "proto_files": 0,
+        "pak_files": 5,
+        "obb_base_paks_scanned": 5,
+        "hotpatch_paks_unpacked": 1
+      }
+    },
+    {
+      "step": "build_protocol_il_inspect",
+      "command": "dotnet build /home/antigravity/zyao929/wuwa-server-dotnet/tools/protocol40/ProtocolIlInspect/ProtocolIlInspect.csproj -c Release --nologo -v:q",
+      "exit_code": 0,
+      "duration_sec": 2.803,
+      "stdout": "Build succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.41",
+      "stderr": ""
+    },
+    {
+      "step": "protocol_il_inspect",
+      "command": "dotnet ProtocolIlInspect.dll <Client/Content/Aki/ScriptAssemblies//Aki.Protocol.dll> protocol_il_inspect.json",
+      "exit_code": 0,
+      "duration_sec": 1.883,
+      "stdout": "[ProtocolIlInspect] assembly=Aki.Protocol v=1.0.0.0 sha256=f9deacaabcde7abbab0127e3878da1fca6beeb1f40c897cd7e7417876269f647\n[ProtocolIlInspect] messages=5912 enums=491 (nested_real=2, oneof=120) fields=14609 il_confirmed=14609",
+      "stderr": ""
+    }
+  ],
+  "failures": [],
+  "non_deterministic_fields_note": "duration_sec and log timestamps vary across runs; proto/, raw_metadata/protocol_il_inspect.json.gz, and reports/ outputs are deterministic."
+}

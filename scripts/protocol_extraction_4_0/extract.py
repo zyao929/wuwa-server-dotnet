@@ -4,26 +4,30 @@
 Executor: Antigravity
 
 Capabilities:
-  1. Registers user-supplied input (APK/XAPK/ZIP/OBB/DLL/directory) with SHA-256/SHA-1/MD5
+  1. Registers user/official input APK/XAPK/ZIP/OBB/DLL/directory (plus optional Kuro v12
+     hotpatch .pak such as Android `pakchunk18-Android_ASTC_P.pak`) with SHA-256/SHA-1/MD5
      and internal package metadata (never infers version from filename).
   2. Enforces non-destructive output by default (refuses to overwrite existing non-empty output_dir
-     unless --allow-overwrite is explicitly set).
-  3. Discovers protocol sources dynamically inside the input (ZIP/OBB/directory/.dll/.js/.pak)
-     without assuming fixed paths; logs every failure/skip explicitly.
+     unless --allow-overwrite is explicitly set; strictly blocks writing inside candidate_4_0/).
+  3. Inspects Android OBB base `.pak` indexes (recording non-sensitive build metadata from
+     `ParamsConfig.ini` / `DefaultKuroApp.ini` and verifying whether `Aki.Protocol.dll` is present)
+     and unpacks supplied Kuro v12 hotpatch `.pak` with per-entry SHA-1 verification.
   4. Invokes zero-dependency .NET IL+metadata inspector (`tools/protocol40/ProtocolIlInspect`)
-     on discovered protobuf assemblies (e.g., Aki.Protocol.dll), recovering:
+     on discovered protobuf assemblies (e.g., `Aki.Protocol.dll`), recovering:
        - All enums including nested `+Types+ENUMS` (fixing the 2 dropped nested enums from R4-00)
        - Explicit proto3 `optional` (`Has*`) properties
-       - IL-level `WriteTo`/`InternalWriteTo`/`FieldCodec` wire-type and `packed` evidence
-         (marking any field without unambiguous IL proof as `clr_only_unresolved`, never guessing).
-  5. Emits deterministic proto/schema/tsv/netdef/enums + per-field wire-evidence ledger +
-     structured 5-category diff against read-only `ProtocolData/candidate_4_0/`.
+       - IL-level `WriteTo`/`InternalWriteTo`/`.cctor` (`FieldCodec.For*`, `MapField.Codec`)
+         wire-type and `packed` evidence (never guessing; unresolved fields stay `clr_only_unresolved`).
+  5. Emits deterministic `proto/`, `raw_metadata/protocol_il_inspect.json.gz`,
+     `reports/field_wire_evidence_ledger.json`, `reports/diff_vs_candidate_4_0.json`
+     (5-category R4-00B diff), `file_hashes.json`, and full execution logs.
 """
 from __future__ import annotations
 
 import argparse
 import collections
 import datetime
+import gzip
 import hashlib
 import json
 import os
@@ -35,16 +39,23 @@ import sys
 import tempfile
 import time
 import zipfile
+import zlib
 from typing import Any
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent.parent
 sys.path.insert(0, str(HERE / "tools"))
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 import apk_inspector  # noqa: E402
 import diff_candidate  # noqa: E402
 
-TOOL_VERSION = "extract.py/1.0.0"
+try:
+    import apk38_extract as pak_core  # noqa: E402
+except Exception:
+    pak_core = None
+
+TOOL_VERSION = "extract.py/1.1.0"
 IL_INSPECT_CSPROJ = REPO_ROOT / "tools/protocol40/ProtocolIlInspect/ProtocolIlInspect.csproj"
 IL_INSPECT_DLL = REPO_ROOT / "tools/protocol40/ProtocolIlInspect/bin/Release/net8.0/ProtocolIlInspect.dll"
 
@@ -79,6 +90,15 @@ def write_json(path: pathlib.Path, obj: Any, compact: bool = False) -> str:
         data = (json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=False) + "\n").encode("utf-8")
     path.write_bytes(data)
     return hashlib.sha256(data).hexdigest()
+
+
+def write_json_gz(path: pathlib.Path, obj: Any) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = (json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+    with path.open("wb") as raw_f:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw_f, mtime=0) as gz:
+            gz.write(data)
+    return sha256_file(path)
 
 
 class RunLogger:
@@ -155,19 +175,167 @@ def capture_environment(log_dir: pathlib.Path) -> dict[str, Any]:
     return env_info
 
 
+def unpack_kuro_v12_pak(
+    pak_path: pathlib.Path,
+    dest_dir: pathlib.Path,
+    logger: RunLogger,
+    failures: list[dict[str, Any]],
+    only_index_scan: bool = False,
+) -> dict[str, Any]:
+    """Inspect or unpack a Kuro UE4 v12 .pak using default AES key (None/Zlib entries)."""
+    info: dict[str, Any] = {
+        "pak_name": pak_path.name,
+        "size_bytes": pak_path.stat().st_size,
+        "digests": apk_inspector.compute_digests(pak_path),
+        "index_readable": False,
+        "entry_count": 0,
+        "methods": [],
+        "extracted_count": 0,
+        "skipped_compressed_count": 0,
+        "failed_count": 0,
+        "protocol_dlls": [],
+        "aki_dlls": [],
+        "build_ini_metadata": {},
+        "extracted_records": [],
+    }
+    if pak_core is None:
+        failures.append({"file": pak_path.name, "stage": "pak_parse", "error": "scripts/apk38_extract.py unavailable", "retried": False, "final_status": "failed"})
+        return info
+
+    try:
+        with pak_path.open("rb") as fp:
+            sz = pak_path.stat().st_size
+            footer = pak_core.parse_footer(fp, sz)
+            info["methods"] = footer["methods"]
+            info["encrypted_index"] = footer["encrypted"]
+            fp.seek(footer["index_offset"])
+            key, primary = pak_core.choose_index_key(fp, footer, fp.read(footer["index_size"]), {})
+            r = pak_core.R(primary)
+            mount = r.fstr()
+            r.i32(); r.i64(); r.i32(); r.p += 36; r.i32()
+            dir_off, dir_size = r.i64(), r.i64(); r.p += 20
+            enclen = r.i32(); enc = r.bytes(enclen)
+            fp.seek(dir_off)
+            dir_dec = pak_core.aes_dec(key, fp.read(dir_size)) if footer["encrypted"] else fp.read(dir_size)
+            di = pak_core.R(dir_dec); dc = di.i32()
+            entries = []
+            for _ in range(dc):
+                dn = di.fstr(); n = di.i32()
+                for _ in range(n):
+                    fn = di.fstr(); loc = di.i32()
+                    if loc >= 0:
+                        entries.append((pak_core.normalize_path(mount + dn + fn), loc))
+            info["index_readable"] = True
+            info["entry_count"] = len(entries)
+
+            for rel, loc in entries:
+                rl = rel.lower()
+                if rl.endswith(".dll") and "/aki." in rl:
+                    info["aki_dlls"].append(rel)
+
+                want_ini = rel.endswith("DefaultKuroApp.ini") or rel.endswith("ParamsConfig.ini")
+                if only_index_scan and not want_ini:
+                    continue
+
+                try:
+                    ie = pak_core.decode_index_entry(enc, loc, footer["methods"])
+                    dh = pak_core.parse_data_header(fp, ie["off"], ie, footer["methods"])
+                    if ie["method"] == "None":
+                        data_base = ((dh["header_size"] + 15) // 16) * 16 if (not ie["encrypted"] and (dh["flags"] & 0x10)) else dh["header_size"]
+                        align = 16 if ie["encrypted"] else 1
+                        stored_len = -(-dh["stored_csize"] // align) * align
+                        fp.seek(ie["off"] + data_base)
+                        raw = fp.read(stored_len)
+                        hash_in = raw[: min(0x800, len(raw))] if ie["custom"] == 2 else raw[: dh["stored_csize"]]
+                        sha_ok = hashlib.sha1(hash_in).hexdigest() == dh["sha1"]
+                        lim = pak_core.LIMITS.get(ie["custom"], 0)
+                        if not ie["encrypted"] or lim <= 0:
+                            data = raw[: dh["usize"]]
+                        elif lim >= stored_len:
+                            data = pak_core.aes_dec(key, raw)[: dh["usize"]]
+                        else:
+                            data = (pak_core.aes_dec(key, raw[:lim]) + raw[lim:])[: dh["usize"]]
+                    elif ie["method"] == "Zlib":
+                        buf = bytearray()
+                        raw_for_hash = bytearray()
+                        rem = pak_core.LIMITS.get(ie["custom"], 0)
+                        for st, en in dh["blocks"]:
+                            blen = en - st
+                            align = 16 if ie["encrypted"] else 1
+                            rlen = -(-blen // align) * align
+                            fp.seek(ie["off"] + st)
+                            raw = fp.read(rlen)
+                            raw_for_hash.extend(raw)
+                            if ie["encrypted"] and rem > 0:
+                                if rem >= rlen:
+                                    chunk = pak_core.aes_dec(key, raw)[:blen]
+                                    rem -= rlen
+                                else:
+                                    chunk = pak_core.aes_dec(key, raw[:rem])[:rem] + raw[rem:blen]
+                                    rem = 0
+                            else:
+                                chunk = raw[:blen]
+                            buf.extend(zlib.decompress(chunk))
+                        sha_ok = hashlib.sha1(bytes(raw_for_hash)).hexdigest() == dh["sha1"]
+                        data = bytes(buf[: dh["usize"]])
+                    else:
+                        info["skipped_compressed_count"] += 1
+                        continue
+
+                    if want_ini:
+                        safe_lines = [
+                            ln.strip()
+                            for ln in data.decode("utf-8", errors="replace").splitlines()
+                            if ln.strip() and not any(tok in ln.lower() for tok in ("key", "secret", "password", "token"))
+                        ]
+                        info["build_ini_metadata"][rel] = safe_lines
+                        if only_index_scan:
+                            continue
+
+                    out_f = dest_dir / rel
+                    out_f.parent.mkdir(parents=True, exist_ok=True)
+                    out_f.write_bytes(data)
+                    info["extracted_count"] += 1
+                    rec = {
+                        "relative_path": rel,
+                        "size_bytes": len(data),
+                        "method": ie["method"],
+                        "stored_sha1_verified": sha_ok,
+                        "sha256": hashlib.sha256(data).hexdigest(),
+                    }
+                    info["extracted_records"].append(rec)
+                    if not sha_ok:
+                        info["failed_count"] += 1
+                        failures.append({"file": f"{pak_path.name}!/{rel}", "stage": "pak_sha1_verify", "error": "stored SHA-1 mismatch", "retried": False, "final_status": "failed"})
+                    if rl.endswith(".dll") and "protocol" in pathlib.Path(rel).name.lower():
+                        info["protocol_dlls"].append({"container": pak_path.name, "relative_path": rel, "local_path": str(out_f)})
+                except Exception as exc:
+                    info["failed_count"] += 1
+                    failures.append({"file": f"{pak_path.name}!/{rel}", "stage": "pak_entry_extract", "error": str(exc), "retried": False, "final_status": "failed"})
+                    logger.error(f"Failed unpacking {pak_path.name}!/{rel}: {exc}")
+    except Exception as exc:
+        info["index_error"] = str(exc)
+        logger.info(f"Pak {pak_path.name} index not readable with default key: {exc}")
+
+    return info
+
+
 def discover_sources(
     input_path: pathlib.Path,
+    hotpatch_paks: list[pathlib.Path],
     work_dir: pathlib.Path,
     logger: RunLogger,
     failures: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Scan input (directory, APK/ZIP/OBB, or standalone file) for protocol sources."""
+    """Scan input (directory, APK/ZIP/OBB, standalone file) + optional hotpatch .pak files."""
     discovered: dict[str, Any] = {
         "protocol_dlls": [],
         "protocol_js": [],
         "proto_files": [],
         "pak_files": [],
         "obb_containers": [],
+        "obb_base_pak_scans": [],
+        "hotpatch_pak_results": [],
         "scanned_entries_count": 0,
     }
 
@@ -188,13 +356,9 @@ def discover_sources(
         for p in sorted(input_path.rglob("*")):
             if p.is_file():
                 classify_path(str(p.relative_to(input_path)), p, "directory")
-        return discovered
-
-    if input_path.suffix.lower() == ".dll":
+    elif input_path.suffix.lower() == ".dll":
         classify_path(input_path.name, input_path, "raw_file")
-        return discovered
-
-    if zipfile.is_zipfile(input_path):
+    elif zipfile.is_zipfile(input_path):
         extract_root = work_dir / "zip_extracted"
         with zipfile.ZipFile(input_path, "r") as zf:
             for info in zf.infolist():
@@ -217,19 +381,10 @@ def discover_sources(
                             shutil.copyfileobj(src, dst)
                         local_p = target
                     except Exception as exc:
-                        failures.append(
-                            {
-                                "file": info.filename,
-                                "stage": "zip_extract",
-                                "error": str(exc),
-                                "retried": False,
-                                "final_status": "failed",
-                            }
-                        )
+                        failures.append({"file": info.filename, "stage": "zip_extract", "error": str(exc), "retried": False, "final_status": "failed"})
                         logger.error(f"Failed extracting ZIP member {info.filename}: {exc}")
                 classify_path(info.filename, local_p, input_path.name)
 
-                # If member is an OBB ZIP container (e.g., assets/main.obb.png), scan inside it too!
                 if local_p is not None and "obb" in name_l and zipfile.is_zipfile(local_p):
                     discovered["obb_containers"].append({"member": info.filename, "size_bytes": local_p.stat().st_size, "sha256": sha256_file(local_p)})
                     try:
@@ -248,21 +403,22 @@ def discover_sources(
                                         shutil.copyfileobj(src, dst)
                                     o_local = otarget
                                 classify_path(oinfo.filename, o_local, f"{input_path.name}!/{info.filename}")
+                                if o_local is not None and on_l.endswith(".pak"):
+                                    scan = unpack_kuro_v12_pak(o_local, work_dir / "obb_pak_scan" / o_local.stem, logger, failures, only_index_scan=True)
+                                    discovered["obb_base_pak_scans"].append(scan)
                     except Exception as exc:
-                        failures.append(
-                            {
-                                "file": info.filename,
-                                "stage": "obb_zip_scan",
-                                "error": str(exc),
-                                "retried": False,
-                                "final_status": "failed",
-                            }
-                        )
+                        failures.append({"file": info.filename, "stage": "obb_zip_scan", "error": str(exc), "retried": False, "final_status": "failed"})
                         logger.error(f"Failed scanning OBB container {info.filename}: {exc}")
-        return discovered
+    else:
+        classify_path(input_path.name, input_path, "raw_file")
 
-    # Standalone .pak or other file
-    classify_path(input_path.name, input_path, "raw_file")
+    # Unpack explicitly provided hotpatch .pak files (e.g., official Android pakchunk18-Android_ASTC_P.pak)
+    for hpak in hotpatch_paks:
+        logger.info(f"Unpacking hotpatch pak: {hpak}")
+        res = unpack_kuro_v12_pak(hpak, work_dir / "hotpatch_unpacked" / hpak.stem, logger, failures, only_index_scan=False)
+        discovered["hotpatch_pak_results"].append({k: v for k, v in res.items() if k != "protocol_dlls"})
+        discovered["protocol_dlls"].extend(res["protocol_dlls"])
+
     return discovered
 
 
@@ -301,7 +457,6 @@ def generate_artifacts_from_il_inspect(
     msgs = {t["full_name"]: t for t in types if t["kind"] == "message"}
     enums_all = {t["full_name"]: t for t in types if t["kind"] == "enum"}
 
-    # Preserve BOTH top-level/subnamespace enums AND nested real enums (+Types+ENUMS), excluding only *OneofCase!
     oneof_case_enums = {k: v for k, v in enums_all.items() if v.get("is_oneof_case")}
     real_enums = {k: v for k, v in enums_all.items() if not v.get("is_oneof_case")}
     nested_real_enums = {k: v for k, v in real_enums.items() if v.get("is_nested_real_enum")}
@@ -345,7 +500,6 @@ def generate_artifacts_from_il_inspect(
 
     def resolve_field_type(clr: str, il_proto: str | None) -> tuple[str, str, str | None]:
         if clr in CLR_TO_FALLBACK_PROTO:
-            # Prefer IL-confirmed protobuf scalar type when available; otherwise fallback to CLR default
             if il_proto in ("int32", "sint32", "sfixed32", "int64", "sint64", "sfixed64", "uint32", "fixed32", "uint64", "fixed64", "float", "double", "bool", "string", "bytes"):
                 return il_proto, "scalar", None
             return CLR_TO_FALLBACK_PROTO[clr], "scalar", None
@@ -360,6 +514,8 @@ def generate_artifacts_from_il_inspect(
     wire_ledger_counts = collections.Counter()
     unresolved_wire_fields: list[dict[str, Any]] = []
     il_corrected_fields: list[dict[str, Any]] = []
+    optional_count = 0
+    packed_counts = collections.Counter()
 
     for full in sorted(msgs):
         m = msgs[full]
@@ -377,10 +533,11 @@ def generate_artifacts_from_il_inspect(
             val_clr = f["value_clr_type"]
 
             if f["map"]:
-                kt, kk, _ = resolve_field_type(f["key_clr_type"], None)
+                il_kt = f.get("il_map_key_type")
+                kt, kk, _ = resolve_field_type(f["key_clr_type"], il_kt)
                 if kk != "scalar":
                     raise ValueError(f"Non-scalar map key in {full}.{f['name']}: {f['key_clr_type']}")
-                vt, vk, vr = resolve_field_type(val_clr, None)
+                vt, vk, vr = resolve_field_type(val_clr, il_pt)
                 fo: dict[str, Any] = {
                     "name": f["name"],
                     "id": f["number"],
@@ -393,6 +550,14 @@ def generate_artifacts_from_il_inspect(
                     "declared_clr_type": f"Map<{f['key_clr_type']},{val_clr}>",
                     "wire_evidence_status": wstatus,
                 }
+                if f["key_clr_type"] in AMBIGUOUS_CLR_INTS and il_kt and il_kt != CLR_TO_FALLBACK_PROTO[f["key_clr_type"]]:
+                    il_corrected_fields.append(
+                        {"type": "." + norm_type_name(full), "field": f["name"] + " (map key)", "tag": f["number"], "clr_default": CLR_TO_FALLBACK_PROTO[f["key_clr_type"]], "il_confirmed_type": il_kt}
+                    )
+                if val_clr in AMBIGUOUS_CLR_INTS and il_pt and il_pt != CLR_TO_FALLBACK_PROTO[val_clr]:
+                    il_corrected_fields.append(
+                        {"type": "." + norm_type_name(full), "field": f["name"] + " (map value)", "tag": f["number"], "clr_default": CLR_TO_FALLBACK_PROTO[val_clr], "il_confirmed_type": il_pt}
+                    )
             else:
                 vt, vk, vr = resolve_field_type(val_clr, il_pt)
                 fo = {
@@ -409,17 +574,13 @@ def generate_artifacts_from_il_inspect(
                 }
                 if f.get("optional_has_property"):
                     fo["optional"] = True
+                    optional_count += 1
                 if f.get("il_packed") is not None:
                     fo["packed"] = f["il_packed"]
+                    packed_counts[str(f["il_packed"]).lower()] += 1
                 if val_clr in AMBIGUOUS_CLR_INTS and il_pt and il_pt != CLR_TO_FALLBACK_PROTO[val_clr]:
                     il_corrected_fields.append(
-                        {
-                            "type": "." + norm_type_name(full),
-                            "field": f["name"],
-                            "tag": f["number"],
-                            "clr_default": CLR_TO_FALLBACK_PROTO[val_clr],
-                            "il_confirmed_type": il_pt,
-                        }
+                        {"type": "." + norm_type_name(full), "field": f["name"], "tag": f["number"], "clr_default": CLR_TO_FALLBACK_PROTO[val_clr], "il_confirmed_type": il_pt}
                     )
 
             for oname, members in one.items():
@@ -429,13 +590,7 @@ def generate_artifacts_from_il_inspect(
             wire_ledger_counts[wstatus] += 1
             if wstatus != "il_confirmed" and (val_clr in AMBIGUOUS_CLR_INTS or (f["map"] and f.get("key_clr_type") in AMBIGUOUS_CLR_INTS)):
                 unresolved_wire_fields.append(
-                    {
-                        "type": "." + norm_type_name(full),
-                        "field": f["name"],
-                        "tag": f["number"],
-                        "declared_clr_type": fo["declared_clr_type"],
-                        "status": wstatus,
-                    }
+                    {"type": "." + norm_type_name(full), "field": f["name"], "tag": f["number"], "declared_clr_type": fo["declared_clr_type"], "status": wstatus}
                 )
             fmap[f["number"]] = fo
 
@@ -469,6 +624,8 @@ def generate_artifacts_from_il_inspect(
             "real_enums_total": len(schema_enums),
             "nested_real_enums_recovered": sorted(nested_real_enums.keys()),
             "oneof_groups": sum(len(v) for v in oneofs.values()),
+            "optional_fields": optional_count,
+            "packed_flags": dict(packed_counts),
             "wire_evidence_counts": dict(wire_ledger_counts),
         },
     }
@@ -485,7 +642,6 @@ def generate_artifacts_from_il_inspect(
         compact=True,
     )
 
-    # Render proto3 including nested real enums inside their parent messages!
     nested_by_parent: dict[str, list[tuple[str, dict[str, int]]]] = collections.defaultdict(list)
     for k, v in sorted(nested_real_enums.items()):
         parent_full = k.split("+", 1)[0]
@@ -590,6 +746,8 @@ def generate_artifacts_from_il_inspect(
         "summary": {
             "total_fields": sum(wire_ledger_counts.values()),
             "by_wire_evidence_status": dict(wire_ledger_counts),
+            "optional_fields": optional_count,
+            "packed_flags": dict(packed_counts),
             "il_corrected_nondefault_int_fields_count": len(il_corrected_fields),
             "unresolved_ambiguous_int_fields_count": len(unresolved_wire_fields),
             "nested_real_enums_recovered": sorted(nested_real_enums.keys()),
@@ -601,7 +759,8 @@ def generate_artifacts_from_il_inspect(
     logger.info(
         f"Generated rerun artifacts: messages={len(mapped)} types={len(schema_types)} "
         f"real_enums={len(schema_enums)} (nested_real={len(nested_real_enums)}) "
-        f"wire_status={dict(wire_ledger_counts)}"
+        f"wire_status={dict(wire_ledger_counts)} il_corrected={len(il_corrected_fields)} "
+        f"optional={optional_count} packed={dict(packed_counts)}"
     )
     return {
         "messages": len(mapped),
@@ -609,6 +768,8 @@ def generate_artifacts_from_il_inspect(
         "real_enums": len(schema_enums),
         "nested_real_enums_recovered": sorted(nested_real_enums.keys()),
         "oneof_groups": sum(len(v) for v in oneofs.values()),
+        "optional_fields": optional_count,
+        "packed_flags": dict(packed_counts),
         "wire_evidence_counts": dict(wire_ledger_counts),
         "il_corrected_count": len(il_corrected_fields),
         "unresolved_ambiguous_int_count": len(unresolved_wire_fields),
@@ -618,7 +779,9 @@ def generate_artifacts_from_il_inspect(
 def main() -> int:
     ap = argparse.ArgumentParser(description="R4-00B reproducible 4.0 LIVE protocol extraction pipeline")
     ap.add_argument("--config", help="Optional JSON config file (CLI flags override config values)")
-    ap.add_argument("--input", dest="input_path", help="Path to user-supplied APK/XAPK/ZIP/DLL/directory")
+    ap.add_argument("--input", dest="input_path", help="Path to user/official Android APK/XAPK/ZIP/DLL/directory")
+    ap.add_argument("--hotpatch-pak", action="append", default=[], help="Optional official Android hotpatch .pak (e.g., pakchunk18-Android_ASTC_P.pak)")
+    ap.add_argument("--hotpatch-note", default="unknown", help="Optional provenance note for supplied hotpatch pak(s)")
     ap.add_argument("--out-dir", dest="output_dir", help="Output directory (default: ProtocolData/extraction_4_0_rerun)")
     ap.add_argument("--log-dir", dest="log_dir", help="Log directory (default: logs/protocol_extraction_4_0)")
     ap.add_argument("--provided-at-utc", dest="provided_at_utc", default="unknown")
@@ -633,6 +796,7 @@ def main() -> int:
         cfg = json.loads(pathlib.Path(args.config).read_text(encoding="utf-8"))
 
     input_str = args.input_path or cfg.get("input_path")
+    hotpatch_strs = list(args.hotpatch_pak) or list(cfg.get("hotpatch_paks") or [])
     out_str = args.output_dir or cfg.get("output_dir") or "ProtocolData/extraction_4_0_rerun"
     log_str = args.log_dir or cfg.get("log_dir") or "logs/protocol_extraction_4_0"
     provided_at = args.provided_at_utc if args.provided_at_utc != "unknown" else cfg.get("provided_at_utc", "unknown")
@@ -649,6 +813,11 @@ def main() -> int:
     if not input_path.exists():
         print(f"ERROR: Input path does not exist: {input_path}", file=sys.stderr)
         return 2
+    hotpatch_paks = [pathlib.Path(p) for p in hotpatch_strs]
+    for hp in hotpatch_paks:
+        if not hp.exists():
+            print(f"ERROR: Hotpatch pak does not exist: {hp}", file=sys.stderr)
+            return 2
 
     out_dir = pathlib.Path(out_str)
     if not out_dir.is_absolute():
@@ -657,13 +826,11 @@ def main() -> int:
     if not log_dir.is_absolute():
         log_dir = REPO_ROOT / log_dir
 
-    # Guard against touching ProtocolData/candidate_4_0
     cand_dir = (REPO_ROOT / "ProtocolData/candidate_4_0").resolve()
     if out_dir.resolve() == cand_dir or cand_dir in out_dir.resolve().parents:
         print("ERROR: Refusing to write inside protected baseline directory ProtocolData/candidate_4_0.", file=sys.stderr)
         return 3
 
-    # Non-destructive output guard
     if out_dir.exists() and any(out_dir.iterdir()) and not allow_overwrite:
         print(f"ERROR: Output directory already exists and is non-empty: {out_dir}. Pass --allow-overwrite or choose a new --out-dir.", file=sys.stderr)
         return 4
@@ -675,13 +842,22 @@ def main() -> int:
 
     t_start = time.monotonic()
     logger.info(f"Starting R4-00B extraction ({TOOL_VERSION}, Executor: Antigravity)")
-    logger.info(f"Input: {input_path.resolve()} | Out: {out_dir} | Logs: {log_dir}")
+    logger.info(f"Input: {input_path.resolve()} | HotpatchPaks: {[str(p) for p in hotpatch_paks]} | Out: {out_dir}")
 
     env_info = capture_environment(log_dir)
 
-    # Stage 1: Register source input
+    # Stage 1: Register source input(s)
     t1 = time.monotonic()
     source_manifest = apk_inspector.inspect_input_package(input_path, provided_at, channel_note)
+    source_manifest["hotpatch_inputs"] = [
+        {
+            "filename": hp.name,
+            "size_bytes": hp.stat().st_size,
+            "digests": apk_inspector.compute_digests(hp),
+            "note": args.hotpatch_note,
+        }
+        for hp in hotpatch_paks
+    ]
     source_manifest["environment_summary"] = {
         "os": env_info["os"],
         "machine": env_info["machine"],
@@ -693,7 +869,8 @@ def main() -> int:
     logger.info(
         f"Registered input: file={source_manifest['input']['original_filename']} "
         f"pkg={source_manifest['package_metadata']['package_name']} "
-        f"ver={source_manifest['package_metadata']['version_name']} ({source_manifest['package_metadata']['version_code']})"
+        f"ver={source_manifest['package_metadata']['version_name']} ({source_manifest['package_metadata']['version_code']}) "
+        f"certs={len(source_manifest['package_metadata']['signing_certificates'])}"
     )
 
     # Stage 2: Discover protocol sources
@@ -704,44 +881,53 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(prefix="wuwa_r4_00b_") as tmp:
         work_dir = pathlib.Path(tmp)
-        discovered = discover_sources(input_path, work_dir, logger, failures)
+        discovered = discover_sources(input_path, hotpatch_paks, work_dir, logger, failures)
         steps_log.append(
             {
                 "step": "discover_protocol_sources",
                 "exit_code": 0,
                 "duration_sec": round(time.monotonic() - t2, 3),
-                "found": {k: len(v) if isinstance(v, list) else v for k, v in discovered.items()},
+                "found": {
+                    "scanned_entries_count": discovered["scanned_entries_count"],
+                    "protocol_dlls": len(discovered["protocol_dlls"]),
+                    "protocol_js": len(discovered["protocol_js"]),
+                    "proto_files": len(discovered["proto_files"]),
+                    "pak_files": len(discovered["pak_files"]),
+                    "obb_base_paks_scanned": len(discovered["obb_base_pak_scans"]),
+                    "hotpatch_paks_unpacked": len(discovered["hotpatch_pak_results"]),
+                },
             }
         )
         logger.info(
             f"Discovery complete: scanned={discovered['scanned_entries_count']} "
             f"dlls={len(discovered['protocol_dlls'])} js={len(discovered['protocol_js'])} "
-            f"protos={len(discovered['proto_files'])} paks={len(discovered['pak_files'])}"
+            f"obb_paks_scanned={len(discovered['obb_base_pak_scans'])} hotpatch_paks={len(discovered['hotpatch_pak_results'])}"
         )
 
-        # Stage 3: If protocol DLL discovered, run IL + metadata inspector
+        # Stage 3: Run IL + metadata inspector on discovered protocol DLL
         if discovered["protocol_dlls"]:
             ok_build, build_rec = ensure_il_inspector_built(logger)
             steps_log.append(build_rec)
             if ok_build:
                 dll_entry = discovered["protocol_dlls"][0]
                 dll_local = pathlib.Path(dll_entry["local_path"])
-                inspect_out = out_dir / "raw_metadata/protocol_il_inspect.json"
+                inspect_tmp = work_dir / "protocol_il_inspect.json"
                 t3 = time.monotonic()
-                cmd = ["dotnet", str(IL_INSPECT_DLL), str(dll_local), str(inspect_out)]
+                cmd = ["dotnet", str(IL_INSPECT_DLL), str(dll_local), str(inspect_tmp)]
                 proc = subprocess.run(cmd, cwd=str(REPO_ROOT), capture_output=True, text=True)
                 steps_log.append(
                     {
                         "step": "protocol_il_inspect",
-                        "command": f"dotnet ProtocolIlInspect.dll <dll> {inspect_out.name}",
+                        "command": f"dotnet ProtocolIlInspect.dll <{dll_entry['relative_path']}> protocol_il_inspect.json",
                         "exit_code": proc.returncode,
                         "duration_sec": round(time.monotonic() - t3, 3),
                         "stdout": proc.stdout.strip(),
                         "stderr": proc.stderr.strip(),
                     }
                 )
-                if proc.returncode == 0 and inspect_out.exists():
-                    inspect_data = json.loads(inspect_out.read_text(encoding="utf-8"))
+                if proc.returncode == 0 and inspect_tmp.exists():
+                    inspect_data = json.loads(inspect_tmp.read_text(encoding="utf-8"))
+                    write_json_gz(out_dir / "raw_metadata/protocol_il_inspect.json.gz", inspect_data)
                     gen_stats = generate_artifacts_from_il_inspect(
                         inspect_data, out_dir / "proto", out_dir / "reports", logger
                     )
@@ -771,12 +957,6 @@ def main() -> int:
                     )
                     logger.error(f"ProtocolIlInspect failed on {dll_entry['relative_path']}")
                     extraction_status = "FAILED"
-        else:
-            logger.info(
-                "No direct protocol .dll found in outer container. If protocol assets reside inside "
-                "encrypted/compressed .pak files or Android hotpatch downloads, supply the decrypted/unpacked "
-                "directory or pak keys + Oodle runtime."
-            )
 
     # Stage 4: Write extraction_manifest.json and file_hashes.json
     extraction_manifest = {
@@ -792,12 +972,14 @@ def main() -> int:
             "proto_files": [{k: v for k, v in x.items() if k != "local_path"} for x in discovered["proto_files"]],
             "pak_files": [{k: v for k, v in x.items() if k != "local_path"} for x in discovered["pak_files"]],
             "obb_containers": discovered["obb_containers"],
+            "obb_base_pak_scans": discovered["obb_base_pak_scans"],
+            "hotpatch_pak_results": discovered["hotpatch_pak_results"],
         },
         "generation_stats": gen_stats,
         "candidate_diff_summary": diff_summary,
         "steps": steps_log,
         "failures": failures,
-        "non_deterministic_fields_note": "duration_sec and log timestamps vary across runs; proto/schema/tsv/enums/netdef/diff outputs are deterministic.",
+        "non_deterministic_fields_note": "duration_sec and log timestamps vary across runs; proto/, raw_metadata/protocol_il_inspect.json.gz, and reports/ outputs are deterministic.",
     }
     write_json(out_dir / "extraction_manifest.json", extraction_manifest)
 

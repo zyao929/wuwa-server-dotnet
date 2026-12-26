@@ -1,0 +1,18 @@
+executor: Antigravity
+tool: extract.py/1.1.0
+os: Linux-6.18.65-x86_64-with-glibc2.39
+machine: x86_64
+python: 3.12.16 (main, Nov 17 2026, 23:02:19) [GCC 13.3.0]
+dotnet_sdks:
+8.0.134 [/usr/lib/dotnet/sdk]
+10.0.115 [/usr/lib/dotnet/sdk]
+dotnet_runtimes:
+Microsoft.AspNetCore.App 8.0.34 [/usr/lib/dotnet/shared/Microsoft.AspNetCore.App]
+Microsoft.AspNetCore.App 10.0.15 [/usr/lib/dotnet/shared/Microsoft.AspNetCore.App]
+Microsoft.NETCore.App 8.0.34 [/usr/lib/dotnet/shared/Microsoft.NETCore.App]
+Microsoft.NETCore.App 10.0.15 [/usr/lib/dotnet/shared/Microsoft.NETCore.App]
+java_version:
+openjdk version "21.0.13.0.3" 2026-10-24
+OpenJDK Runtime Environment (build 21.0.13.0.3+1-1-24.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.13.0.3+1-1-24.04.1-Ubuntu, mixed mode, sharing)
+python_packages: {"androguard": "4.1.4", "asn1crypto": "1.5.1", "cryptography": "50.0.2", "loguru": "0.7.3"}
