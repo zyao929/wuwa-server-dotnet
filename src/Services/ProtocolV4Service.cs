@@ -127,21 +127,23 @@ public static class ProtocolV4Service
             if (name.Length < 2 || name.Length > 12) { ctx.Respond(new JsonObject { ["Code"] = ErrRoleInvalidNameLength, ["Name"] = name }); return; }
             var accountId = ctx.Session.AccountId;
             if (string.IsNullOrEmpty(accountId)) { ctx.Respond(new JsonObject { ["Code"] = NoAccount, ["Name"] = name }); return; }
-            if (rt.Store.NameExists(name)) { ctx.Respond(new JsonObject { ["Code"] = CreateCharacterFailed, ["Name"] = name }); return; }
-            if (rt.Store.FindByAccount(accountId) != null) { ctx.Respond(new JsonObject { ["Code"] = CharacterAlreadyCreated, ["Name"] = name }); return; }
-            var p = rt.Store.Create(accountId, name, sex);
-            if (p is null) { ctx.Respond(new JsonObject { ["Code"] = CreateCharacterFailed, ["Name"] = name }); return; }
-            var snapshot = (JsonObject)p.DeepClone();
-            S.Roles(p)["1402"] = S.NewRole(1402);
-            S.BagAdd(p, 50001, 100, rt.Config); S.BagAdd(p, 50002, 100, rt.Config);
-            S.BagAdd(p, 50003, 1000, rt.Config); S.BagAdd(p, 2, 20000, rt.Config);
-            var incr = S.NewWeaponIncrId(p);
-            S.Weapons(p)[incr.ToString()] = new JsonObject { ["incrId"] = incr, ["weaponId"] = 21010013, ["level"] = 1, ["exp"] = 0, ["breach"] = 0, ["refine"] = 1 };
-            p["lastLoginAt"] = S.NowMs();
-            if (!rt.Store.Save(p))
+            var outcome = rt.Store.TryCreateInitialized(accountId, name, sex, true, p =>
             {
-                RestorePlayer(p, snapshot);
-                ctx.Respond(new JsonObject { ["Code"] = ErrSavePlayerData, ["Name"] = name });
+                S.Roles(p)["1402"] = S.NewRole(1402);
+                S.BagAdd(p, 50001, 100, rt.Config); S.BagAdd(p, 50002, 100, rt.Config);
+                S.BagAdd(p, 50003, 1000, rt.Config); S.BagAdd(p, 2, 20000, rt.Config);
+                var incr = S.NewWeaponIncrId(p);
+                S.Weapons(p)[incr.ToString()] = new JsonObject { ["incrId"] = incr, ["weaponId"] = 21010013, ["level"] = 1, ["exp"] = 0, ["breach"] = 0, ["refine"] = 1 };
+                p["lastLoginAt"] = S.NowMs();
+            }, out var p);
+            if (outcome == PlayerCreateOutcome.NameTaken)
+            { ctx.Respond(new JsonObject { ["Code"] = CreateCharacterFailed, ["Name"] = name }); return; }
+            if (outcome == PlayerCreateOutcome.AccountExists)
+            { ctx.Respond(new JsonObject { ["Code"] = CharacterAlreadyCreated, ["Name"] = name }); return; }
+            if (outcome != PlayerCreateOutcome.Created || p is null)
+            {
+                var code = outcome == PlayerCreateOutcome.InitializationFailed ? CreateCharacterFailed : ErrSavePlayerData;
+                ctx.Respond(new JsonObject { ["Code"] = code, ["Name"] = name });
                 return;
             }
             ctx.Session.PlayerId = J.Long(p["playerId"]); ctx.Session.InGame = false;

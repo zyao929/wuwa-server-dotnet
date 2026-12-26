@@ -3,6 +3,16 @@ using System.Text.Json.Nodes;
 
 namespace Wuwa;
 
+public enum PlayerCreateOutcome
+{
+    Created,
+    NameTaken,
+    AccountExists,
+    InitializationFailed,
+    IdPersistFailed,
+    SaveFailed,
+}
+
 public sealed class PlayerStore
 {
     private readonly string _dir;
@@ -21,8 +31,26 @@ public sealed class PlayerStore
 
     private string FileOf(long id) => Path.Combine(_dir, $"{id}.json");
 
+    private void CleanupTempFiles()
+    {
+        try
+        {
+            foreach (var tmp in Directory.GetFiles(_dir, "*.json.*.tmp"))
+            {
+                try { File.Delete(tmp); } catch { }
+            }
+            var nextTmp = Path.Combine(_dir, "next_id.txt.tmp");
+            if (File.Exists(nextTmp))
+            {
+                try { File.Delete(nextTmp); } catch { }
+            }
+        }
+        catch (Exception e) { Log.Warn($"[store] temp cleanup failed: {e.Message}"); }
+    }
+
     private void LoadAll()
     {
+        CleanupTempFiles();
         long maxId = 100000000;
         foreach (var file in Directory.GetFiles(_dir, "*.json"))
         {
@@ -51,12 +79,28 @@ public sealed class PlayerStore
         Log.Info($"[store] loaded {_byId.Count} players, nextId={_nextId}");
     }
 
-    private void PersistNextId()
+    private bool TryPersistNextId(long value)
     {
         var nextFile = Path.Combine(_dir, "next_id.txt");
         var tmp = nextFile + ".tmp";
-        File.WriteAllText(tmp, _nextId.ToString());
-        File.Move(tmp, nextFile, true);
+        try
+        {
+            if (NextIdFault?.Invoke(value) == true) throw new IOException("injected next_id persist failure");
+            File.WriteAllText(tmp, value.ToString());
+            File.Move(tmp, nextFile, true);
+            return true;
+        }
+        catch (Exception e)
+        {
+            Log.Warn($"persist next_id failed: {e.Message}");
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            return false;
+        }
+    }
+
+    private void PersistNextId()
+    {
+        if (!TryPersistNextId(_nextId)) throw new IOException("persist next_id failed");
     }
 
     public static JsonObject NewPlayer(long id, string accountId, string name, int sex)
@@ -180,21 +224,83 @@ public sealed class PlayerStore
             long id;
             do { id = _nextId++; } while (File.Exists(FileOf(id)) || _byId.ContainsKey(id));
             var p = NewPlayer(id, accountId, name, sex);
-            _byId[id] = p;
-            _byName[name] = id;
-            if (!string.IsNullOrEmpty(accountId))
-            {
-                if (!_byAccount.TryGetValue(accountId, out var list)) _byAccount[accountId] = list = new();
-                list.Add(id);
-            }
+            PublishUnlocked(p);
             PersistNextId();
             Save(p);
             return p;
         }
     }
 
+    /// <summary>
+    /// Atomically create a complete player: initialize first, persist the player file, then publish indexes.
+    /// The next_id allocation is persisted before the player write; a failed player save may therefore leave
+    /// an unused ID gap, which is safe because allocation never goes backwards or reuses an existing save.
+    /// </summary>
+    public PlayerCreateOutcome TryCreateInitialized(string accountId, string name, int sex, bool uniqueAccount,
+        Action<JsonObject> initialize, out JsonObject? player)
+    {
+        player = null;
+        lock (_gate)
+        {
+            if (_byName.ContainsKey(name)) return PlayerCreateOutcome.NameTaken;
+            if (uniqueAccount && !string.IsNullOrEmpty(accountId)
+                && _byAccount.TryGetValue(accountId, out var accountIds) && accountIds.Count > 0)
+                return PlayerCreateOutcome.AccountExists;
+
+            long id = _nextId;
+            while (File.Exists(FileOf(id)) || _byId.ContainsKey(id)) id++;
+            var p = NewPlayer(id, accountId, name, sex);
+            try
+            {
+                initialize(p);
+            }
+            catch (Exception e)
+            {
+                Log.Warn($"[store] initialize player {id} failed: {e.Message}");
+                return PlayerCreateOutcome.InitializationFailed;
+            }
+
+            var previousNextId = _nextId;
+            _nextId = id + 1;
+            if (!TryPersistNextId(_nextId))
+            {
+                _nextId = previousNextId;
+                return PlayerCreateOutcome.IdPersistFailed;
+            }
+            if (!Save(p))
+            {
+                // Keep the persisted next_id reservation: the gap is safe across restart.
+                return PlayerCreateOutcome.SaveFailed;
+            }
+            PublishUnlocked(p);
+            player = p;
+            return PlayerCreateOutcome.Created;
+        }
+    }
+
+    private void PublishUnlocked(JsonObject p)
+    {
+        var id = J.Long(p["playerId"]);
+        if (id <= 0) return;
+        _byId[id] = p;
+        var name = J.Str(p["name"]);
+        if (name.Length > 0) _byName[name] = id;
+        var acc = J.Str(p["accountId"]);
+        if (acc.Length > 0)
+        {
+            if (!_byAccount.TryGetValue(acc, out var list)) _byAccount[acc] = list = new();
+            if (!list.Contains(id)) list.Add(id);
+        }
+    }
+
     /// <summary>Test-only hook: return true to throw inside the real Save failure path before file I/O.</summary>
     internal Func<JsonObject, bool>? SaveFault { get; set; }
+
+    /// <summary>Test-only hook: return true to throw after the temp file is written, before the atomic move.</summary>
+    internal Func<JsonObject, bool>? SaveCommitFault { get; set; }
+
+    /// <summary>Test-only hook: return true to fail the next_id metadata persistence.</summary>
+    internal Func<long, bool>? NextIdFault { get; set; }
 
     public bool Save(JsonObject p)
     {
@@ -208,6 +314,7 @@ public sealed class PlayerStore
             {
                 if (SaveFault?.Invoke(p) == true) throw new IOException("injected PlayerStore.Save failure");
                 File.WriteAllText(tmp, J.ToJson(p, true));
+                if (SaveCommitFault?.Invoke(p) == true) throw new IOException("injected PlayerStore.Save commit failure");
                 File.Move(tmp, path, true);
                 return true;
             }

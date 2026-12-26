@@ -35,6 +35,44 @@ public static class V4SelfTest
         return a.OfType<JsonObject>().Any(x => Num(x, "Id") == id && Num(x, "Count") == count);
     }
 
+    static long NextIdOnDisk(string dir)
+    {
+        var f = Path.Combine(dir, "next_id.txt");
+        return File.Exists(f) && long.TryParse(File.ReadAllText(f).Trim(), out var id) ? id : 0;
+    }
+
+    static int TempCount(string dir) => Directory.Exists(dir) ? Directory.GetFiles(dir, "*.tmp").Length : 0;
+
+    static void WithTempDir(string prefix, Action<string> test)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "wuwa_v4_" + prefix + "_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try { test(dir); }
+        finally { try { Directory.Delete(dir, true); } catch { } }
+    }
+
+    static void WithFreshRuntime(string prefix, Action<string, GameRuntime> test)
+    {
+        WithTempDir(prefix, dir =>
+        {
+            var old = Environment.GetEnvironmentVariable("WUWA_PLAYERS_DIR");
+            Environment.SetEnvironmentVariable("WUWA_PLAYERS_DIR", dir);
+            try { test(dir, new GameRuntime()); }
+            finally { Environment.SetEnvironmentVariable("WUWA_PLAYERS_DIR", old); }
+        });
+    }
+
+    static bool HasStarter(JsonObject saved)
+    {
+        return saved["roles"] is JsonObject roles && roles.ContainsKey("1402")
+            && J.Long(saved["items"]?["50001"]?["count"]) == 100
+            && J.Long(saved["items"]?["50002"]?["count"]) == 100
+            && J.Long(saved["items"]?["50003"]?["count"]) == 1000
+            && J.Long(saved["items"]?["2"]?["count"]) == 20000
+            && saved["weapons"] is JsonObject weapons
+            && weapons.Any(kv => kv.Value is JsonObject w && J.Long(w["weaponId"]) == 21010013);
+    }
+
     public static int Run()
     {
         var temp = Path.Combine(Path.GetTempPath(), "wuwa_v4_selftest_" + Guid.NewGuid().ToString("N"));
@@ -131,23 +169,164 @@ public static class V4SelfTest
         Check(J.ToJson(memUse, true) == File.ReadAllText(savePath), "R4-01 15964 Save failure leaves in-memory player identical to disk");
 
         var failCreateSession = new Session { AccountId = "create-save-fail" };
+        var nextBeforeFailCreate = NextIdOnDisk(temp);
         rt2.Store.SaveFault = p => p["roles"] is JsonObject r && r.ContainsKey("1402");
         var failCreate = Call(rt2, failCreateSession, 101, new JsonObject { ["Sex"] = 0, ["Name"] = "SaveFail" });
         rt2.Store.SaveFault = null;
-        var failPid = rt2.Store.FindByAccount("create-save-fail") ?? 0;
-        var failMem = failPid > 0 ? rt2.Store.Get(failPid) : null;
-        var failDiskPath = Path.Combine(temp, failPid + ".json");
+        var failFile = Path.Combine(temp, nextBeforeFailCreate + ".json");
         Check(Num(failCreate.Wire, "Code") == 2600148 && Num(failCreate.Wire, "PlayerId") == 0
             && failCreate.Pushes.Count == 0 && failCreateSession.PlayerId == 0
-            && failPid > 0 && failMem is not null && File.Exists(failDiskPath)
-            && failMem["roles"] is JsonObject fr && fr.Count == 0
-            && failMem["items"] is JsonObject fi && fi.Count == 0
-            && failMem["weapons"] is JsonObject fw && fw.Count == 0
-            && J.Long(J.ReadObjFile(failDiskPath)["lastLoginAt"]) == 0,
-            "R4-01 101 final Save failure returns ErrSavePlayerData=2600148, no success session, starter grants rolled back");
-        Check(failMem is not null && J.ToJson(failMem, true) == File.ReadAllText(failDiskPath), "R4-01 101 final Save failure leaves base in-memory player identical to disk");
-        Console.WriteLine($"[v4-selftest] {(_fail == 0 ? "PASS" : "FAIL")} passed={_ok} failed={_fail}");
+            && rt2.Store.FindByAccount("create-save-fail") is null && !rt2.Store.NameExists("SaveFail")
+            && !rt2.Store.AllIds.Contains(nextBeforeFailCreate)
+            && !File.Exists(failFile) && NextIdOnDisk(temp) == nextBeforeFailCreate + 1 && TempCount(temp) == 0,
+            "R4-02 101 Save failure leaves no base/partial player or account/name index; ID is reserved as documented gap");
+        var afterFailRestart = new PlayerStore(temp);
+        Check(afterFailRestart.FindByAccount("create-save-fail") is null && !afterFailRestart.NameExists("SaveFail")
+            && !afterFailRestart.AllIds.Contains(nextBeforeFailCreate),
+            "R4-02 restart after 101 Save failure discovers no incomplete character");
         try { Directory.Delete(temp, true); } catch { }
+        RunAtomicCreateTests();
+        Console.WriteLine($"[v4-selftest] {(_fail == 0 ? "PASS" : "FAIL")} passed={_ok} failed={_fail}");
         return _fail == 0 ? 0 : 1;
+    }
+
+    static void RunAtomicCreateTests()
+    {
+        WithFreshRuntime("r4_02_prewrite", (dir, rt) =>
+        {
+            var s = new Session { AccountId = "atomic-prewrite" };
+            rt.Store.SaveFault = p => p["roles"] is JsonObject r && r.ContainsKey("1402");
+            var res = Call(rt, s, 101, new JsonObject { ["Sex"] = 1, ["Name"] = "AtomicPre" });
+            rt.Store.SaveFault = null;
+            Check(Num(res.Wire, "Code") == 2600148 && Num(res.Wire, "PlayerId") == 0
+                && rt.Store.AllIds.Count == 0 && rt.Store.FindByAccount("atomic-prewrite") is null && !rt.Store.NameExists("AtomicPre")
+                && !File.Exists(Path.Combine(dir, "100000001.json"))
+                && NextIdOnDisk(dir) == 100000002 && TempCount(dir) == 0,
+                "R4-02 101 pre-commit Save failure leaves no player file/index and reserves ID 100000001 as gap");
+            var restarted = new PlayerStore(dir);
+            Check(restarted.AllIds.Count == 0 && restarted.FindByAccount("atomic-prewrite") is null
+                && !restarted.NameExists("AtomicPre"),
+                "R4-02 restart after pre-commit failure discovers no partial character");
+            var outcome = restarted.TryCreateInitialized("restart-atomic", "RestartAtomic", 0, true,
+                p => S.Roles(p)["1402"] = S.NewRole(1402), out var p2);
+            Check(outcome == PlayerCreateOutcome.Created && p2 is not null && J.Long(p2["playerId"]) == 100000002
+                && File.Exists(Path.Combine(dir, "100000002.json")) && restarted.AllIds.Count == 1,
+                "R4-02 restart after gap creates player 100000002 without collision or reuse");
+        });
+
+        WithFreshRuntime("r4_02_commit", (dir, rt) =>
+        {
+            var s = new Session { AccountId = "atomic-commit" };
+            rt.Store.SaveCommitFault = p => p["roles"] is JsonObject r && r.ContainsKey("1402");
+            var res = Call(rt, s, 101, new JsonObject { ["Sex"] = 0, ["Name"] = "AtomicCommit" });
+            rt.Store.SaveCommitFault = null;
+            Check(Num(res.Wire, "Code") == 2600148 && Num(res.Wire, "PlayerId") == 0
+                && rt.Store.AllIds.Count == 0 && rt.Store.FindByAccount("atomic-commit") is null && !rt.Store.NameExists("AtomicCommit")
+                && !File.Exists(Path.Combine(dir, "100000001.json"))
+                && NextIdOnDisk(dir) == 100000002 && TempCount(dir) == 0,
+                "R4-02 101 commit failure after temp write leaves no partial player, index, or temp file");
+            var restarted = new PlayerStore(dir);
+            Check(restarted.AllIds.Count == 0 && restarted.FindByAccount("atomic-commit") is null
+                && !restarted.NameExists("AtomicCommit"),
+                "R4-02 restart after commit failure discovers no incomplete character");
+            var retry = Call(rt, s, 101, new JsonObject { ["Sex"] = 0, ["Name"] = "AtomicCommit" });
+            var retryPid = Num(retry.Wire, "PlayerId");
+            var saved = retryPid > 0 && File.Exists(Path.Combine(dir, retryPid + ".json"))
+                ? J.ReadObjFile(Path.Combine(dir, retryPid + ".json")) : new JsonObject();
+            var loaded = new PlayerStore(dir);
+            Check(Num(retry.Wire, "Code") == 0 && retryPid == 100000002 && HasStarter(saved)
+                && loaded.AllIds.Count == 1 && loaded.FindByAccount("atomic-commit") == retryPid,
+                "R4-02 retry after commit failure persists one complete player at reserved ID 100000002");
+        });
+
+        WithFreshRuntime("r4_02_nextid", (dir, rt) =>
+        {
+            var s = new Session { AccountId = "atomic-nextid" };
+            rt.Store.NextIdFault = _ => true;
+            var res = Call(rt, s, 101, new JsonObject { ["Sex"] = 0, ["Name"] = "AtomicNextId" });
+            rt.Store.NextIdFault = null;
+            Check(Num(res.Wire, "Code") == 2600148 && Num(res.Wire, "PlayerId") == 0
+                && rt.Store.AllIds.Count == 0 && rt.Store.FindByAccount("atomic-nextid") is null && !rt.Store.NameExists("AtomicNextId")
+                && !File.Exists(Path.Combine(dir, "100000001.json")) && !File.Exists(Path.Combine(dir, "next_id.txt"))
+                && TempCount(dir) == 0,
+                "R4-02 next_id persistence failure leaves no player file/index and no next_id mutation");
+            var restarted = new PlayerStore(dir);
+            Check(restarted.AllIds.Count == 0 && restarted.FindByAccount("atomic-nextid") is null
+                && !restarted.NameExists("AtomicNextId"),
+                "R4-02 restart after next_id failure discovers no partial character");
+            var retry = Call(rt, s, 101, new JsonObject { ["Sex"] = 0, ["Name"] = "AtomicNextId" });
+            var retryPid = Num(retry.Wire, "PlayerId");
+            var saved = retryPid > 0 && File.Exists(Path.Combine(dir, retryPid + ".json"))
+                ? J.ReadObjFile(Path.Combine(dir, retryPid + ".json")) : new JsonObject();
+            var loaded = new PlayerStore(dir);
+            Check(Num(retry.Wire, "Code") == 0 && retryPid == 100000001 && HasStarter(saved)
+                && loaded.AllIds.Count == 1 && loaded.FindByAccount("atomic-nextid") == retryPid,
+                "R4-02 retry after next_id failure creates complete player 100000001 without ID gap");
+            var dupName = Call(rt, new Session { AccountId = "atomic-other" }, 101,
+                new JsonObject { ["Sex"] = 0, ["Name"] = "AtomicNextId" });
+            var dupAccount = Call(rt, new Session { AccountId = "atomic-nextid" }, 101,
+                new JsonObject { ["Sex"] = 0, ["Name"] = "AtomicSecond" });
+            Check(Num(dupName.Wire, "Code") == 100004 && Num(dupAccount.Wire, "Code") == 1100205
+                && new PlayerStore(dir).AllIds.Count == 1,
+                "R4-02 handler duplicate name=100004 and duplicate account=1100205 add no second player");
+        });
+
+        WithTempDir("r4_02_initializer", dir =>
+        {
+            var store = new PlayerStore(dir);
+            var outcome = store.TryCreateInitialized("init-atomic", "InitAtomic", 0, true,
+                _ => throw new InvalidOperationException("injected starter grant failure"), out var p);
+            Check(outcome == PlayerCreateOutcome.InitializationFailed && p is null
+                && store.AllIds.Count == 0 && store.FindByAccount("init-atomic") is null
+                && !store.NameExists("InitAtomic") && !File.Exists(Path.Combine(dir, "100000001.json"))
+                && !File.Exists(Path.Combine(dir, "next_id.txt")) && TempCount(dir) == 0,
+                "R4-02 starter initialization failure leaves no player file, index, or next_id mutation");
+            var restarted = new PlayerStore(dir);
+            Check(restarted.AllIds.Count == 0 && restarted.FindByAccount("init-atomic") is null
+                && !restarted.NameExists("InitAtomic"),
+                "R4-02 restart after starter initialization failure discovers no partial character");
+            var ok = restarted.TryCreateInitialized("init-atomic", "InitAtomic", 0, true,
+                p2 => S.Roles(p2)["1402"] = S.NewRole(1402), out var p3);
+            Check(ok == PlayerCreateOutcome.Created && p3 is not null && J.Long(p3["playerId"]) == 100000001
+                && new PlayerStore(dir).FindByAccount("init-atomic") == 100000001,
+                "R4-02 after initializer failure the next create reuses unallocated ID 100000001 safely");
+        });
+
+        WithTempDir("r4_02_concurrent_account", dir =>
+        {
+            var store = new PlayerStore(dir);
+            var tasks = Enumerable.Range(0, 8).Select(i => Task.Run(() =>
+                store.TryCreateInitialized("same-account", "ConcurrentAccount" + i, 0, true,
+                    p => S.Roles(p)["1402"] = S.NewRole(1402), out _))).ToArray();
+            Task.WaitAll(tasks);
+            var outcomes = tasks.Select(t => t.Result).ToList();
+            Check(outcomes.Count(x => x == PlayerCreateOutcome.Created) == 1
+                && outcomes.Count(x => x == PlayerCreateOutcome.AccountExists) == 7
+                && store.AllIds.Count == 1 && Directory.GetFiles(dir, "*.json").Length == 1,
+                "R4-02 concurrent same-account creates: one Created, seven AccountExists, one persisted file");
+        });
+
+        WithTempDir("r4_02_concurrent_name", dir =>
+        {
+            var store = new PlayerStore(dir);
+            var tasks = Enumerable.Range(0, 8).Select(i => Task.Run(() =>
+                store.TryCreateInitialized("concurrent-account-" + i, "SameConcurrentName", 0, true,
+                    p => S.Roles(p)["1402"] = S.NewRole(1402), out _))).ToArray();
+            Task.WaitAll(tasks);
+            var outcomes = tasks.Select(t => t.Result).ToList();
+            Check(outcomes.Count(x => x == PlayerCreateOutcome.Created) == 1
+                && outcomes.Count(x => x == PlayerCreateOutcome.NameTaken) == 7
+                && store.AllIds.Count == 1 && Directory.GetFiles(dir, "*.json").Length == 1,
+                "R4-02 concurrent duplicate-name creates: one Created, seven NameTaken, one persisted file");
+        });
+
+        WithTempDir("r4_02_temp_cleanup", dir =>
+        {
+            File.WriteAllText(Path.Combine(dir, "100000001.json.999.tmp"), "stale");
+            File.WriteAllText(Path.Combine(dir, "next_id.txt.tmp"), "stale");
+            var store = new PlayerStore(dir);
+            Check(store.AllIds.Count == 0 && TempCount(dir) == 0 && !File.Exists(Path.Combine(dir, "next_id.txt")),
+                "R4-02 startup cleanup removes stale player/next_id temp files");
+        });
     }
 }
