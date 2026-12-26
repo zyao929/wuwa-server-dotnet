@@ -1,0 +1,7 @@
+# Pinned Python dependencies for Task R4-00B reproducible extraction (Executor: Antigravity)
+# Core extraction, ZIP/AXML parsing, .NET IL invocation, and candidate diffing use Python 3.12 stdlib.
+# Install these pinned packages for APK Signature Scheme v2/v3 inspection and AES pak decryption:
+androguard==4.1.4
+asn1crypto==1.5.1
+cryptography==50.0.2
+loguru==0.7.3

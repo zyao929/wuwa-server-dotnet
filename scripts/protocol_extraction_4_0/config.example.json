@@ -1,0 +1,13 @@
+{
+  "_comment": "Template configuration for Task R4-00B reproducible 4.0 protocol extraction. Copy to a local untracked config.json and set real paths. Never commit raw APKs, keys, or secrets.",
+  "input_path": "/path/to/user_provided_android_4_0_package.apk",
+  "output_dir": "ProtocolData/extraction_4_0_rerun",
+  "log_dir": "logs/protocol_extraction_4_0",
+  "provided_at_utc": "YYYY-MM-DDTHH:MM:SSZ",
+  "channel_note": "record only what user explicitly stated; otherwise unknown",
+  "candidate_baseline_schema": "ProtocolData/candidate_4_0/protocol_schema.json",
+  "same_platform_as_candidate": false,
+  "keys_json": null,
+  "oodle_lib": null,
+  "allow_overwrite": false
+}
