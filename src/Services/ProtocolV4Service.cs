@@ -236,6 +236,7 @@ public static class ProtocolV4Service
             ctx.Push(28216, V4EnergyLivenessGiftService.BuildLivenessUpdateNotify(p));
             foreach (var (qid, qbody) in V4WorldDungeonSocialQuestService.BuildQuestEnterPushes(p))
                 ctx.Push(qid, qbody);
+            V4CombatBuffPassiveService.EmitEnterGameSync(ctx, p);
         });
 
         d.Register(107, ctx =>
@@ -248,6 +249,7 @@ public static class ProtocolV4Service
             ctx.Session.InGame = true;
             ctx.Respond(new JsonObject { ["ErrorCode"] = OK, ["LastRecvSeqNo"] = J.Int(ctx.Req["LastSvrSeqNo"]), ["Timestamp"] = S.NowMs(), ["IsPermittedSilentLogin"] = true });
             ctx.Push(17182, new JsonObject { ["RoleList"] = RoleList(rt, p) });
+            V4CombatBuffPassiveService.EmitEnterGameSync(ctx, p);
         });
         d.Register(1650, _ => { });
 
@@ -578,6 +580,7 @@ public static class ProtocolV4Service
         V4MechaMotorService.Register(rt);
         V4EnergyLivenessGiftService.Register(rt);
         V4CraftService.Register(rt);
+        V4CombatBuffPassiveService.Register(rt);
     }
 
     sealed record RoleUpResult(int Code, int Level, int Exp, JsonObject RefundMap, JsonArray UpdatedItems, JsonArray RemovedItems, long OverExp, long RefundedExp, long DiscardedSubUnitExp);

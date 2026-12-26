@@ -239,6 +239,11 @@ public static class V4WeaponPhantomService
             var wConfs = gp["weapons"] as JsonObject ?? new JsonObject();
             var wResons = gp["weaponReson"] as JsonObject ?? new JsonObject();
 
+            var preRefineRole = ctx.OwnPlayer() is JsonObject preRP ? J.Long(S.Weapons(preRP)[incId.ToString()]?["roleId"]) : 0L;
+            var preRefineEff = (preRefineRole > 0 && ctx.OwnPlayer() is JsonObject preRP2)
+                ? V4CombatBuffPassiveService.ComputeRoleActiveEffects(preRP2, preRefineRole)
+                : null;
+
             var outcome = rt.Store.TryUpdatePlayer(ctx.Session.PlayerId, working =>
             {
                 var weapons = S.Weapons(working);
@@ -285,6 +290,11 @@ public static class V4WeaponPhantomService
             ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.OK, ["IncId"] = incId, ["ReaonLevel"] = res.Refine });
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
             if (res.RemovedWeapons.Count > 0) ctx.Push(19768, new JsonObject { ["WeaponItemIncrIdList"] = res.RemovedWeapons });
+            if (preRefineRole > 0 && preRefineEff is not null && ctx.OwnPlayer() is JsonObject liveRP)
+            {
+                ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveRP, preRefineRole));
+                V4CombatBuffPassiveService.EmitRoleEffectDelta(ctx, liveRP, preRefineRole, preRefineEff);
+            }
         });
 
         // 24059 EquipTakeOnRequest -> 20376 EquipTakeOnResponse (equips weapon Pos=0 or weapon skin Pos=1 to owned role).
@@ -294,6 +304,16 @@ public static class V4WeaponPhantomService
             var single = ctx.Req["Data"] as JsonObject;
             if (single is null) { ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.ErrItemInvalidParams, ["DataList"] = new JsonArray() }); return; }
             var dataList = new JsonArray { single.DeepClone() };
+            var preEquipEffs = new Dictionary<long, V4CombatBuffPassiveService.RoleActiveEffects>();
+            if (ctx.OwnPlayer() is JsonObject preEP)
+            {
+                var targetRid = J.Long(single["RoleID"]);
+                if (targetRid > 0) preEquipEffs[targetRid] = V4CombatBuffPassiveService.ComputeRoleActiveEffects(preEP, targetRid);
+                var eqInc = J.Int(single["EquipIncID"]);
+                var prevHolder = J.Long(S.Weapons(preEP)[eqInc.ToString()]?["roleId"]);
+                if (prevHolder > 0 && !preEquipEffs.ContainsKey(prevHolder))
+                    preEquipEffs[prevHolder] = V4CombatBuffPassiveService.ComputeRoleActiveEffects(preEP, prevHolder);
+            }
 
             var outcome = rt.Store.TryUpdatePlayer(ctx.Session.PlayerId, working =>
             {
@@ -346,7 +366,11 @@ public static class V4WeaponPhantomService
             if (outcome == PlayerMutateOutcome.Committed && res is not null && ctx.OwnPlayer() is JsonObject liveP)
             {
                 foreach (var affectedRid in res.List.OfType<JsonObject>().Select(x => J.Long(x["RoleID"])).Where(x => x > 0).Distinct())
+                {
                     ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP, affectedRid));
+                    if (preEquipEffs.TryGetValue(affectedRid, out var beforeEff))
+                        V4CombatBuffPassiveService.EmitRoleEffectDelta(ctx, liveP, affectedRid, beforeEff);
+                }
             }
         });
 
@@ -499,6 +523,19 @@ public static class V4WeaponPhantomService
             var normPos = pos == 0 ? 1 : pos;
             if (normPos < 1 || normPos > 5) { ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.ErrItemInvalidParams }); return; }
 
+            var prePhEffs = new Dictionary<long, V4CombatBuffPassiveService.RoleActiveEffects>();
+            if (ctx.OwnPlayer() is JsonObject prePhP)
+            {
+                if (roleId > 0) prePhEffs[roleId] = V4CombatBuffPassiveService.ComputeRoleActiveEffects(prePhP, roleId);
+                if (incId > 0)
+                {
+                    var prevPh = V4Data.EnsureArr(prePhP, "phantoms").OfType<JsonObject>().FirstOrDefault(x => J.Int(x["incrId"]) == incId);
+                    var prevHolder = prevPh != null ? J.Long(prevPh["roleId"]) : 0L;
+                    if (prevHolder > 0 && !prePhEffs.ContainsKey(prevHolder))
+                        prePhEffs[prevHolder] = V4CombatBuffPassiveService.ComputeRoleActiveEffects(prePhP, prevHolder);
+                }
+            }
+
             var outcome = rt.Store.TryUpdatePlayer(ctx.Session.PlayerId, working =>
             {
                 if (S.Role(working, roleId) is null) return (false, new EquipRes(V4Data.ErrRoleNotActive, new JsonArray()));
@@ -522,7 +559,13 @@ public static class V4WeaponPhantomService
             ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.OK, ["EquipInfoList"] = res.List.DeepClone() });
             ctx.Push(27692, new JsonObject { ["EquipInfo"] = res.List });
             if (ctx.OwnPlayer() is JsonObject liveP)
-                ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP, roleId));
+            {
+                foreach (var (affectedRid, beforeEff) in prePhEffs)
+                {
+                    ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP, affectedRid));
+                    V4CombatBuffPassiveService.EmitRoleEffectDelta(ctx, liveP, affectedRid, beforeEff);
+                }
+            }
         });
 
         // 23345 PhantomIdentifyRequest -> 20256 PhantomIdentifyResponse (rolls sub-props from 4.0 phantomSubProps).

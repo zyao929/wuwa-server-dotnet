@@ -30,9 +30,12 @@ public static class V4RoleStatCalculator
         var roleGrowth = cfg["roleGrowth"] as JsonObject ?? new JsonObject();
         var wepStats = cfg["weaponStats"] as JsonObject ?? new JsonObject();
         var wepGrowth = cfg["weaponGrowth"] as JsonObject ?? new JsonObject();
+        var wepResonBuffs = cfg["weaponResonBuffs"] as JsonObject ?? new JsonObject();
         var skillTrees = cfg["skillTrees"] as JsonObject ?? new JsonObject();
+        var resChains = cfg["resonantChains"] as JsonObject ?? new JsonObject();
         var fetterGroups = cfg["phantomFetterGroups"] as JsonObject ?? new JsonObject();
         var fetters = cfg["phantomFetters"] as JsonObject ?? new JsonObject();
+        var fetterBuffs = cfg["phantomFetterBuffs"] as JsonObject ?? new JsonObject();
 
         var role = S.Role(player, roleId);
         var level = Math.Clamp(role != null ? J.Int(role["level"], 1) : 1, 1, 90);
@@ -76,7 +79,8 @@ public static class V4RoleStatCalculator
             }
         }
 
-        // 2. Equipped Weapon: FirstProp (Base ATK) adds to BaseProp; SecondProp adds to AddProp or pctMods.
+        // 2. Equipped Weapon: FirstProp (Base ATK) adds to BaseProp; SecondProp adds to AddProp or pctMods;
+        // plus any unconditional static WeaponReson buff modifiers from db_weapon.db + db_buff.db.
         var eqWeapon = S.Weapons(player).Select(kv => kv.Value).OfType<JsonObject>()
             .FirstOrDefault(w => J.Long(w["roleId"]) == roleId);
         if (eqWeapon is not null)
@@ -84,6 +88,7 @@ public static class V4RoleStatCalculator
             var wid = J.Int(eqWeapon["weaponId"]);
             var wLv = Math.Clamp(J.Int(eqWeapon["level"], 1), 1, 90);
             var wBr = Math.Clamp(J.Int(eqWeapon["breach"], 0), 0, 6);
+            var wRef = Math.Clamp(J.Int(eqWeapon["refine"], 1), 1, 5);
             if (wepStats[wid.ToString()] is JsonObject ws)
             {
                 if (ws["firstProp"] is JsonArray fp && fp.Count >= 3)
@@ -106,6 +111,9 @@ public static class V4RoleStatCalculator
                     var scaled = val * mult / 10000.0;
                     ApplyPropEntry(pid, scaled, isRatio, addMap, pctMods);
                 }
+                var resonId = J.Int(ws["resonId"], wid);
+                if (wepResonBuffs[resonId.ToString()]?[wRef.ToString()]?["staticStats"] is JsonArray wStatic)
+                    ApplyStaticBuffStats(wStatic, addMap, pctMods);
             }
         }
 
@@ -123,6 +131,24 @@ public static class V4RoleStatCalculator
                 {
                     if (entry.Count < 3) continue;
                     ApplyPropEntry(J.Int(entry[0]), J.Num(entry[1]), J.Int(entry[2]) != 0, addMap, pctMods);
+                }
+            }
+        }
+
+        // 3b. Unlocked Resonant Chain unconditional permanent static stat buffs (db_resonate_chain.db + db_buff.db).
+        if (role is not null)
+        {
+            var unlockedChain = Math.Clamp(J.Int(role["chain"], 0), 0, 6);
+            if (unlockedChain > 0)
+            {
+                var chainGroupId = J.Int(rLink?["resonantChainGroupId"], (int)Math.Clamp(roleId, 0, int.MaxValue));
+                if (resChains[chainGroupId.ToString()] is JsonObject chainGroup)
+                {
+                    for (int step = 1; step <= unlockedChain; step++)
+                    {
+                        if (chainGroup[step.ToString()]?["staticStats"] is JsonArray rcStatic)
+                            ApplyStaticBuffStats(rcStatic, addMap, pctMods);
+                    }
                 }
             }
         }
@@ -166,15 +192,22 @@ public static class V4RoleStatCalculator
                 var needCount = J.Int(pair[0]);
                 var fetterId = J.Int(pair[1]);
                 if (needCount <= 0 || species.Count < needCount) continue;
-                if (fetters[fetterId.ToString()] is not JsonArray fProps) continue;
-                foreach (var fp in fProps.OfType<JsonArray>())
+                if (fetters[fetterId.ToString()] is JsonArray fProps)
                 {
-                    if (fp.Count < 3) continue;
-                    var pid = J.Int(fp[0]);
-                    var val = J.Num(fp[1]);
-                    var isRatio = J.Int(fp[2]) != 0;
-                    ApplyPropEntry(pid, val, isRatio, addMap, pctMods);
-                    ApplyPropEntry(pid, val, isRatio, phantomAddMap, phantomPctMods);
+                    foreach (var fp in fProps.OfType<JsonArray>())
+                    {
+                        if (fp.Count < 3) continue;
+                        var pid = J.Int(fp[0]);
+                        var val = J.Num(fp[1]);
+                        var isRatio = J.Int(fp[2]) != 0;
+                        ApplyPropEntry(pid, val, isRatio, addMap, pctMods);
+                        ApplyPropEntry(pid, val, isRatio, phantomAddMap, phantomPctMods);
+                    }
+                }
+                if (fetterBuffs[fetterId.ToString()]?["staticStats"] is JsonArray fbStatic)
+                {
+                    ApplyStaticBuffStats(fbStatic, addMap, pctMods);
+                    ApplyStaticBuffStats(fbStatic, phantomAddMap, phantomPctMods);
                 }
             }
         }
@@ -225,6 +258,22 @@ public static class V4RoleStatCalculator
                 : (int)Math.Round(val, MidpointRounding.AwayFromZero);
             if (flat != 0)
                 addMap[propId] = addMap.GetValueOrDefault(propId) + flat;
+        }
+    }
+
+    static void ApplyStaticBuffStats(JsonArray stats, Dictionary<int, int> addMap, Dictionary<int, double> pctMods)
+    {
+        foreach (var entry in stats.OfType<JsonArray>())
+        {
+            if (entry.Count < 3) continue;
+            var attrId = J.Int(entry[0]);
+            var calcPolicy = J.Int(entry[1]);
+            var val = J.Int(entry[2]);
+            if (attrId <= 0 || val == 0) continue;
+            if (calcPolicy == 1)
+                pctMods[attrId] = pctMods.GetValueOrDefault(attrId) + (val / 10000.0);
+            else
+                addMap[attrId] = addMap.GetValueOrDefault(attrId) + val;
         }
     }
 

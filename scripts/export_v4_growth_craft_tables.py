@@ -92,28 +92,103 @@ def read_single_subtable_i32_map(fb, voff):
     return res
 
 
+def read_f64_vec(fb, voff):
+    p = fb._field_pos(fb.root, voff)
+    if not p:
+        return []
+    vp = p + struct.unpack_from("<I", fb.buf, p)[0]
+    n = struct.unpack_from("<I", fb.buf, vp)[0]
+    return [int(struct.unpack_from("<d", fb.buf, vp + 4 + i * 8)[0]) for i in range(n)]
+
+
+def read_str_vec_nonempty(fb, voff):
+    p = fb._field_pos(fb.root, voff)
+    if not p:
+        return []
+    vp = p + struct.unpack_from("<I", fb.buf, p)[0]
+    n = struct.unpack_from("<I", fb.buf, vp)[0]
+    out = []
+    for i in range(n):
+        ep = vp + 4 + i * 4
+        sp = ep + struct.unpack_from("<I", fb.buf, ep)[0]
+        sl = struct.unpack_from("<I", fb.buf, sp)[0]
+        s = fb.buf[sp + 4 : sp + 4 + sl].decode("utf-8", "replace")
+        if s:
+            out.append(s)
+    return out
+
+
+def extract_buff_uncond_static(buff_blob):
+    """Returns [attrId, calcPolicy (0=add, 1=ratio/10000), value] if the official db_buff.db row
+    is an unconditional infinite static attribute modifier (DurationPolicy==1, AttributeId>0,
+    CalculationPolicy in (0,1), and empty GameplayTag conditions at voff 62/64/70/72)."""
+    fb = FB(buff_blob)
+    if fb.i32(8) != 1:
+        return None
+    attr_id = fb.i32(28)
+    if attr_id <= 0:
+        return None
+    calc = fb.vec_i32(30)
+    c0 = calc[0] if calc else 0
+    if c0 not in (0, 1):
+        return None
+    val1 = fb.vec_i32(32)
+    if not val1 or val1[0] == 0:
+        return None
+    if read_str_vec_nonempty(fb, 62) or read_str_vec_nonempty(fb, 64) or read_str_vec_nonempty(fb, 70) or read_str_vec_nonempty(fb, 72):
+        return None
+    return [attr_id, c0, val1[0]]
+
+
 def export_role_stats_skills(pc_dir, p2_dir, out_path):
     prop_db = os.path.join(p2_dir, "db_property.db")
     stree_db = os.path.join(p2_dir, "db_skillTree.db")
+    ps_db = os.path.join(p2_dir, "db_PassiveSkill.db")
     role_db = os.path.join(pc_dir, "db_role.db")
     wep_db = os.path.join(pc_dir, "db_weapon.db")
     ph_db = os.path.join(pc_dir, "db_phantom.db")
     sk_db = os.path.join(pc_dir, "db_skill.db")
     rc_db = os.path.join(pc_dir, "db_resonate_chain.db")
     cond_db = os.path.join(pc_dir, "db_condition.db")
+    buff_db = os.path.join(pc_dir, "db_buff.db")
 
     provenance = {}
     for label, path in [
         ("db_property.db", prop_db),
         ("db_skillTree.db", stree_db),
+        ("db_PassiveSkill.db", ps_db),
         ("db_role.db", role_db),
         ("db_weapon.db", wep_db),
         ("db_phantom.db", ph_db),
         ("db_skill.db", sk_db),
         ("db_resonate_chain.db", rc_db),
         ("db_condition.db", cond_db),
+        ("db_buff.db", buff_db),
     ]:
         provenance[label] = {"bytes": os.path.getsize(path), "sha256": sha256_file(path)}
+
+    # Preload verified official PassiveSkill IDs and Buff blobs for exact cross-referencing
+    pscon = sqlite3.connect(ps_db)
+    passive_skill_id_set = {int(r[0]) for r in pscon.execute("SELECT Id FROM passiveskill")}
+    pscon.close()
+
+    bcon = sqlite3.connect(buff_db)
+    buff_blob_map = {int(r[0]): r[1] for r in bcon.execute("SELECT Id, BinData FROM buff")}
+    bcon.close()
+
+    def classify_buff_ids(ids):
+        verified_buffs = []
+        verified_passives = []
+        static_stats = []
+        for bid in ids:
+            if bid in buff_blob_map:
+                verified_buffs.append(bid)
+                st = extract_buff_uncond_static(buff_blob_map[bid])
+                if st is not None:
+                    static_stats.append(st)
+            if bid in passive_skill_id_set:
+                verified_passives.append(bid)
+        return verified_buffs, verified_passives, static_stats
 
     # 1. Role links from db_role.db :: roleinfo
     rcon = sqlite3.connect(role_db)
@@ -164,24 +239,43 @@ def export_role_stats_skills(pc_dir, p2_dir, out_path):
         weapon_growth[f"{cid}:{lv}:{br}"] = fb.i32(12)
     pcon.close()
 
-    # 3. Weapon stats from db_weapon.db :: weaponconf
+    # 3. Weapon stats & WeaponReson buffs from db_weapon.db
     wcon = sqlite3.connect(wep_db)
     weapon_stats = {}
+    needed_reson_ids = set()
     for wid, b in wcon.execute("SELECT ItemId, BinData FROM weaponconf ORDER BY ItemId"):
         fb = FB(b)
         p1 = read_subtable_prop_float(fb, 24)
         c1 = fb.i32(26)
         p2 = read_subtable_prop_float(fb, 28)
         c2 = fb.i32(30)
+        reson_id = fb.i32(32) or wid
+        needed_reson_ids.add(reson_id)
         weapon_stats[str(wid)] = {
             "firstProp": p1,
             "firstCurve": c1,
             "secondProp": p2,
             "secondCurve": c2,
+            "resonId": reson_id,
         }
+
+    weapon_reson_buffs = {}
+    for _, rsid, lv, b in wcon.execute("SELECT Id, ResonId, Level, BinData FROM weaponreson ORDER BY ResonId, Level"):
+        if rsid not in needed_reson_ids:
+            continue
+        fb = FB(b)
+        raw_bids = read_f64_vec(fb, 12)
+        vbuffs, vpassives, sstats = classify_buff_ids(raw_bids)
+        if vbuffs or vpassives or sstats:
+            entry = {"buffIds": vbuffs}
+            if vpassives:
+                entry["passiveSkillIds"] = vpassives
+            if sstats:
+                entry["staticStats"] = sstats
+            weapon_reson_buffs.setdefault(str(rsid), {})[str(lv)] = entry
     wcon.close()
 
-    # 4. Phantom growth, main prop items, and Sonata fetters from db_phantom.db
+    # 4. Phantom growth, main prop items, and Sonata fetters (static AddProp + BuffIds) from db_phantom.db
     phcon = sqlite3.connect(ph_db)
     phantom_growth = {}
     for _, gid, lv, b in phcon.execute("SELECT Id, GrowthId, Level, BinData FROM phantomgrowth ORDER BY GrowthId, Level"):
@@ -199,11 +293,21 @@ def export_role_stats_skills(pc_dir, p2_dir, out_path):
         }
 
     phantom_fetters = {}
+    phantom_fetter_buffs = {}
     for fid, b in phcon.execute("SELECT Id, BinData FROM phantomfetter ORDER BY Id"):
         fb = FB(b)
         props = read_vec_subtable_prop_float(fb, 10)
         if props:
             phantom_fetters[str(fid)] = props
+        raw_bids = read_f64_vec(fb, 8)
+        vbuffs, vpassives, sstats = classify_buff_ids(raw_bids)
+        if vbuffs or vpassives or sstats:
+            entry = {"buffIds": vbuffs}
+            if vpassives:
+                entry["passiveSkillIds"] = vpassives
+            if sstats:
+                entry["staticStats"] = sstats
+            phantom_fetter_buffs[str(fid)] = entry
 
     phantom_fetter_groups = {}
     for fgid, b in phcon.execute("SELECT Id, BinData FROM phantomfettergroup ORDER BY Id"):
@@ -276,20 +380,34 @@ def export_role_stats_skills(pc_dir, p2_dir, out_path):
         }
     stcon.close()
 
-    # 8. Official ResonantChain consume tables from db_resonate_chain.db
+    # 8. Official ResonantChain consume tables + BuffIds + PassiveSkillIds + static stat modifiers
     rccon = sqlite3.connect(rc_db)
     res_chains = {}
+    rc_buff_count = 0
+    rc_ps_count = 0
+    rc_static_count = 0
     for cid, gid, gidx, b in rccon.execute("SELECT Id, GroupId, GroupIndex, BinData FROM resonantchain ORDER BY GroupId, GroupIndex"):
         fb = FB(b)
         cons = fb.vec_kv_tables(24)
-        res_chains.setdefault(str(gid), {})[str(gidx)] = {
+        raw_bids = read_f64_vec(fb, 20)
+        vbuffs, vpassives, sstats = classify_buff_ids(raw_bids)
+        rc_buff_count += len(vbuffs)
+        rc_ps_count += len(vpassives)
+        rc_static_count += len(sstats)
+        step = {
             "id": cid,
             "consume": cons,
+            "buffIds": vbuffs,
         }
+        if vpassives:
+            step["passiveSkillIds"] = vpassives
+        if sstats:
+            step["staticStats"] = sstats
+        res_chains.setdefault(str(gid), {})[str(gidx)] = step
     rccon.close()
 
     payload = {
-        "schema": "wuwa_v4_role_stats_skills.v1",
+        "schema": "wuwa_v4_role_stats_skills.v2",
         "executor": "Gemini Neon",
         "provenance": provenance,
         "roleLinks": role_links,
@@ -297,9 +415,11 @@ def export_role_stats_skills(pc_dir, p2_dir, out_path):
         "roleGrowth": role_growth,
         "weaponStats": weapon_stats,
         "weaponGrowth": weapon_growth,
+        "weaponResonBuffs": weapon_reson_buffs,
         "phantomGrowth": phantom_growth,
         "phantomMainPropItems": phantom_main_items,
         "phantomFetters": phantom_fetters,
+        "phantomFetterBuffs": phantom_fetter_buffs,
         "phantomFetterGroups": phantom_fetter_groups,
         "skillBreachConds": breach_conds,
         "skills": skills,
@@ -312,9 +432,11 @@ def export_role_stats_skills(pc_dir, p2_dir, out_path):
         json.dump(payload, f, separators=(",", ":"), sort_keys=True)
     print(
         f"Exported {out_path}: roles={len(role_links)}, baseProps={len(base_props)}, "
-        f"weapons={len(weapon_stats)}, fetters={len(phantom_fetters)}, skills={len(skills)}, "
-        f"skillLevelGroups={len(skill_levels)}, skillTreeNodes={len(skill_trees)}, "
-        f"resonantChainGroups={len(res_chains)}, breachConds={breach_conds}"
+        f"weapons={len(weapon_stats)}, wepResonBuffs={len(weapon_reson_buffs)}, "
+        f"fetters={len(phantom_fetters)}, fetterBuffs={len(phantom_fetter_buffs)}, "
+        f"skills={len(skills)}, skillLevelGroups={len(skill_levels)}, skillTreeNodes={len(skill_trees)}, "
+        f"resonantChainGroups={len(res_chains)} (buffs={rc_buff_count}, passiveSkills={rc_ps_count}, staticStats={rc_static_count}), "
+        f"breachConds={breach_conds}"
     )
 
 

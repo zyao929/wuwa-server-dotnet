@@ -201,6 +201,10 @@ public static class V4RoleInventoryService
             if (chainGroup is null)
             { ctx.Respond(new JsonObject { ["ErrCode"] = V4Data.ErrRoleConfigNotRight, ["RoleId"] = (int)roleId }); return; }
 
+            var beforeEff = ctx.OwnPlayer() is JsonObject preP
+                ? V4CombatBuffPassiveService.ComputeRoleActiveEffects(preP, roleId)
+                : new V4CombatBuffPassiveService.RoleActiveEffects(new List<long>(), new List<long>());
+
             var outcome = rt.Store.TryUpdatePlayer(ctx.Session.PlayerId, working =>
             {
                 var role = S.Role(working, roleId);
@@ -239,6 +243,11 @@ public static class V4RoleInventoryService
 
             ctx.Respond(new JsonObject { ["ErrCode"] = V4Data.OK, ["RoleId"] = (int)roleId, ["ResonantChainGroupIndex"] = res.Chain });
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
+            if (ctx.OwnPlayer() is JsonObject liveP)
+            {
+                ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP, roleId));
+                V4CombatBuffPassiveService.EmitRoleEffectDelta(ctx, liveP, roleId, beforeEff);
+            }
         });
 
         // Shared official 4.0 skill level-up validator & cost calculator (db_skill.db + db_condition.db).

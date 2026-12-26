@@ -126,11 +126,18 @@ public static class V4WorldDungeonSocialQuestService
                 var list = V4Data.EnsureArr(fObj, "list");
                 var cur = list.OfType<JsonObject>().FirstOrDefault(x => J.Int(x["id"]) == curId);
                 var roles = cur?["roles"] as JsonArray;
-                if (roles is null || idx < 0 || idx >= roles.Count) return (false, V4Data.ErrCurRoleNotInFormation);
-                cur!["curRole"] = J.Int(roles[idx]);
-                return (true, V4Data.OK);
-            }, out var code);
-            ctx.Respond(new JsonObject { ["ErrorCode"] = outcome == PlayerMutateOutcome.Committed ? V4Data.OK : code, ["RoleIndex"] = idx });
+                if (roles is null || idx < 0 || idx >= roles.Count) return (false, (Code: V4Data.ErrCurRoleNotInFormation, RoleId: 0L));
+                var nextRoleId = J.Long(roles[idx]);
+                cur!["curRole"] = (int)nextRoleId;
+                return (true, (Code: V4Data.OK, RoleId: nextRoleId));
+            }, out var res);
+            ctx.Respond(new JsonObject { ["ErrorCode"] = outcome == PlayerMutateOutcome.Committed ? V4Data.OK : res.Code, ["RoleIndex"] = idx });
+            if (outcome == PlayerMutateOutcome.Committed && res.RoleId > 0 && ctx.OwnPlayer() is JsonObject liveP)
+            {
+                var eff = V4CombatBuffPassiveService.ComputeRoleActiveEffects(liveP, res.RoleId);
+                if (eff.BuffIds.Count > 0)
+                    ctx.Push(23599, V4CombatBuffPassiveService.BuildUpdateSysBuffNotify(liveP, res.RoleId, eff.BuffIds));
+            }
         });
 
         // 17916 ExploreProgressRequest, 23390 TeleportDataRequest, 16664 TeleportToTargetRequest, 29520 SeamlessTeleportRequest

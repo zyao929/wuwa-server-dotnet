@@ -235,5 +235,135 @@ public static partial class V4SelfTest
             Check(reSyUnlocked4 && reCkProf == 20 && reHas21010034,
                 "V4-Craft restart preserves unlocked formula 4, Cook proficiency=20, and forged Weapon 21010034 identically");
         });
+
+        // 3. Official 4.0 ResonantChain / WeaponReson / Sonata Fetter SysBuff (15673/23107/23599)
+        //    & PassiveSkill (25136/22793/21178/23839/25893) sync + unconditional static chain stats
+        WithFreshRuntime("v4_plan3_chain_buffs", (_, rt) =>
+        {
+            var s = new Session();
+            Call(rt, s, 103, new JsonObject { ["Token"] = rt.Tokens.Issue("p4-cb") });
+            Call(rt, s, 101, new JsonObject { ["Name"] = "ChainTester", ["Sex"] = 0 });
+            var enter = Call(rt, s, 105, new JsonObject());
+            Check(enter.Pushes.Any(x => x.Id == 25136),
+                "V4-ChainBuff EnterGame pushes initial 25136 PassiveSkillNotify");
+
+            var p = rt.Store.Get(s.PlayerId)!;
+            // Grant Yangyang (1402) + Zani (1507) + Wavebands (10001402 x4, 10001507 x4) + 2 copies of 5* 21010015 + Gold
+            S.Roles(p)["1507"] = S.NewRole(1507);
+            SetBagCount(p, 10001402, 4);
+            SetBagCount(p, 10001507, 4);
+            SetBagCount(p, 2, 100000);
+            var w1 = S.NewWeaponIncrId(p);
+            S.Weapons(p)[w1.ToString()] = new JsonObject { ["incrId"] = w1, ["weaponId"] = 21010015, ["level"] = 1, ["exp"] = 0, ["breach"] = 0, ["refine"] = 1 };
+            var w2 = S.NewWeaponIncrId(p);
+            S.Weapons(p)[w2.ToString()] = new JsonObject { ["incrId"] = w2, ["weaponId"] = 21010015, ["level"] = 1, ["exp"] = 0, ["breach"] = 0, ["refine"] = 1 };
+            rt.Store.Save(p);
+
+            static HashSet<long> ExtractAddBuffIds(List<(int Id, JsonObject Body)> pushes)
+                => pushes.Where(x => x.Id == 15673)
+                    .SelectMany(x => (x.Body["BuffInfos"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                    .Select(b => J.Long(b["BuffId"])).ToHashSet();
+
+            // 3A. Yangyang (1402) Chain 1 -> 2 -> 3: pushes official BuffIds 1402901001/1402902001/1402903001
+            //     and Chain 3 immediately adds +4000 DamageChangeNormalSkill (Attr 14) to 27346 & 16206!
+            var yyC1 = Call(rt, s, 15231, new JsonObject { ["RoleId"] = 1402 });
+            var yyC2 = Call(rt, s, 15231, new JsonObject { ["RoleId"] = 1402 });
+            var yyC3 = Call(rt, s, 15231, new JsonObject { ["RoleId"] = 1402 });
+            var yyC3Props = yyC3.Pushes.FirstOrDefault(x => x.Id == 27346).Body;
+            Check(ExtractAddBuffIds(yyC1.Pushes).Contains(1402901001)
+                && ExtractAddBuffIds(yyC2.Pushes).Contains(1402902001)
+                && ExtractAddBuffIds(yyC3.Pushes).Contains(1402903001)
+                && PropVal(yyC3Props?["AddProp"] as JsonArray, 14) == 4000,
+                "V4-ChainBuff Yangyang C1..C3 pushes 1402901001/2001/3001 via 15673 and C3 adds +4000 Skill DMG (Attr 14) in 27346");
+
+            // 3B. Zani (1507) Chain 1 -> 2 -> 3:
+            //     C2 (150723201) adds +2000 Crit Rate (Attr 8) static stat;
+            //     C3 (150723301 + 150723302) pushes both 15673 SysBuff and 22793/25136 PassiveSkill for 150723302!
+            var znC1 = Call(rt, s, 15231, new JsonObject { ["RoleId"] = 1507 });
+            var znC2 = Call(rt, s, 15231, new JsonObject { ["RoleId"] = 1507 });
+            var znC3 = Call(rt, s, 15231, new JsonObject { ["RoleId"] = 1507 });
+            var znC2Props = znC2.Pushes.FirstOrDefault(x => x.Id == 27346).Body;
+            var znC3AddBuffs = ExtractAddBuffIds(znC3.Pushes);
+            var znC3AddPs = znC3.Pushes.Where(x => x.Id == 22793)
+                .SelectMany(x => (x.Body["PassiveSkillItemPbList"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                .Select(x => J.Long(x["SkillId"])).ToHashSet();
+            var znC3NotifyPs = znC3.Pushes.Where(x => x.Id == 25136)
+                .SelectMany(x => (x.Body["RolePassiveSkillInfoList"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                .Where(r => Num(r, "RoleId") == 1507)
+                .SelectMany(r => (r["PassiveSkillInfoList"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                .Select(ps => J.Long(ps["SkillId"])).ToHashSet();
+            Check(ExtractAddBuffIds(znC1.Pushes).Contains(150723101)
+                && ExtractAddBuffIds(znC2.Pushes).Contains(150723201)
+                && PropVal(znC2Props?["AddProp"] as JsonArray, 8) == 2000
+                && znC3AddBuffs.Contains(150723301) && znC3AddBuffs.Contains(150723302)
+                && znC3AddPs.Contains(150723302) && znC3NotifyPs.Contains(150723302),
+                "V4-ChainBuff Zani C2 adds +2000 Crit (Attr 8) and C3 emits 15673 + 22793 + 25136 for PassiveSkill 150723302");
+
+            // 3C. 23839 UpdatePlayerPassiveSkillRequest (CD persist + invalid reject) & 25893 ResonantChainOptionalLimitRequest
+            var psBad = Call(rt, s, 23839, new JsonObject { ["RoleId"] = 1507, ["PassiveSkillId"] = 999999999L, ["CdEndTime"] = 1800000000L });
+            var psOk = Call(rt, s, 23839, new JsonObject { ["RoleId"] = 1507, ["PassiveSkillId"] = 150723302L, ["CdEndTime"] = 1800000000L });
+            var optLim = Call(rt, s, 25893, new JsonObject());
+            var optInfos = (optLim.Wire["Infos"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().ToDictionary(x => Num(x, "ItemId"), x => Num(x, "Count"));
+            Check(Num(psBad.Wire, "ErrCode") == V4Data.ErrConfSkillNotExist
+                && Num(psOk.Wire, "ErrCode") == 0
+                && Num(optLim.Wire, "Limit") == 6
+                && optInfos.GetValueOrDefault(10001402) == 1 && optInfos.GetValueOrDefault(10001507) == 1,
+                "V4-PassiveSkill 23839 validates/persists CD and 25893 reports official Waveband counts + limit 6");
+
+            // 3D. Weapon Equip (24059) & Refine R1->R2 (27855) emits exact WeaponReson SysBuff deltas (110006201 -> 110006202)
+            var eqW = Call(rt, s, 24059, new JsonObject { ["Data"] = new JsonObject { ["RoleID"] = 1402, ["Pos"] = 0, ["EquipIncID"] = w1 } });
+            var refW = Call(rt, s, 27855, new JsonObject { ["IncId"] = w1, ["ConsumeList"] = new JsonArray { w2 } });
+            var eqBuffs = ExtractAddBuffIds(eqW.Pushes);
+            var refRemIds = refW.Pushes.Where(x => x.Id == 23107)
+                .SelectMany(x => (x.Body["Ids"] as JsonArray ?? new JsonArray()).Select(n => J.Int(n))).ToHashSet();
+            var refAddBuffs = ExtractAddBuffIds(refW.Pushes);
+            Check(eqBuffs.Contains(110006201) && eqBuffs.Contains(110006211)
+                && refRemIds.Contains(V4CombatBuffPassiveService.BuffServerId(1402, 110006201))
+                && refAddBuffs.Contains(110006202) && !refAddBuffs.Contains(110006211),
+                "V4-WeaponBuff 24059/27855 emits exact WeaponReson SysBuffs (110006201/211) and R1->R2 delta (rem 6201, add 6202)");
+
+            // 3E. 5pc Freezing Frost Sonata Fetter (fetterGroupId=1, 5 distinct species) -> 15673 adds 30000001001; unequip slot 5 -> 23107 removes it!
+            p = rt.Store.Get(s.PlayerId)!;
+            var phIds = new List<int>();
+            var phArr = V4Data.EnsureArr(p, "phantoms");
+            for (int slot = 1; slot <= 5; slot++)
+            {
+                var inc = 80000 + slot;
+                phIds.Add(inc);
+                phArr.Add(new JsonObject
+                {
+                    ["incrId"] = inc, ["phantomId"] = 6000000 + slot, ["level"] = 0, ["exp"] = 0,
+                    ["fetterGroupId"] = 1, ["roleId"] = 0, ["pos"] = 0,
+                    ["mainProps"] = new JsonArray(), ["subProps"] = new JsonArray(),
+                });
+            }
+            rt.Store.Save(p);
+            for (int slot = 1; slot <= 4; slot++)
+                Call(rt, s, 17720, new JsonObject { ["RoleId"] = 1402, ["Pos"] = slot, ["IncId"] = phIds[slot - 1] });
+            var ph5On = Call(rt, s, 17720, new JsonObject { ["RoleId"] = 1402, ["Pos"] = 5, ["IncId"] = phIds[4] });
+            var ph5Off = Call(rt, s, 17720, new JsonObject { ["RoleId"] = 1402, ["Pos"] = 5, ["IncId"] = 0 });
+            var ph5OffRem = ph5Off.Pushes.Where(x => x.Id == 23107)
+                .SelectMany(x => (x.Body["Ids"] as JsonArray ?? new JsonArray()).Select(n => J.Int(n))).ToHashSet();
+            Check(ExtractAddBuffIds(ph5On.Pushes).Contains(30000001001L)
+                && ph5OffRem.Contains(V4CombatBuffPassiveService.BuffServerId(1402, 30000001001L)),
+                "V4-SonataBuff 17720 activates official 5pc Freezing Frost Buff 30000001001 on 5th distinct Echo and removes on unequip");
+
+            // 3F. Fresh GameRuntime Restart Persistence Check (EnterGame 105 restores 25136 CD & 15673 SysBuffs!)
+            var rtRe = new GameRuntime();
+            var sRe = new Session();
+            Call(rtRe, sRe, 103, new JsonObject { ["Token"] = rtRe.Tokens.Issue("p4-cb") });
+            var reEnter = Call(rtRe, sRe, 105, new JsonObject());
+            var reBuffs = ExtractAddBuffIds(reEnter.Pushes);
+            var reZaniCd = reEnter.Pushes.Where(x => x.Id == 25136)
+                .SelectMany(x => (x.Body["RolePassiveSkillInfoList"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                .Where(r => Num(r, "RoleId") == 1507)
+                .SelectMany(r => (r["PassiveSkillInfoList"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                .FirstOrDefault(ps => J.Long(ps["SkillId"]) == 150723302L)?["SkillCdEndTime"];
+            Check(reBuffs.Contains(1402901001) && reBuffs.Contains(1402902001) && reBuffs.Contains(1402903001)
+                && reBuffs.Contains(110006202) && reBuffs.Contains(110006211)
+                && reBuffs.Contains(150723201) && reBuffs.Contains(150723302)
+                && J.Long(reZaniCd) == 1800000000L,
+                "V4-ChainBuff restart 105 restores all official ResonantChain/Weapon SysBuffs (15673) and Zani PassiveSkill CD (25136)");
+        });
     }
 }
