@@ -1,0 +1,1553 @@
+{
+ "executor": "Gemini Neon",
+ "mecha": {
+  "chromas": {
+   "90730001": {
+    "id": 90730001,
+    "qualityId": 0
+   },
+   "90730002": {
+    "id": 90730002,
+    "qualityId": 0
+   }
+  },
+  "dyeColors": {
+   "90720001": {
+    "id": 90720001,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720002": {
+    "id": 90720002,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720003": {
+    "id": 90720003,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720004": {
+    "id": 90720004,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720005": {
+    "id": 90720005,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720006": {
+    "id": 90720006,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720007": {
+    "id": 90720007,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720008": {
+    "id": 90720008,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720009": {
+    "id": 90720009,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720010": {
+    "id": 90720010,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720011": {
+    "id": 90720011,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720012": {
+    "id": 90720012,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720013": {
+    "id": 90720013,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720014": {
+    "id": 90720014,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720015": {
+    "id": 90720015,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720016": {
+    "id": 90720016,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720017": {
+    "id": 90720017,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720018": {
+    "id": 90720018,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720019": {
+    "id": 90720019,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720020": {
+    "id": 90720020,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720021": {
+    "id": 90720021,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720022": {
+    "id": 90720022,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720023": {
+    "id": 90720023,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720024": {
+    "id": 90720024,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720025": {
+    "id": 90720025,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720026": {
+    "id": 90720026,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720027": {
+    "id": 90720027,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720028": {
+    "id": 90720028,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720029": {
+    "id": 90720029,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720030": {
+    "id": 90720030,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720031": {
+    "id": 90720031,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720032": {
+    "id": 90720032,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720033": {
+    "id": 90720033,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720034": {
+    "id": 90720034,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720035": {
+    "id": 90720035,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720036": {
+    "id": 90720036,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720037": {
+    "id": 90720037,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720038": {
+    "id": 90720038,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720039": {
+    "id": 90720039,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720040": {
+    "id": 90720040,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720041": {
+    "id": 90720041,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720042": {
+    "id": 90720042,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720043": {
+    "id": 90720043,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720044": {
+    "id": 90720044,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720045": {
+    "id": 90720045,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720046": {
+    "id": 90720046,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720047": {
+    "id": 90720047,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720048": {
+    "id": 90720048,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720049": {
+    "id": 90720049,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720050": {
+    "id": 90720050,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720051": {
+    "id": 90720051,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720052": {
+    "id": 90720052,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720053": {
+    "id": 90720053,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720054": {
+    "id": 90720054,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720055": {
+    "id": 90720055,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720056": {
+    "id": 90720056,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720057": {
+    "id": 90720057,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720058": {
+    "id": 90720058,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720059": {
+    "id": 90720059,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720060": {
+    "id": 90720060,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720061": {
+    "id": 90720061,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720062": {
+    "id": 90720062,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720063": {
+    "id": 90720063,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720064": {
+    "id": 90720064,
+    "partTypeId": 1,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720065": {
+    "id": 90720065,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720066": {
+    "id": 90720066,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720067": {
+    "id": 90720067,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720068": {
+    "id": 90720068,
+    "partTypeId": 2,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720069": {
+    "id": 90720069,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720070": {
+    "id": 90720070,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720071": {
+    "id": 90720071,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720072": {
+    "id": 90720072,
+    "partTypeId": 3,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720073": {
+    "id": 90720073,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720074": {
+    "id": 90720074,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720075": {
+    "id": 90720075,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720076": {
+    "id": 90720076,
+    "partTypeId": 4,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720077": {
+    "id": 90720077,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720078": {
+    "id": 90720078,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720079": {
+    "id": 90720079,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720080": {
+    "id": 90720080,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 4
+   },
+   "90720081": {
+    "id": 90720081,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 1
+   },
+   "90720082": {
+    "id": 90720082,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 2
+   },
+   "90720083": {
+    "id": 90720083,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 3
+   },
+   "90720084": {
+    "id": 90720084,
+    "partTypeId": 5,
+    "qualityId": 4,
+    "zoneId": 4
+   }
+  },
+  "dynamicStunts": {
+   "71014001": {
+    "id": 71014001,
+    "skillId": 71014001,
+    "type": 1
+   },
+   "71014101": {
+    "id": 71014101,
+    "skillId": 71014101,
+    "type": 2
+   },
+   "71014201": {
+    "id": 71014201,
+    "skillId": 71014201,
+    "type": 3
+   },
+   "71014301": {
+    "id": 71014301,
+    "skillId": 71014301,
+    "type": 4
+   },
+   "71014401": {
+    "id": 71014401,
+    "skillId": 71014401,
+    "type": 5
+   }
+  },
+  "levels": {
+   "90700009": {
+    "1": {
+     "exp": 0,
+     "growthProp": [
+      [
+       10065,
+       1065353216
+      ],
+      [
+       10007,
+       0
+      ],
+      [
+       10008,
+       0
+      ],
+      [
+       10009,
+       0
+      ],
+      [
+       10011,
+       0
+      ],
+      [
+       10024,
+       0
+      ]
+     ],
+     "id": 1,
+     "level": 1,
+     "levelCap": 6,
+     "rewardId": 0
+    },
+    "10": {
+     "exp": 340,
+     "growthProp": [
+      [
+       10065,
+       1092616192
+      ],
+      [
+       10007,
+       1153138688
+      ],
+      [
+       10008,
+       1148846080
+      ],
+      [
+       10009,
+       1157234688
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       0
+      ]
+     ],
+     "id": 10,
+     "level": 10,
+     "levelCap": 7,
+     "rewardId": 20400609
+    },
+    "11": {
+     "exp": 520,
+     "growthProp": [
+      [
+       10065,
+       1093664768
+      ],
+      [
+       10007,
+       1153138688
+      ],
+      [
+       10008,
+       1148846080
+      ],
+      [
+       10009,
+       1157234688
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       0
+      ]
+     ],
+     "id": 11,
+     "level": 11,
+     "levelCap": 7,
+     "rewardId": 20400610
+    },
+    "12": {
+     "exp": 610,
+     "growthProp": [
+      [
+       10065,
+       1094713344
+      ],
+      [
+       10007,
+       1153138688
+      ],
+      [
+       10008,
+       1148846080
+      ],
+      [
+       10009,
+       1157234688
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       1153138688
+      ]
+     ],
+     "id": 12,
+     "level": 12,
+     "levelCap": 7,
+     "rewardId": 20400611
+    },
+    "13": {
+     "exp": 710,
+     "growthProp": [
+      [
+       10065,
+       1095761920
+      ],
+      [
+       10007,
+       1153138688
+      ],
+      [
+       10008,
+       1157234688
+      ],
+      [
+       10009,
+       1157234688
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       1153138688
+      ]
+     ],
+     "id": 13,
+     "level": 13,
+     "levelCap": 7,
+     "rewardId": 20400612
+    },
+    "14": {
+     "exp": 820,
+     "growthProp": [
+      [
+       10065,
+       1096810496
+      ],
+      [
+       10007,
+       1153138688
+      ],
+      [
+       10008,
+       1157234688
+      ],
+      [
+       10009,
+       1157234688
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       1153138688
+      ]
+     ],
+     "id": 14,
+     "level": 14,
+     "levelCap": 7,
+     "rewardId": 20400613
+    },
+    "15": {
+     "exp": 950,
+     "growthProp": [
+      [
+       10065,
+       1097859072
+      ],
+      [
+       10007,
+       1153138688
+      ],
+      [
+       10008,
+       1157234688
+      ],
+      [
+       10009,
+       1157234688
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       1153138688
+      ]
+     ],
+     "id": 15,
+     "level": 15,
+     "levelCap": 7,
+     "rewardId": 20400614
+    },
+    "16": {
+     "exp": 1380,
+     "growthProp": [
+      [
+       10065,
+       1098907648
+      ],
+      [
+       10007,
+       1161527296
+      ],
+      [
+       10008,
+       1157234688
+      ],
+      [
+       10009,
+       1157234688
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       1153138688
+      ]
+     ],
+     "id": 16,
+     "level": 16,
+     "levelCap": 7,
+     "rewardId": 20400615
+    },
+    "17": {
+     "exp": 1610,
+     "growthProp": [
+      [
+       10065,
+       1099431936
+      ],
+      [
+       10007,
+       1161527296
+      ],
+      [
+       10008,
+       1157234688
+      ],
+      [
+       10009,
+       1157234688
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       1161527296
+      ]
+     ],
+     "id": 17,
+     "level": 17,
+     "levelCap": 7,
+     "rewardId": 20400616
+    },
+    "18": {
+     "exp": 1870,
+     "growthProp": [
+      [
+       10065,
+       1099956224
+      ],
+      [
+       10007,
+       1161527296
+      ],
+      [
+       10008,
+       1157234688
+      ],
+      [
+       10009,
+       1157234688
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       1161527296
+      ]
+     ],
+     "id": 18,
+     "level": 18,
+     "levelCap": 7,
+     "rewardId": 20400617
+    },
+    "19": {
+     "exp": 2160,
+     "growthProp": [
+      [
+       10065,
+       1100480512
+      ],
+      [
+       10007,
+       1161527296
+      ],
+      [
+       10008,
+       1157234688
+      ],
+      [
+       10009,
+       1169915904
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       1161527296
+      ]
+     ],
+     "id": 19,
+     "level": 19,
+     "levelCap": 7,
+     "rewardId": 20400618
+    },
+    "2": {
+     "exp": 100,
+     "growthProp": [
+      [
+       10065,
+       1073741824
+      ],
+      [
+       10007,
+       0
+      ],
+      [
+       10008,
+       0
+      ],
+      [
+       10009,
+       0
+      ],
+      [
+       10011,
+       0
+      ],
+      [
+       10024,
+       0
+      ]
+     ],
+     "id": 2,
+     "level": 2,
+     "levelCap": 6,
+     "rewardId": 20400601
+    },
+    "20": {
+     "exp": 2510,
+     "growthProp": [
+      [
+       10065,
+       1101004800
+      ],
+      [
+       10007,
+       1161527296
+      ],
+      [
+       10008,
+       1157234688
+      ],
+      [
+       10009,
+       1169915904
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       1169915904
+      ]
+     ],
+     "id": 20,
+     "level": 20,
+     "levelCap": 7,
+     "rewardId": 20400619
+    },
+    "3": {
+     "exp": 120,
+     "growthProp": [
+      [
+       10065,
+       1077936128
+      ],
+      [
+       10007,
+       1153138688
+      ],
+      [
+       10008,
+       0
+      ],
+      [
+       10009,
+       0
+      ],
+      [
+       10011,
+       0
+      ],
+      [
+       10024,
+       0
+      ]
+     ],
+     "id": 3,
+     "level": 3,
+     "levelCap": 6,
+     "rewardId": 20400602
+    },
+    "4": {
+     "exp": 140,
+     "growthProp": [
+      [
+       10065,
+       1082130432
+      ],
+      [
+       10007,
+       1153138688
+      ],
+      [
+       10008,
+       1148846080
+      ],
+      [
+       10009,
+       0
+      ],
+      [
+       10011,
+       0
+      ],
+      [
+       10024,
+       0
+      ]
+     ],
+     "id": 4,
+     "level": 4,
+     "levelCap": 6,
+     "rewardId": 20400603
+    },
+    "5": {
+     "exp": 160,
+     "growthProp": [
+      [
+       10065,
+       1084227584
+      ],
+      [
+       10007,
+       1153138688
+      ],
+      [
+       10008,
+       1148846080
+      ],
+      [
+       10009,
+       0
+      ],
+      [
+       10011,
+       0
+      ],
+      [
+       10024,
+       0
+      ]
+     ],
+     "id": 5,
+     "level": 5,
+     "levelCap": 6,
+     "rewardId": 20400604
+    },
+    "6": {
+     "exp": 180,
+     "growthProp": [
+      [
+       10065,
+       1086324736
+      ],
+      [
+       10007,
+       1153138688
+      ],
+      [
+       10008,
+       1148846080
+      ],
+      [
+       10009,
+       0
+      ],
+      [
+       10011,
+       0
+      ],
+      [
+       10024,
+       0
+      ]
+     ],
+     "id": 6,
+     "level": 6,
+     "levelCap": 6,
+     "rewardId": 20400605
+    },
+    "7": {
+     "exp": 210,
+     "growthProp": [
+      [
+       10065,
+       1088421888
+      ],
+      [
+       10007,
+       1153138688
+      ],
+      [
+       10008,
+       1148846080
+      ],
+      [
+       10009,
+       0
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       0
+      ]
+     ],
+     "id": 7,
+     "level": 7,
+     "levelCap": 6,
+     "rewardId": 20400606
+    },
+    "8": {
+     "exp": 250,
+     "growthProp": [
+      [
+       10065,
+       1090519040
+      ],
+      [
+       10007,
+       1153138688
+      ],
+      [
+       10008,
+       1148846080
+      ],
+      [
+       10009,
+       1157234688
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       0
+      ]
+     ],
+     "id": 8,
+     "level": 8,
+     "levelCap": 6,
+     "rewardId": 20400607
+    },
+    "9": {
+     "exp": 290,
+     "growthProp": [
+      [
+       10065,
+       1091567616
+      ],
+      [
+       10007,
+       1153138688
+      ],
+      [
+       10008,
+       1148846080
+      ],
+      [
+       10009,
+       1157234688
+      ],
+      [
+       10011,
+       1157234688
+      ],
+      [
+       10024,
+       0
+      ]
+     ],
+     "id": 9,
+     "level": 9,
+     "levelCap": 6,
+     "rewardId": 20400608
+    }
+   }
+  },
+  "models": {
+   "90700009": {
+    "defaultParts": [
+     20,
+     28,
+     36,
+     44,
+     52
+    ],
+    "id": 90700009,
+    "nameKey": "MechaModel_90700009_Name",
+    "qualityId": 460
+   }
+  },
+  "officialPresets": {
+   "9001": {
+    "id": 9001,
+    "modelId": 90700009,
+    "nameKey": "MechaColor_Anna"
+   },
+   "9002": {
+    "id": 9002,
+    "modelId": 90700009,
+    "nameKey": "MechaColor_NewFederation"
+   },
+   "9003": {
+    "id": 9003,
+    "modelId": 90700009,
+    "nameKey": "MechaColor_Grey"
+   }
+  },
+  "parts": {
+   "90710001": {
+    "defaultChroma": 0,
+    "defaultDyeColors": [
+     90720001,
+     90720002,
+     90720003,
+     90720004
+    ],
+    "defaultFlag": true,
+    "id": 90710001,
+    "partTypeId": 1,
+    "supportChroma": false,
+    "supportDyeColor": false
+   },
+   "90710003": {
+    "defaultChroma": 0,
+    "defaultDyeColors": [
+     90720005,
+     90720006,
+     90720007,
+     90720008
+    ],
+    "defaultFlag": true,
+    "id": 90710003,
+    "partTypeId": 2,
+    "supportChroma": false,
+    "supportDyeColor": false
+   },
+   "90710005": {
+    "defaultChroma": 0,
+    "defaultDyeColors": [
+     90720009,
+     90720010,
+     90720011,
+     90720012
+    ],
+    "defaultFlag": true,
+    "id": 90710005,
+    "partTypeId": 3,
+    "supportChroma": false,
+    "supportDyeColor": false
+   },
+   "90710007": {
+    "defaultChroma": 0,
+    "defaultDyeColors": [
+     90720017,
+     90720018,
+     90720019,
+     90720020
+    ],
+    "defaultFlag": true,
+    "id": 90710007,
+    "partTypeId": 4,
+    "supportChroma": false,
+    "supportDyeColor": false
+   },
+   "90710009": {
+    "defaultChroma": 0,
+    "defaultDyeColors": [
+     90720013,
+     90720014,
+     90720015,
+     90720016
+    ],
+    "defaultFlag": true,
+    "id": 90710009,
+    "partTypeId": 5,
+    "supportChroma": false,
+    "supportDyeColor": false
+   },
+   "90710010": {
+    "defaultChroma": 0,
+    "defaultDyeColors": [
+     90720081,
+     90720082,
+     90720083,
+     90720084
+    ],
+    "defaultFlag": false,
+    "id": 90710010,
+    "partTypeId": 5,
+    "supportChroma": false,
+    "supportDyeColor": false
+   }
+  },
+  "scenes": [
+   {
+    "id": 10001,
+    "sceneId": 128
+   },
+   {
+    "id": 10002,
+    "sceneId": 128
+   }
+  ],
+  "syncLevels": {
+   "1": {
+    "activityId": 112500001,
+    "id": 1,
+    "instId": 260001,
+    "targetScore": 30000
+   },
+   "2": {
+    "activityId": 112500001,
+    "id": 2,
+    "instId": 260002,
+    "targetScore": 30000
+   },
+   "3": {
+    "activityId": 112500001,
+    "id": 3,
+    "instId": 260003,
+    "targetScore": 30000
+   },
+   "4": {
+    "activityId": 112500001,
+    "id": 4,
+    "instId": 260004,
+    "targetScore": 30000
+   },
+   "5": {
+    "activityId": 112500001,
+    "id": 5,
+    "instId": 260005,
+    "targetScore": 30000
+   },
+   "6": {
+    "activityId": 112500001,
+    "id": 6,
+    "instId": 260006,
+    "targetScore": 30000
+   },
+   "7": {
+    "activityId": 112500001,
+    "id": 7,
+    "instId": 260007,
+    "targetScore": 30000
+   }
+  },
+  "syncTasks": {
+   "1": {
+    "activityId": 112500001,
+    "dropId": 5270801,
+    "id": 1
+   },
+   "10": {
+    "activityId": 112500001,
+    "dropId": 5270810,
+    "id": 10
+   },
+   "11": {
+    "activityId": 112500001,
+    "dropId": 5270811,
+    "id": 11
+   },
+   "12": {
+    "activityId": 112500001,
+    "dropId": 5270812,
+    "id": 12
+   },
+   "13": {
+    "activityId": 112500001,
+    "dropId": 5270813,
+    "id": 13
+   },
+   "14": {
+    "activityId": 112500001,
+    "dropId": 5270814,
+    "id": 14
+   },
+   "15": {
+    "activityId": 112500001,
+    "dropId": 5270815,
+    "id": 15
+   },
+   "16": {
+    "activityId": 112500001,
+    "dropId": 5270816,
+    "id": 16
+   },
+   "17": {
+    "activityId": 112500001,
+    "dropId": 5270817,
+    "id": 17
+   },
+   "18": {
+    "activityId": 112500001,
+    "dropId": 5270818,
+    "id": 18
+   },
+   "19": {
+    "activityId": 112500001,
+    "dropId": 5270819,
+    "id": 19
+   },
+   "2": {
+    "activityId": 112500001,
+    "dropId": 5270802,
+    "id": 2
+   },
+   "20": {
+    "activityId": 112500001,
+    "dropId": 5270820,
+    "id": 20
+   },
+   "21": {
+    "activityId": 112500001,
+    "dropId": 5270821,
+    "id": 21
+   },
+   "22": {
+    "activityId": 112500001,
+    "dropId": 5270822,
+    "id": 22
+   },
+   "3": {
+    "activityId": 112500001,
+    "dropId": 5270803,
+    "id": 3
+   },
+   "4": {
+    "activityId": 112500001,
+    "dropId": 5270804,
+    "id": 4
+   },
+   "5": {
+    "activityId": 112500001,
+    "dropId": 5270805,
+    "id": 5
+   },
+   "6": {
+    "activityId": 112500001,
+    "dropId": 5270806,
+    "id": 6
+   },
+   "7": {
+    "activityId": 112500001,
+    "dropId": 5270807,
+    "id": 7
+   },
+   "8": {
+    "activityId": 112500001,
+    "dropId": 5270808,
+    "id": 8
+   },
+   "9": {
+    "activityId": 112500001,
+    "dropId": 5270809,
+    "id": 9
+   }
+  }
+ },
+ "motor": {
+  "skins": {
+   "3050": {
+    "freeItem": 3,
+    "id": 3050,
+    "qualityId": 1
+   },
+   "3051": {
+    "freeItem": 3,
+    "id": 3051,
+    "qualityId": 1
+   },
+   "3052": {
+    "freeItem": 3,
+    "id": 3052,
+    "qualityId": 1
+   },
+   "3053": {
+    "freeItem": 3,
+    "id": 3053,
+    "qualityId": 1
+   },
+   "3054": {
+    "freeItem": 3,
+    "id": 3054,
+    "qualityId": 1
+   },
+   "3057": {
+    "freeItem": 3,
+    "id": 3057,
+    "qualityId": 1
+   },
+   "3075": {
+    "freeItem": 3,
+    "id": 3075,
+    "qualityId": 1
+   },
+   "5007": {
+    "freeItem": 3,
+    "id": 5007,
+    "qualityId": 1
+   }
+  }
+ },
+ "params": {
+  "mechaExpItemDailyLimit": 180,
+  "mechaExpItemId": 80090001,
+  "mechaSkillPointItemId": 88,
+  "motorExpItemId": 61,
+  "motorcycleMaxSingleStrengthItemCount": 10
+ },
+ "schema": "wuwa_v4_mecha_motor.v1",
+ "sources": {
+  "db_Mecha.db": "0676660b95d2a6e0b367ee0a78d130ad86199670adcda5188628c0dc6b810f14",
+  "db_MechaSync.db": "399b89d830e19ec862ddb4b722e603007bb71dabdbc23ec3660905a62ea5b138",
+  "db_MotorSkin.db": "60248ea4387fd4757cb98197659e2d977522db1f2379e07135b8e8ea5023106d",
+  "db_common_param.db": "87c5abcd27a6ed06438e00847103a97d15f93bc648c2def7cf4a5d2b628701ee"
+ }
+}

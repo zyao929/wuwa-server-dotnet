@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace Wuwa;
 
 /// <summary>Integration test through the real 4.0 Dispatcher + PbCodec + PlayerStore (no real client/network needed).</summary>
-public static class V4SelfTest
+public static partial class V4SelfTest
 {
     static int _ok, _fail;
     static readonly object CheckGate = new();
@@ -207,6 +207,7 @@ public static class V4SelfTest
         RunAtomicCreateTests();
         RunRoleExpUseTests();
         RunRoleExpRefundRemediationTests();
+        RunV4ParityAndVehicleTests();
         Console.WriteLine($"[v4-selftest] {(_fail == 0 ? "PASS" : "FAIL")} passed={_ok} failed={_fail}");
         return _fail == 0 ? 0 : 1;
     }

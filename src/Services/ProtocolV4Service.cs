@@ -89,11 +89,7 @@ public static class ProtocolV4Service
         foreach (var (key, node) in S.Roles(p))
         {
             if (!long.TryParse(key, out var rid) || node is not JsonObject r) continue;
-            arr.Add(new JsonObject
-            {
-                ["RoleId"] = (int)rid, ["Name"] = "", ["Level"] = J.Int(r["level"], 1), ["Exp"] = J.Int(r["exp"]),
-                ["Breakthrough"] = J.Int(r["breach"]), ["Star"] = J.Int(r["chain"]), ["Favor"] = 0, ["CreateTime"] = J.Int(p["createdAt"]),
-            });
+            arr.Add(V4Data.MakeRoleWire(p, rid, r));
         }
         return arr;
     }
@@ -195,6 +191,10 @@ public static class ProtocolV4Service
                 S.BagAdd(p, 50003, 1000, rt.Config); S.BagAdd(p, 2, 20000, rt.Config);
                 var incr = S.NewWeaponIncrId(p);
                 S.Weapons(p)[incr.ToString()] = new JsonObject { ["incrId"] = incr, ["weaponId"] = 21010013, ["level"] = 1, ["exp"] = 0, ["breach"] = 0, ["refine"] = 1 };
+                V4GachaShopMailService.EnsureWelcomeMail(p);
+                V4WorldDungeonSocialQuestService.EnsureInitialMainQuest(p);
+                V4MechaMotorService.EnsureMecha(p);
+                V4MechaMotorService.EnsureMotor(p);
                 p["lastLoginAt"] = S.NowMs();
             }, out var p);
             if (outcome == PlayerCreateOutcome.NameTaken)
@@ -227,6 +227,9 @@ public static class ProtocolV4Service
             ctx.Session.InGame = true;
             ctx.Respond(new JsonObject { ["Code"] = OK, ["ClientWaitingMode"] = 0, ["ClientWaitingTime"] = 0, ["ClientAutoInInterval"] = 0 });
             ctx.Push(17182, new JsonObject { ["RoleList"] = RoleList(rt, p) });
+            ctx.Push(21469, V4GachaShopMailService.BuildMailListNotify(p));
+            foreach (var (qid, qbody) in V4WorldDungeonSocialQuestService.BuildQuestEnterPushes(p))
+                ctx.Push(qid, qbody);
         });
 
         d.Register(107, ctx =>
@@ -571,6 +574,12 @@ public static class ProtocolV4Service
             if (res.RemovedItems.Count > 0)
                 ctx.Push(19931, new JsonObject { ["NormalItemIdList"] = res.RemovedItems });
         });
+
+        V4RoleInventoryService.Register(rt);
+        V4WeaponPhantomService.Register(rt);
+        V4GachaShopMailService.Register(rt);
+        V4WorldDungeonSocialQuestService.Register(rt);
+        V4MechaMotorService.Register(rt);
     }
 
     sealed record RoleUpResult(int Code, int Level, int Exp, JsonObject RefundMap, JsonArray UpdatedItems, JsonArray RemovedItems, long OverExp, long RefundedExp, long DiscardedSubUnitExp);
