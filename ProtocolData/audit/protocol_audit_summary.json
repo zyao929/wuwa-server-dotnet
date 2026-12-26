@@ -1,0 +1,1997 @@
+{
+  "schema": "wuwa_r4_00_protocol_audit_summary.v1",
+  "audit_task_id": "R4-00",
+  "audit_tool": "audit_protocol40.py/1.0.0",
+  "generated_at_utc": "2026-12-26T03:35:05.827475+00:00",
+  "python_version": "3.12.16",
+  "git": {
+    "branch": "upgrade/wuwa-4.0-live",
+    "head_commit": "be16c401df855be098e364d34d5d002857ee407d",
+    "head_subject": "docs: add R4-00 4.0 LIVE protocol extraction audit task",
+    "main_commit": "413e2df137677ab26b96f22f197a65d85777a3a5"
+  },
+  "section_a_provenance_and_reproducibility": {
+    "version_identity": {
+      "target_version": "Wuthering Waves 4.0 LIVE",
+      "android_apk_baseline": {
+        "filename": "鸣潮_4.0.1_187841710_33_官渠_5316ab06ee0aea0e3e0a5f16eb3ec00c_shelled.apk",
+        "package": "com.kurogame.mingchao",
+        "version_name": "4.0.1",
+        "version_code": "187841710",
+        "apk_sha256": "8846b66e75354a860ee47e81a39ecbeb39960818e1815a4bf0875779ecaef8aa",
+        "apk_size_bytes": 1404431400,
+        "obb_sha256": "9d88cad015045c94767fa27ed961c4a252d923c4ce5d959f4f2f7dd01b4ddb95",
+        "obb_size_bytes": 1256908414,
+        "embedded_ini_app_version": "4.0.0 / AppBuildNum=9813541 / AppReleaseType=Product / InternalUse=CN_release (per 4.0-live-client-baseline.md & sensitive_provenance_manifest.json)",
+        "contains_protocol_definition": false,
+        "apk_manifest_verification": {
+          "manifest_path": "data/baseline_provenance/apk40_20261225/pak_resources_manifest.jsonl.gz",
+          "total_pak_resources": 64918,
+          "script_assembly_dll_count": 130,
+          "has_aki_protocol_dll": false,
+          "has_aki_game_dll": false,
+          "has_js_protocol_or_netdefine": false,
+          "js_protocol_hits": [],
+          "aki_protocol_dir_assets": [
+            "Client/Content/Aki/Protocol/EAttributeType.uasset",
+            "Client/Content/Aki/Protocol/EAttributeType.uexp"
+          ],
+          "aki_script_assemblies_matching_aki": [
+            "Client/Content/Aki/ScriptAssemblies/Aki.Launcher.dll"
+          ]
+        }
+      },
+      "pc_protocol_source": {
+        "platform": "Windows PC (CN official G152)",
+        "resource_pack_version": "4.0.0",
+        "pak_name": "pc_pakchunk18-WindowsNoEditor.pak",
+        "pak_size_bytes": 106784628,
+        "pak_sha256": "352c12e525eb6d6f65ef59185b90d1b74fcfb8c487e766b7c046163da7f15f26",
+        "assembly_relative_path": "Client/Content/Aki/ScriptAssemblies//Aki.Protocol.dll",
+        "assembly_name": "Aki.Protocol, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assembly_size_bytes": 14222336,
+        "assembly_sha256": "f722491861b1281b35fff6cf1507947b5f0a800afd709ae3f3ab25fed17841ff",
+        "assembly_sha1": "1bb228452d1fc67a5418bbe478f5f4f3a6cb57c2",
+        "reflection_sha256_matches_pak18": true
+      },
+      "platform_version_mismatch_warning": "Android client baseline is 4.0.1 (versionCode 187841710, base APK/OBB lacks Aki.Protocol.dll), whereas extracted protocol definitions come from official PC 4.0.0 LIVE pakchunk18-WindowsNoEditor.pak (Aki.Protocol.dll). Cross-platform PC 4.0.0 vs Android 4.0.1 wire equivalence is UNVERIFIED."
+    },
+    "artifact_inventory": {
+      "raw_external_inputs_not_in_repo": [
+        {
+          "name": "鸣潮_4.0.1_187841710_33_官渠_5316ab06ee0aea0e3e0a5f16eb3ec00c_shelled.apk",
+          "role": "raw_input_android_apk",
+          "size_bytes": 1404431400,
+          "sha256": "8846b66e75354a860ee47e81a39ecbeb39960818e1815a4bf0875779ecaef8aa",
+          "present_in_repo": false
+        },
+        {
+          "name": "assets/main.obb.png (inside APK)",
+          "role": "raw_input_android_obb",
+          "size_bytes": 1256908414,
+          "sha256": "9d88cad015045c94767fa27ed961c4a252d923c4ce5d959f4f2f7dd01b4ddb95",
+          "present_in_repo": false
+        },
+        {
+          "name": "pc_pakchunk18-WindowsNoEditor.pak",
+          "role": "raw_input_pc_pak18",
+          "size_bytes": 106784628,
+          "sha256": "352c12e525eb6d6f65ef59185b90d1b74fcfb8c487e766b7c046163da7f15f26",
+          "present_in_repo": false
+        },
+        {
+          "name": "Aki.Protocol.dll",
+          "role": "decrypted_unpacked_assembly",
+          "size_bytes": 14222336,
+          "sha256": "f722491861b1281b35fff6cf1507947b5f0a800afd709ae3f3ab25fed17841ff",
+          "present_in_repo": false
+        }
+      ],
+      "intermediate_artifacts_in_repo": [
+        {
+          "path": "data/baseline_provenance/apk40_20261225/reflected_protocol_types.json",
+          "exists": true,
+          "size_bytes": 7065198,
+          "sha256": "240583884fad755bca6bc72ad798afbcf76dd247e312c2b30b95b061b4a16761"
+        },
+        {
+          "path": "data/baseline_provenance/apk40_20261225/protocol40_pc_pak18_extraction.json",
+          "exists": true,
+          "size_bytes": 3405,
+          "sha256": "c30598ae9a129914be0ae544900ca24e8c41848594f9682771ab35dd05a016cb"
+        },
+        {
+          "path": "data/baseline_provenance/apk40_20261225/protocol40_reflect.log",
+          "exists": true,
+          "size_bytes": 272,
+          "sha256": "2be51fd38d03d4162d006a534e4fac78c17731b25948ab3a6be099f65257a274"
+        },
+        {
+          "path": "data/baseline_provenance/apk40_20261225/protocol40_build_run_a.log",
+          "exists": true,
+          "size_bytes": 2872,
+          "sha256": "6a75ee1c6e78a177cc47af5985b6336ce6e712fb80ed157c0ca2613918593683"
+        },
+        {
+          "path": "data/baseline_provenance/apk40_20261225/protocol40_build_run_b.log",
+          "exists": true,
+          "size_bytes": 2872,
+          "sha256": "6a75ee1c6e78a177cc47af5985b6336ce6e712fb80ed157c0ca2613918593683"
+        },
+        {
+          "path": "tools/protocol40/ProtocolDump/Program.cs",
+          "exists": true,
+          "size_bytes": 3321,
+          "sha256": "29c6e1b9cda1a8a83a6ba5d384a9a572cb708a8d969bab3c89e21db9e21e2837"
+        },
+        {
+          "path": "scripts/build_protocol40.py",
+          "exists": true,
+          "size_bytes": 18198,
+          "sha256": "9d654369ab687cd03de9f26e9bffac003002d099653e7051fd0ec67b789f36c3"
+        }
+      ],
+      "final_4_0_artifacts_in_repo": [
+        {
+          "path": "ProtocolData/candidate_4_0/protocol_final.proto",
+          "exists": true,
+          "size_bytes": 1553562,
+          "sha256": "b54a992b416043cd87f0411c90913c1fb06309e24bb3f67b5884c8db4b4d2eab"
+        },
+        {
+          "path": "ProtocolData/candidate_4_0/protocol_final.tsv",
+          "exists": true,
+          "size_bytes": 236241,
+          "sha256": "4a9bf87f7681e03ba212382943117d645e42ba023249e23362b3acb606c8b878"
+        },
+        {
+          "path": "ProtocolData/candidate_4_0/protocol_schema.json",
+          "exists": true,
+          "size_bytes": 3608792,
+          "sha256": "bf9a0bb425967a71c60c639cca660384355cf6ab03d0ef8f11c2bbf5abb49afa"
+        },
+        {
+          "path": "ProtocolData/candidate_4_0/protocol_enums.json",
+          "exists": true,
+          "size_bytes": 541670,
+          "sha256": "b8ca705294ccbceda3f5d8c8f8022e83537b164a2d29f88695138680532f0bb2"
+        },
+        {
+          "path": "ProtocolData/candidate_4_0/netdef.json",
+          "exists": true,
+          "size_bytes": 99585,
+          "sha256": "c8c2b85a7650c1aad929b0f60ddddae9a1ce6c88d308010fc7ac986fb5ba3fcf"
+        },
+        {
+          "path": "ProtocolData/candidate_4_0/generation_provenance.json",
+          "exists": true,
+          "size_bytes": 1748,
+          "sha256": "db9f9f0e971e4dd6524c11175b8433d3c4371a1a83bd2f41e5751d1d52932ce0"
+        },
+        {
+          "path": "data/candidate_4_0/netdef.json",
+          "exists": true,
+          "size_bytes": 99585,
+          "sha256": "c8c2b85a7650c1aad929b0f60ddddae9a1ce6c88d308010fc7ac986fb5ba3fcf"
+        },
+        {
+          "path": "data/audit/protocol40_diff_summary.json",
+          "exists": true,
+          "size_bytes": 1108,
+          "sha256": "ffef6b4bf8743d9df1322321a57b141ba756f5acf9437a3e8303bc5b8ee0edbb"
+        },
+        {
+          "path": "data/audit/protocol40_diff.json.gz",
+          "exists": true,
+          "size_bytes": 272647,
+          "sha256": "0a24584453d84034ffd9e24b35a25fff78d13ccca5f74791e362c74d09d145a8"
+        },
+        {
+          "path": "data/audit/protocol40_added_ids.txt",
+          "exists": true,
+          "size_bytes": 18050,
+          "sha256": "29887f6f94af463c8dbbcb483318a154bb1405d0f5c07195282f9fb99e2a0ad0"
+        },
+        {
+          "path": "data/audit/protocol40_removed_ids.txt",
+          "exists": true,
+          "size_bytes": 16696,
+          "sha256": "6ddf643a9da2bdf8d78a1e43f72221bd67958903fe820d4a86ff30dd039d2b98"
+        },
+        {
+          "path": "data/audit/protocol40_changed_ids.txt",
+          "exists": true,
+          "size_bytes": 6766,
+          "sha256": "bd71990f8553b97deefb95f764eb01e3dabbe6f192ba717b797d583eb578a661"
+        },
+        {
+          "path": "data/audit/protocol40_unchanged_ids.txt",
+          "exists": true,
+          "size_bytes": 16,
+          "sha256": "cb657c269c05ea8f08267d872c7cf25d7245be84f2f05a0938be0c65e20ada6a"
+        }
+      ],
+      "legacy_3_8_baseline_in_repo": [
+        {
+          "path": "ProtocolData/protocol_final.proto",
+          "exists": true,
+          "size_bytes": 623899,
+          "sha256": "4abe1aec5426799764aaa50d3c3c2436ed3693551cf47862efa7099d76c91ce1"
+        },
+        {
+          "path": "ProtocolData/protocol_final.tsv",
+          "exists": true,
+          "size_bytes": 250698,
+          "sha256": "1167efd25c1e12723327051e26ad7735aa67c71e0b801fba4ff18ca523bee5d6"
+        },
+        {
+          "path": "ProtocolData/protocol_schema.json",
+          "exists": true,
+          "size_bytes": 1719528,
+          "sha256": "2f9b318e1f0ba5b1ae86b2011915c17613df98f1e1312c7d2547c546efc788bb"
+        },
+        {
+          "path": "data/netdef.json",
+          "exists": true,
+          "size_bytes": 64410,
+          "sha256": "edcff96ead53329aae3bf23874243289cfe97ed4622b6426422fe5957e3ff744"
+        },
+        {
+          "path": "data/handler_plan.json",
+          "exists": true,
+          "size_bytes": 564597,
+          "sha256": "5281f2728c71fcad7b3b5b07d0a0525ccb2e9f69f639027999de3ca9eb28a5ec"
+        },
+        {
+          "path": "data/official_baseline_3_8.json",
+          "exists": true,
+          "size_bytes": 1693533,
+          "sha256": "0a91eb37336d409ae01bd9aed7e2b351a19a21939db01db91b3b499c615a0d4b"
+        }
+      ]
+    },
+    "root_protocoldata_is_still_3_8_live": true,
+    "root_3_8_baseline_check": {
+      "ProtocolData/protocol_final.proto": {
+        "actual_sha256": "4abe1aec5426799764aaa50d3c3c2436ed3693551cf47862efa7099d76c91ce1",
+        "baseline_3_8_sha256": "4abe1aec5426799764aaa50d3c3c2436ed3693551cf47862efa7099d76c91ce1",
+        "matches_3_8_baseline": true
+      },
+      "ProtocolData/protocol_final.tsv": {
+        "actual_sha256": "1167efd25c1e12723327051e26ad7735aa67c71e0b801fba4ff18ca523bee5d6",
+        "baseline_3_8_sha256": "1167efd25c1e12723327051e26ad7735aa67c71e0b801fba4ff18ca523bee5d6",
+        "matches_3_8_baseline": true
+      },
+      "ProtocolData/protocol_schema.json": {
+        "actual_sha256": "2f9b318e1f0ba5b1ae86b2011915c17613df98f1e1312c7d2547c546efc788bb",
+        "baseline_3_8_sha256": "2f9b318e1f0ba5b1ae86b2011915c17613df98f1e1312c7d2547c546efc788bb",
+        "matches_3_8_baseline": true
+      },
+      "data/netdef.json": {
+        "actual_sha256": "edcff96ead53329aae3bf23874243289cfe97ed4622b6426422fe5957e3ff744",
+        "baseline_3_8_sha256": "edcff96ead53329aae3bf23874243289cfe97ed4622b6426422fe5957e3ff744",
+        "matches_3_8_baseline": true
+      }
+    },
+    "netdef_4_0_two_copies_identical": true,
+    "reproducibility": {
+      "step1_dll_reflection_reproducible_from_repo_alone": false,
+      "step1_reason": "Raw Aki.Protocol.dll (14,222,336 B, sha256 f7224918...) and pakchunk18-WindowsNoEditor.pak are NOT committed in Git; only reflected_protocol_types.json and logs are present.",
+      "reflection_input_hash_check": {
+        "path": "data/baseline_provenance/apk40_20261225/reflected_protocol_types.json",
+        "actual_checked_out_sha256": "240583884fad755bca6bc72ad798afbcf76dd247e312c2b30b95b061b4a16761",
+        "actual_checked_out_size_bytes": 7065198,
+        "crlf_normalized_sha256": "0e7a97125c7b9c8450e9c497e13009d22ab12044b8c0e9af8906f8a9faf593c5",
+        "generation_provenance_recorded_sha256": "0e7a97125c7b9c8450e9c497e13009d22ab12044b8c0e9af8906f8a9faf593c5",
+        "matches_provenance_directly": false,
+        "matches_provenance_after_crlf_normalization": true,
+        "note": "Original Windows .NET reflection wrote CRLF (7,331,216 B, sha256 0e7a9712...); Git LF checkout is 7,065,198 B (sha256 24058388...). Content is byte-identical after LF<->CRLF normalization."
+      },
+      "step2_build_protocol40_repro": {
+        "command": "python3 scripts/build_protocol40.py --out-dir <tmp>/candidate --netdef-out <tmp>/candidate/netdef.json --diff-dir <tmp>/diff",
+        "exit_code": 0,
+        "checked_files": 12,
+        "mismatches": 0,
+        "all_matched": true,
+        "files": [
+          {
+            "path": "ProtocolData/candidate_4_0/protocol_schema.json",
+            "repo_sha256": "bf9a0bb425967a71c60c639cca660384355cf6ab03d0ef8f11c2bbf5abb49afa",
+            "repro_sha256": "bf9a0bb425967a71c60c639cca660384355cf6ab03d0ef8f11c2bbf5abb49afa",
+            "provenance_sha256": "bf9a0bb425967a71c60c639cca660384355cf6ab03d0ef8f11c2bbf5abb49afa",
+            "match": true
+          },
+          {
+            "path": "ProtocolData/candidate_4_0/protocol_enums.json",
+            "repo_sha256": "b8ca705294ccbceda3f5d8c8f8022e83537b164a2d29f88695138680532f0bb2",
+            "repro_sha256": "b8ca705294ccbceda3f5d8c8f8022e83537b164a2d29f88695138680532f0bb2",
+            "provenance_sha256": "b8ca705294ccbceda3f5d8c8f8022e83537b164a2d29f88695138680532f0bb2",
+            "match": true
+          },
+          {
+            "path": "ProtocolData/candidate_4_0/protocol_final.proto",
+            "repo_sha256": "b54a992b416043cd87f0411c90913c1fb06309e24bb3f67b5884c8db4b4d2eab",
+            "repro_sha256": "b54a992b416043cd87f0411c90913c1fb06309e24bb3f67b5884c8db4b4d2eab",
+            "provenance_sha256": "b54a992b416043cd87f0411c90913c1fb06309e24bb3f67b5884c8db4b4d2eab",
+            "match": true
+          },
+          {
+            "path": "ProtocolData/candidate_4_0/protocol_final.tsv",
+            "repo_sha256": "4a9bf87f7681e03ba212382943117d645e42ba023249e23362b3acb606c8b878",
+            "repro_sha256": "4a9bf87f7681e03ba212382943117d645e42ba023249e23362b3acb606c8b878",
+            "provenance_sha256": "4a9bf87f7681e03ba212382943117d645e42ba023249e23362b3acb606c8b878",
+            "match": true
+          },
+          {
+            "path": "ProtocolData/candidate_4_0/netdef.json",
+            "repo_sha256": "c8c2b85a7650c1aad929b0f60ddddae9a1ce6c88d308010fc7ac986fb5ba3fcf",
+            "repro_sha256": "c8c2b85a7650c1aad929b0f60ddddae9a1ce6c88d308010fc7ac986fb5ba3fcf",
+            "provenance_sha256": "c8c2b85a7650c1aad929b0f60ddddae9a1ce6c88d308010fc7ac986fb5ba3fcf",
+            "match": true
+          },
+          {
+            "path": "data/candidate_4_0/netdef.json",
+            "repo_sha256": "c8c2b85a7650c1aad929b0f60ddddae9a1ce6c88d308010fc7ac986fb5ba3fcf",
+            "repro_sha256": "c8c2b85a7650c1aad929b0f60ddddae9a1ce6c88d308010fc7ac986fb5ba3fcf",
+            "provenance_sha256": "c8c2b85a7650c1aad929b0f60ddddae9a1ce6c88d308010fc7ac986fb5ba3fcf",
+            "match": true
+          },
+          {
+            "path": "data/audit/protocol40_diff_summary.json",
+            "repo_sha256": "ffef6b4bf8743d9df1322321a57b141ba756f5acf9437a3e8303bc5b8ee0edbb",
+            "repro_sha256": "ffef6b4bf8743d9df1322321a57b141ba756f5acf9437a3e8303bc5b8ee0edbb",
+            "provenance_sha256": "ffef6b4bf8743d9df1322321a57b141ba756f5acf9437a3e8303bc5b8ee0edbb",
+            "match": true
+          },
+          {
+            "path": "data/audit/protocol40_added_ids.txt",
+            "repo_sha256": "29887f6f94af463c8dbbcb483318a154bb1405d0f5c07195282f9fb99e2a0ad0",
+            "repro_sha256": "29887f6f94af463c8dbbcb483318a154bb1405d0f5c07195282f9fb99e2a0ad0",
+            "provenance_sha256": "29887f6f94af463c8dbbcb483318a154bb1405d0f5c07195282f9fb99e2a0ad0",
+            "match": true
+          },
+          {
+            "path": "data/audit/protocol40_removed_ids.txt",
+            "repo_sha256": "6ddf643a9da2bdf8d78a1e43f72221bd67958903fe820d4a86ff30dd039d2b98",
+            "repro_sha256": "6ddf643a9da2bdf8d78a1e43f72221bd67958903fe820d4a86ff30dd039d2b98",
+            "provenance_sha256": "6ddf643a9da2bdf8d78a1e43f72221bd67958903fe820d4a86ff30dd039d2b98",
+            "match": true
+          },
+          {
+            "path": "data/audit/protocol40_changed_ids.txt",
+            "repo_sha256": "bd71990f8553b97deefb95f764eb01e3dabbe6f192ba717b797d583eb578a661",
+            "repro_sha256": "bd71990f8553b97deefb95f764eb01e3dabbe6f192ba717b797d583eb578a661",
+            "provenance_sha256": "bd71990f8553b97deefb95f764eb01e3dabbe6f192ba717b797d583eb578a661",
+            "match": true
+          },
+          {
+            "path": "data/audit/protocol40_unchanged_ids.txt",
+            "repo_sha256": "cb657c269c05ea8f08267d872c7cf25d7245be84f2f05a0938be0c65e20ada6a",
+            "repro_sha256": "cb657c269c05ea8f08267d872c7cf25d7245be84f2f05a0938be0c65e20ada6a",
+            "provenance_sha256": "cb657c269c05ea8f08267d872c7cf25d7245be84f2f05a0938be0c65e20ada6a",
+            "match": true
+          },
+          {
+            "path": "data/audit/protocol40_diff.json.gz",
+            "repo_sha256": "0a24584453d84034ffd9e24b35a25fff78d13ccca5f74791e362c74d09d145a8",
+            "repro_sha256": "0a24584453d84034ffd9e24b35a25fff78d13ccca5f74791e362c74d09d145a8",
+            "provenance_sha256": null,
+            "match": true
+          }
+        ]
+      }
+    },
+    "cross_contamination_check": {
+      "candidate_4_0_contains_3_8_or_beta_or_community_data": false,
+      "candidate_4_0_evidence": "All 5,910 classes, 4,145 MsgIDs, 14,605 fields, and 369 schema enums in ProtocolData/candidate_4_0/* deterministically derive 100% from reflected_protocol_types.json (build_protocol40.py bit-for-bit verified).",
+      "legacy_3_8_still_active_in_branch": [
+        "Root ProtocolData/protocol_final.{proto,tsv} and ProtocolData/protocol_schema.json are still 3.8 LIVE (3,919 MsgIDs).",
+        "data/netdef.json is still 3.8 LIVE (3,951 MsgIDs).",
+        "data/handler_plan.json (1,324 3.8 skeleton handlers) is still loaded by Dispatcher.InstallSkeletons() in 4.0 mode.",
+        "src/Runtime.cs SweepExpiredMails() still uses 3.8 MsgID 29079."
+      ]
+    }
+  },
+  "section_b_message_inventory": {
+    "protocol_4_0_candidate": {
+      "reflection_enums": {
+        "EMessageId": {
+          "total": 4145,
+          "unique_ids": 4145,
+          "duplicate_ids": {},
+          "unique_names": 4145,
+          "duplicate_names": {},
+          "min_id": 101,
+          "max_id": 29992
+        },
+        "ERequestMessageId": {
+          "total": 1387,
+          "unique_ids": 1387,
+          "duplicate_ids": {},
+          "unique_names": 1387,
+          "duplicate_names": {},
+          "min_id": 101,
+          "max_id": 29988
+        },
+        "EResponseMessageId": {
+          "total": 1387,
+          "unique_ids": 1387,
+          "duplicate_ids": {},
+          "unique_names": 1387,
+          "duplicate_names": {},
+          "min_id": 102,
+          "max_id": 29980
+        },
+        "ENotifyMessageId": {
+          "total": 1254,
+          "unique_ids": 1254,
+          "duplicate_ids": {},
+          "unique_names": 1254,
+          "duplicate_names": {},
+          "min_id": 109,
+          "max_id": 29992
+        },
+        "EPushMessageId": {
+          "total": 117,
+          "unique_ids": 117,
+          "duplicate_ids": {},
+          "unique_names": 117,
+          "duplicate_names": {},
+          "min_id": 114,
+          "max_id": 29629
+        }
+      },
+      "by_kind": {
+        "Request": 1387,
+        "Response": 1387,
+        "Notify": 1254,
+        "Push": 117,
+        "total": 4145,
+        "four_kinds_partition_emessageid": true
+      },
+      "counts_by_artifact": {
+        "reflected_emessageid": 4145,
+        "reflected_message_classes": 5910,
+        "tsv_rows": 4145,
+        "tsv_unique_ids": 4145,
+        "schema_json_messages": 4145,
+        "schema_json_types": 5910,
+        "proto_parsed_messages": 5915,
+        "proto_parsed_wrapper_messages": 5,
+        "proto_parsed_real_messages_excluding_wrappers": 5910,
+        "netdef_kindById": 4145,
+        "netdef_four_lists_union": 4145
+      },
+      "consistency_checks": {
+        "ref_tsv_json_netdef_id_sets_identical": true,
+        "tsv_json_netdef_per_id_mismatches": 0,
+        "tsv_duplicate_ids": {},
+        "broken_id_to_type_refs": [],
+        "same_type_multiple_msg_ids": {},
+        "duplicate_short_names_across_namespaces": {},
+        "msg_ids_outside_ushort_1_65535": [],
+        "mapping_method": {
+          "direct_Aki_Protocol": 4100,
+          "unique_subnamespace_short_name": 45,
+          "subnamespace_entries_sample": [
+            {
+              "id": 15858,
+              "enum_name": "GmVoxelInfoNotify",
+              "resolved_type": ".Aki.Protocol.Debug.GmVoxelInfoNotify"
+            },
+            {
+              "id": 16175,
+              "enum_name": "CheatInputResponse",
+              "resolved_type": ".Aki.Protocol.Debug.CheatInputResponse"
+            },
+            {
+              "id": 16286,
+              "enum_name": "AiBlackboardCdResponse",
+              "resolved_type": ".Aki.Protocol.Ai.AiBlackboardCdResponse"
+            },
+            {
+              "id": 17361,
+              "enum_name": "FollowShooterAbilityNotify",
+              "resolved_type": ".Aki.Protocol.Summon.FollowShooterAbilityNotify"
+            },
+            {
+              "id": 17430,
+              "enum_name": "AiInformationResponse",
+              "resolved_type": ".Aki.Protocol.Ai.AiInformationResponse"
+            },
+            {
+              "id": 18207,
+              "enum_name": "AiBlackboardCdPush",
+              "resolved_type": ".Aki.Protocol.Ai.AiBlackboardCdPush"
+            },
+            {
+              "id": 18435,
+              "enum_name": "AiHateNotify",
+              "resolved_type": ".Aki.Protocol.Ai.AiHateNotify"
+            },
+            {
+              "id": 18480,
+              "enum_name": "AiHateRequest",
+              "resolved_type": ".Aki.Protocol.Ai.AiHateRequest"
+            },
+            {
+              "id": 18734,
+              "enum_name": "AiInformationRequest",
+              "resolved_type": ".Aki.Protocol.Ai.AiInformationRequest"
+            },
+            {
+              "id": 19721,
+              "enum_name": "OutputDebugInfoRequest",
+              "resolved_type": ".Aki.Protocol.Debug.OutputDebugInfoRequest"
+            },
+            {
+              "id": 19778,
+              "enum_name": "AiHatePush",
+              "resolved_type": ".Aki.Protocol.Ai.AiHatePush"
+            },
+            {
+              "id": 19891,
+              "enum_name": "DebugFightErrInfoNotify",
+              "resolved_type": ".Aki.Protocol.Debug.DebugFightErrInfoNotify"
+            },
+            {
+              "id": 20053,
+              "enum_name": "CombatMessagePrefixInfoRequest",
+              "resolved_type": ".Aki.Protocol.CombatMessage.CombatMessagePrefixInfoRequest"
+            },
+            {
+              "id": 21207,
+              "enum_name": "AiControlSwitchResponse",
+              "resolved_type": ".Aki.Protocol.Ai.AiControlSwitchResponse"
+            },
+            {
+              "id": 21416,
+              "enum_name": "CombatReceivePackNotify",
+              "resolved_type": ".Aki.Protocol.CombatMessage.CombatReceivePackNotify"
+            }
+          ]
+        }
+      },
+      "request_response_pairing": {
+        "request_count": 1387,
+        "response_count": 1387,
+        "requests_without_Request_suffix": [],
+        "responses_without_Response_suffix": [],
+        "matched_pairs_by_stem": 1387,
+        "unpaired_request_stems": [],
+        "unpaired_response_stems": [],
+        "adjacent_id_pairs_rsp_eq_req_plus_1": 7,
+        "non_adjacent_id_pairs": 1380,
+        "unpaired_one_way_messages": {
+          "Notify_server_to_client": 1254,
+          "Push_client_to_server": 117
+        }
+      },
+      "type_reachability": {
+        "total_types": 5910,
+        "msgid_mapped_types": 4145,
+        "unmapped_types_total": 1765,
+        "unmapped_reachable_submessages": 1720,
+        "unmapped_unreachable_orphans": 45,
+        "orphan_type_names": [
+          ".Aki.Protocol.AddBuffContext",
+          ".Aki.Protocol.ArtemisNodeInfo",
+          ".Aki.Protocol.BulletContext",
+          ".Aki.Protocol.CombatMessage.CombatContext",
+          ".Aki.Protocol.ConditionExtraParams",
+          ".Aki.Protocol.ConstVarRefPb",
+          ".Aki.Protocol.DiceGameMatchActions",
+          ".Aki.Protocol.DynamicCreatureGen",
+          ".Aki.Protocol.EntranceComponentPb",
+          ".Aki.Protocol.FsmStateChangeContext",
+          ".Aki.Protocol.GachaRecord",
+          ".Aki.Protocol.GachaRecord0612RedisPb",
+          ".Aki.Protocol.GivebackMainRoleActiveTimePb",
+          ".Aki.Protocol.GivebackNormalItemHistoryRecordPb",
+          ".Aki.Protocol.GivebackOldHistoryRedisPb",
+          ".Aki.Protocol.GlobalVarRefPb",
+          ".Aki.Protocol.MonsterInfo",
+          ".Aki.Protocol.MontageContext",
+          ".Aki.Protocol.PbMapMarkType",
+          ".Aki.Protocol.PhantomPropSlot",
+          ".Aki.Protocol.PhantomRecommendResultInfo",
+          ".Aki.Protocol.PublicAbyssInfo",
+          ".Aki.Protocol.PublicTowerDefenceInfo",
+          ".Aki.Protocol.QuestTimer",
+          ".Aki.Protocol.QuestTimerNotify",
+          ".Aki.Protocol.RemoveQuestTimerNotify",
+          ".Aki.Protocol.RemoveQuestTimerRequest",
+          ".Aki.Protocol.RemoveQuestTimerResponse",
+          ".Aki.Protocol.RogueRoomInfo",
+          ".Aki.Protocol.RoleDeathStatus",
+          ".Aki.Protocol.RolePhantomRecommendInfo",
+          ".Aki.Protocol.RoleProps",
+          ".Aki.Protocol.RoleTowerAssistRoleInfo",
+          ".Aki.Protocol.RoleTowerRankRangeTable",
+          ".Aki.Protocol.RoleTowerRankScoreRange",
+          ".Aki.Protocol.RoleTowerStageSettleInfo",
+          ".Aki.Protocol.RoverRogueShopItem",
+          ".Aki.Protocol.SceneMonsterState",
+          ".Aki.Protocol.SelfVarRefPb",
+          ".Aki.Protocol.ShopItemInfo",
+          ".Aki.Protocol.SkillContext",
+          ".Aki.Protocol.SkillReport",
+          ".Aki.Protocol.SourceRefPb",
+          ".Aki.Protocol.UpdateQuestTimerNotify",
+          ".Aki.Protocol.VarRefPb"
+        ]
+      }
+    },
+    "legacy_3_8_root": {
+      "tsv_rows": 3919,
+      "tsv_unique_ids": 3919,
+      "tsv_duplicate_ids": {},
+      "schema_json_messages": 3919,
+      "schema_json_types": 5265,
+      "proto_parsed_messages": 5400,
+      "proto_parsed_enums": 321,
+      "netdef_req": 1324,
+      "netdef_rsp": 1324,
+      "netdef_notify": 1192,
+      "netdef_push": 111,
+      "netdef_union": 3951,
+      "tsv_equals_schema_id_set": true,
+      "netdef_missing_from_schema_count": 32,
+      "netdef_missing_from_schema_ids": [
+        15035,
+        15583,
+        15625,
+        16041,
+        16047,
+        16697,
+        17752,
+        18641,
+        18681,
+        20048,
+        20169,
+        20580,
+        20922,
+        22125,
+        22440,
+        22558,
+        23572,
+        25211,
+        26019,
+        26170,
+        26510,
+        26742,
+        27250,
+        27253,
+        27399,
+        27598,
+        27610,
+        28528,
+        28626,
+        29807,
+        29939,
+        29973
+      ],
+      "broken_id_to_type_refs": [],
+      "same_type_multiple_msg_ids_count": 130
+    }
+  },
+  "section_c_structure_and_fields": {
+    "proto_text_vs_schema_json": {
+      "proto_syntax": "proto3",
+      "proto_package": "Aki.Protocol",
+      "proto_unparsed_lines": 0,
+      "proto_unclosed_blocks": 0,
+      "proto_duplicate_messages": [],
+      "proto_duplicate_enums": [],
+      "schema_only_messages": [],
+      "proto_only_messages": [],
+      "field_mismatch_messages": [],
+      "schema_enums_equal_proto_enums": true,
+      "proto_enum_value_mismatches": []
+    },
+    "enums_audit": {
+      "reflected_total_enums": 491,
+      "top_level_and_subns_real_enums": 369,
+      "oneof_case_helper_enums": 120,
+      "dropped_nested_real_enums_count": 2,
+      "dropped_nested_real_enums": [
+        {
+          "clr_full_name": "Aki.Protocol.PbMapMarkType+Types+ENUMS",
+          "parent_message": "Aki.Protocol.PbMapMarkType",
+          "value_count": 17,
+          "values": [
+            {
+              "name": "None",
+              "value": 0
+            },
+            {
+              "name": "Custom",
+              "value": 1
+            },
+            {
+              "name": "Quest",
+              "value": 2
+            },
+            {
+              "name": "Building",
+              "value": 3
+            },
+            {
+              "name": "TemporaryTeleport",
+              "value": 4
+            },
+            {
+              "name": "SoundBox",
+              "value": 5
+            },
+            {
+              "name": "TreasureBox",
+              "value": 6
+            },
+            {
+              "name": "TreasureBoxPoint",
+              "value": 7
+            },
+            {
+              "name": "CalmingWindBell",
+              "value": 8
+            },
+            {
+              "name": "EnrichmentArea",
+              "value": 9
+            },
+            {
+              "name": "EnrichmentAreaChild",
+              "value": 10
+            },
+            {
+              "name": "HookLockSoundBox",
+              "value": 11
+            },
+            {
+              "name": "HonamiStory",
+              "value": 12
+            },
+            {
+              "name": "HonamiStoryChild",
+              "value": 13
+            },
+            {
+              "name": "LahairoHookLock",
+              "value": 14
+            },
+            {
+              "name": "LiangYuanSoundBox",
+              "value": 15
+            },
+            {
+              "name": "Collectibles",
+              "value": 16
+            }
+          ],
+          "reason": "scripts/build_protocol40.py:48 filtered `if '+' not in k`, misclassifying nested +Types+ENUMS alongside *OneofCase helpers and omitting them from protocol_schema.json and protocol_final.proto."
+        },
+        {
+          "clr_full_name": "Aki.Protocol.SceneMonsterState+Types+ENUMS",
+          "parent_message": "Aki.Protocol.SceneMonsterState",
+          "value_count": 3,
+          "values": [
+            {
+              "name": "NotCreate",
+              "value": 0
+            },
+            {
+              "name": "Alive",
+              "value": 1
+            },
+            {
+              "name": "Death",
+              "value": 2
+            }
+          ],
+          "reason": "scripts/build_protocol40.py:48 filtered `if '+' not in k`, misclassifying nested +Types+ENUMS alongside *OneofCase helpers and omitting them from protocol_schema.json and protocol_final.proto."
+        }
+      ],
+      "schema_enums_referenced_by_fields": 303,
+      "schema_enums_unreferenced": 66,
+      "synthetic_zero_enums_in_proto_count": 9,
+      "synthetic_zero_enums_in_proto": [
+        {
+          "enum": ".Aki.Protocol.ECombatNotifyDataMessage",
+          "min_value": 15046,
+          "synthetic_proto_member": "ECombatNotifyDataMessage_UNSPECIFIED = 0"
+        },
+        {
+          "enum": ".Aki.Protocol.ECombatPushDataMessage",
+          "min_value": 15063,
+          "synthetic_proto_member": "ECombatPushDataMessage_UNSPECIFIED = 0"
+        },
+        {
+          "enum": ".Aki.Protocol.ECombatRequestDataMessage",
+          "min_value": 15769,
+          "synthetic_proto_member": "ECombatRequestDataMessage_UNSPECIFIED = 0"
+        },
+        {
+          "enum": ".Aki.Protocol.EMessageId",
+          "min_value": 101,
+          "synthetic_proto_member": "EMessageId_UNSPECIFIED = 0"
+        },
+        {
+          "enum": ".Aki.Protocol.ENotifyMessageId",
+          "min_value": 109,
+          "synthetic_proto_member": "ENotifyMessageId_UNSPECIFIED = 0"
+        },
+        {
+          "enum": ".Aki.Protocol.EProtoConfigMask",
+          "min_value": 3,
+          "synthetic_proto_member": "EProtoConfigMask_UNSPECIFIED = 0"
+        },
+        {
+          "enum": ".Aki.Protocol.EPushMessageId",
+          "min_value": 114,
+          "synthetic_proto_member": "EPushMessageId_UNSPECIFIED = 0"
+        },
+        {
+          "enum": ".Aki.Protocol.ERequestMessageId",
+          "min_value": 101,
+          "synthetic_proto_member": "ERequestMessageId_UNSPECIFIED = 0"
+        },
+        {
+          "enum": ".Aki.Protocol.EResponseMessageId",
+          "min_value": 102,
+          "synthetic_proto_member": "EResponseMessageId_UNSPECIFIED = 0"
+        }
+      ],
+      "negative_value_enums_count": 6,
+      "negative_value_enums": [
+        {
+          "enum": ".Aki.Protocol.ChooseOp",
+          "negative_members": [
+            [
+              "GiveUp",
+              -2
+            ],
+            [
+              "Refresh",
+              -1
+            ]
+          ]
+        },
+        {
+          "enum": ".Aki.Protocol.RogueConstVar",
+          "negative_members": [
+            [
+              "EventBindId",
+              -2
+            ],
+            [
+              "EventRoleBuffBindId",
+              -3
+            ],
+            [
+              "ShopBindId",
+              -1
+            ]
+          ]
+        },
+        {
+          "enum": ".Aki.Protocol.RogueSelectOp",
+          "negative_members": [
+            [
+              "GiveUp",
+              -2
+            ],
+            [
+              "Refresh",
+              -1
+            ]
+          ]
+        },
+        {
+          "enum": ".Aki.Protocol.RogueTalentState",
+          "negative_members": [
+            [
+              "Lock",
+              -1
+            ]
+          ]
+        },
+        {
+          "enum": ".Aki.Protocol.RogueWeeklyConstVar",
+          "negative_members": [
+            [
+              "ShopBindId",
+              -1
+            ]
+          ]
+        },
+        {
+          "enum": ".Aki.Protocol.SelectOp",
+          "negative_members": [
+            [
+              "GiveUp",
+              -2
+            ],
+            [
+              "Refresh",
+              -1
+            ]
+          ]
+        }
+      ],
+      "duplicate_value_alias_enums_count": 0
+    },
+    "fields_and_tags_audit": {
+      "total_fields_all_classes": 14605,
+      "fields_on_mapped_messages": 7803,
+      "fields_by_kind": {
+        "scalar": 9165,
+        "message": 3634,
+        "enum": 1806
+      },
+      "scalar_type_counts": {
+        "int64": 1219,
+        "int32": 6300,
+        "bool": 965,
+        "string": 478,
+        "float": 160,
+        "bytes": 16,
+        "uint32": 21,
+        "double": 2,
+        "uint64": 4
+      },
+      "repeated_fields": 2499,
+      "map_fields": 207,
+      "map_key_types": {
+        "int32": 187,
+        "string": 17,
+        "int64": 3
+      },
+      "map_value_kinds": {
+        "scalar": 148,
+        "enum": 12,
+        "message": 47
+      },
+      "oneof_groups": 120,
+      "oneof_member_fields": 1101,
+      "tag_range": {
+        "min": 1,
+        "max": 10001
+      },
+      "invalid_tags_le_zero": [],
+      "reserved_tags_19000_19999": [],
+      "tags_gt_536870911": [],
+      "duplicate_tag_messages": [],
+      "broken_field_refs": [],
+      "wire_key_confusion_check": {
+        "source_mechanism": "tools/protocol40/ProtocolDump/Program.cs:34-36 reads protoc-generated `<Prop>FieldNumber` static constants (NOT JS wire keys `tag*8+wt`).",
+        "wire_key_confusion_detected": false,
+        "heuristic_high_tag_hits_reviewed": [
+          {
+            "type": ".Aki.Protocol.CombatValDecayBeginNotify",
+            "tags": [
+              9,
+              10,
+              13
+            ],
+            "fields": [
+              [
+                9,
+                "Value",
+                "int32"
+              ],
+              [
+                10,
+                "Type",
+                "CombatValType"
+              ],
+              [
+                13,
+                "DecayRemain",
+                "int32"
+              ]
+            ]
+          },
+          {
+            "type": ".Aki.Protocol.EndSkillResponse",
+            "tags": [
+              9,
+              10,
+              13
+            ],
+            "fields": [
+              [
+                9,
+                "SkillSingleId",
+                "int32"
+              ],
+              [
+                10,
+                "UseSkillInfo",
+                "UseSkillInformation"
+              ],
+              [
+                13,
+                "ErrorCode",
+                "ErrorCode"
+              ]
+            ]
+          },
+          {
+            "type": ".Aki.Protocol.FloroRanchExecuteSkillPlayRequest",
+            "tags": [
+              8,
+              10,
+              13
+            ],
+            "fields": [
+              [
+                8,
+                "ActivityId",
+                "int32"
+              ],
+              [
+                10,
+                "IncId",
+                "int32"
+              ],
+              [
+                13,
+                "SubInsId",
+                "int32"
+              ]
+            ]
+          },
+          {
+            "type": ".Aki.Protocol.FlowEndNotify",
+            "tags": [
+              8,
+              9,
+              13
+            ],
+            "fields": [
+              [
+                8,
+                "IsFinished",
+                "bool"
+              ],
+              [
+                9,
+                "Async",
+                "bool"
+              ],
+              [
+                13,
+                "FlowIncId",
+                "int64"
+              ]
+            ]
+          },
+          {
+            "type": ".Aki.Protocol.RoleQuestPointStateResponse",
+            "tags": [
+              8,
+              9,
+              13
+            ],
+            "fields": [
+              [
+                8,
+                "MaxPoint",
+                "int32"
+              ],
+              [
+                9,
+                "CurrPoint",
+                "int32"
+              ],
+              [
+                13,
+                "LastAddPointTime",
+                "int64"
+              ]
+            ]
+          }
+        ],
+        "heuristic_review_note": "All 5 hits have Kuro-obfuscated shifted tags (8,9,10,13) from C# *FieldNumber constants (e.g., ItemUseRequest also uses 8,13), not wire keys."
+      }
+    },
+    "clr_reflection_blind_spots": {
+      "ambiguous_int_scalar_fields": 7544,
+      "ambiguous_int_map_keys": 190,
+      "fields_with_any_clr_int_ambiguity": 7605,
+      "fields_without_clr_int_ambiguity": 7000,
+      "ambiguous_field_ratio_pct": 52.07,
+      "types_with_ambiguous_int": 3657,
+      "mapped_messages_with_ambiguous_int": 2237,
+      "mapped_messages_without_ambiguous_int": 1908,
+      "proven_3_8_nonstandard_int_fields_count": 14,
+      "proven_3_8_nonstandard_int_fields": [
+        {
+          "type_3_8": ".Aki.Protocol.V5s",
+          "field": "kbs",
+          "id": 4,
+          "type": "sint32",
+          "keyType": null,
+          "msg_ids_3_8": []
+        },
+        {
+          "type_3_8": ".Aki.Protocol.V5s",
+          "field": "Vbs",
+          "id": 7,
+          "type": "sint64",
+          "keyType": null,
+          "msg_ids_3_8": []
+        },
+        {
+          "type_3_8": ".Aki.Protocol.V5s",
+          "field": "Hbs",
+          "id": 9,
+          "type": "fixed32",
+          "keyType": null,
+          "msg_ids_3_8": []
+        },
+        {
+          "type_3_8": ".Aki.Protocol.V5s",
+          "field": "jbs",
+          "id": 10,
+          "type": "fixed64",
+          "keyType": null,
+          "msg_ids_3_8": []
+        },
+        {
+          "type_3_8": ".Aki.Protocol.V5s",
+          "field": "Wbs",
+          "id": 11,
+          "type": "sfixed32",
+          "keyType": null,
+          "msg_ids_3_8": []
+        },
+        {
+          "type_3_8": ".Aki.Protocol.V5s",
+          "field": "Kbs",
+          "id": 12,
+          "type": "sfixed64",
+          "keyType": null,
+          "msg_ids_3_8": []
+        },
+        {
+          "type_3_8": ".Aki.Protocol.F3s",
+          "field": "zTs",
+          "id": 1,
+          "type": "sint32",
+          "keyType": null,
+          "msg_ids_3_8": []
+        },
+        {
+          "type_3_8": ".Aki.Protocol.F3s",
+          "field": "ZTs",
+          "id": 2,
+          "type": "sint32",
+          "keyType": null,
+          "msg_ids_3_8": []
+        },
+        {
+          "type_3_8": ".Aki.Protocol.F3s",
+          "field": "eLs",
+          "id": 3,
+          "type": "sint64",
+          "keyType": null,
+          "msg_ids_3_8": []
+        },
+        {
+          "type_3_8": ".Aki.Protocol.hkS",
+          "field": "nAs",
+          "id": 2,
+          "type": "sint32",
+          "keyType": null,
+          "msg_ids_3_8": [
+            "16964"
+          ]
+        },
+        {
+          "type_3_8": ".Aki.Protocol.UXn",
+          "field": "KMs",
+          "id": 15,
+          "type": "sint32",
+          "keyType": null,
+          "msg_ids_3_8": [
+            "17144"
+          ]
+        },
+        {
+          "type_3_8": ".Aki.Protocol.xks",
+          "field": "WMs",
+          "id": 1,
+          "type": "sint32",
+          "keyType": null,
+          "msg_ids_3_8": []
+        },
+        {
+          "type_3_8": ".Aki.Protocol.xks",
+          "field": "KMs",
+          "id": 2,
+          "type": "sint32",
+          "keyType": null,
+          "msg_ids_3_8": []
+        },
+        {
+          "type_3_8": ".Aki.Protocol.PXn",
+          "field": "WMs",
+          "id": 9,
+          "type": "sint32",
+          "keyType": null,
+          "msg_ids_3_8": [
+            "28351"
+          ]
+        }
+      ],
+      "other_unrecoverable_from_current_reflector": [
+        "sint32/sfixed32 vs int32, sint64/sfixed64 vs int64, fixed32 vs uint32, fixed64 vs uint64 (requires IL inspection of WriteTo/InternalWriteTo/FieldCodec in Aki.Protocol.dll)",
+        "proto3 explicit `optional` field presence (`Has*` properties were not reflected by ProtocolDump/Program.cs)",
+        "repeated scalar packed vs unpacked wire option (requires WriteTo IL inspection)",
+        "original .proto source field casing (snake_case/camelCase) and deprecated options (Descriptor getter returns null in stripped build)",
+        "protoVersion / configVersion constants (absent from Aki.Protocol.dll reflection; left null in netdef.json)"
+      ]
+    },
+    "structure_topology": {
+      "empty_mapped_messages": 273,
+      "empty_unmapped_types": 42,
+      "recursion_cycles": {
+        "direct_self_recursive_count": 0,
+        "direct_self_recursive": [],
+        "mutual_cycle_scc_count": 2,
+        "mutual_cycle_sccs": [
+          [
+            ".Aki.Protocol.DynamicInteractCtxPb",
+            ".Aki.Protocol.GameCtxPb"
+          ],
+          [
+            ".Aki.Protocol.FRSacrifice",
+            ".Aki.Protocol.FRUnitEatingAction",
+            ".Aki.Protocol.FRUnitEatingActionGroup",
+            ".Aki.Protocol.FloroRanchUnitActionMsg"
+          ]
+        ]
+      },
+      "top_15_shared_types": [
+        {
+          "type": ".Aki.Protocol.Vector",
+          "inbound_field_refs": 127
+        },
+        {
+          "type": ".Aki.Protocol.ConditionTask",
+          "inbound_field_refs": 66
+        },
+        {
+          "type": ".Aki.Protocol.Rotator",
+          "inbound_field_refs": 44
+        },
+        {
+          "type": ".Aki.Protocol.CombatCommon",
+          "inbound_field_refs": 44
+        },
+        {
+          "type": ".Aki.Protocol.EntityCtxPb",
+          "inbound_field_refs": 41
+        },
+        {
+          "type": ".Aki.Protocol.ActivityTask",
+          "inbound_field_refs": 34
+        },
+        {
+          "type": ".Aki.Protocol.ArrayIntInt",
+          "inbound_field_refs": 27
+        },
+        {
+          "type": ".Aki.Protocol.FishingItemInfo",
+          "inbound_field_refs": 17
+        },
+        {
+          "type": ".Aki.Protocol.roleInfo",
+          "inbound_field_refs": 17
+        },
+        {
+          "type": ".Aki.Protocol.PhantomBattleHandCardInfo",
+          "inbound_field_refs": 16
+        },
+        {
+          "type": ".Aki.Protocol.RogueGainEntry",
+          "inbound_field_refs": 16
+        },
+        {
+          "type": ".Aki.Protocol.PhantomItem",
+          "inbound_field_refs": 15
+        },
+        {
+          "type": ".Aki.Protocol.BehaviorTreeCtxPb",
+          "inbound_field_refs": 14
+        },
+        {
+          "type": ".Aki.Protocol.FloroRanchPlayUnit",
+          "inbound_field_refs": 14
+        },
+        {
+          "type": ".Aki.Protocol.RoverRogueGainEntry",
+          "inbound_field_refs": 14
+        }
+      ]
+    }
+  },
+  "section_d_diff_3_8_vs_4_0": {
+    "compared_inputs": {
+      "baseline_3_8": {
+        "schema_path": "ProtocolData/protocol_schema.json",
+        "proto_path": "ProtocolData/protocol_final.proto",
+        "netdef_path": "data/netdef.json",
+        "realname_map_path": "data/baseline_provenance/baseline38/msgid_realname_3.8.tsv",
+        "schema_messages": 3919,
+        "netdef_messages": 3951,
+        "schema_missing_vs_netdef": 32,
+        "missing_32_present_in_4_0": 9
+      },
+      "candidate_4_0": {
+        "schema_path": "ProtocolData/candidate_4_0/protocol_schema.json",
+        "proto_path": "ProtocolData/candidate_4_0/protocol_final.proto",
+        "netdef_path": "ProtocolData/candidate_4_0/netdef.json",
+        "messages": 4145
+      }
+    },
+    "by_numeric_msgid": {
+      "added_in_4_0": 3009,
+      "removed_from_3_8": 2783,
+      "overlap_ids": 1136,
+      "existing_name_sensitive_diff_counts": {
+        "added": 3009,
+        "removed": 2783,
+        "changed": 1133,
+        "unchanged": 3
+      },
+      "overlap_wire_level_breakdown": {
+        "wire_exact_match_name_only_diff": 7,
+        "wire_match_except_3_8_enum_as_int32": 6,
+        "wire_structure_changed": 1120,
+        "both_empty": 3
+      },
+      "overlap_kind_same": 381,
+      "overlap_kind_changed": 755,
+      "overlap_realname_verification": {
+        "same_real_name_same_id": 10,
+        "different_real_name_collision_on_same_id": 227,
+        "no_3_8_realname_evidence": 899,
+        "reassigned_collision_samples": [
+          {
+            "id": 116,
+            "name_3_8": "VersionInfoPush",
+            "kind_3_8": "Push",
+            "name_4_0": "CheckClientPush",
+            "kind_4_0": "Push"
+          },
+          {
+            "id": 15031,
+            "name_3_8": "GameplayCueResponse",
+            "kind_3_8": "Response",
+            "name_4_0": "BathPhotoRequest",
+            "kind_4_0": "Request"
+          },
+          {
+            "id": 15222,
+            "name_3_8": "PhantomItemRemoveNotify",
+            "kind_3_8": "Notify",
+            "name_4_0": "MulCorniceMeetingRewardResponse",
+            "kind_4_0": "Response"
+          },
+          {
+            "id": 15433,
+            "name_3_8": "UnlockRoleSkinListResponse",
+            "kind_3_8": "Response",
+            "name_4_0": "WeekCardRewardResponse",
+            "kind_4_0": "Response"
+          },
+          {
+            "id": 15459,
+            "name_3_8": "MotorUseSceneRequest",
+            "kind_3_8": "Request",
+            "name_4_0": "KurotatoStepAdvanceResponse",
+            "kind_4_0": "Response"
+          },
+          {
+            "id": 15484,
+            "name_3_8": "IllustratedInfoRequest",
+            "kind_3_8": "Request",
+            "name_4_0": "PhantomSettingUpdateResponse",
+            "kind_4_0": "Response"
+          },
+          {
+            "id": 15491,
+            "name_3_8": "PhBaPlanSaveUsePlanRequest",
+            "kind_3_8": "Request",
+            "name_4_0": "ClientCurrentRoleReportPush",
+            "kind_4_0": "Push"
+          },
+          {
+            "id": 15626,
+            "name_3_8": "LivenessTakeResponse",
+            "kind_3_8": "Response",
+            "name_4_0": "LevelPlayOpenRequest",
+            "kind_4_0": "Request"
+          },
+          {
+            "id": 15632,
+            "name_3_8": "FlySkinWearAllRoleResponse",
+            "kind_3_8": "Response",
+            "name_4_0": "RoleTowerChallengeSettleRequest",
+            "kind_4_0": "Request"
+          },
+          {
+            "id": 15749,
+            "name_3_8": "UseSkillFailPush",
+            "kind_3_8": "Push",
+            "name_4_0": "UpdateSceneItemBlackboardResponse",
+            "kind_4_0": "Response"
+          },
+          {
+            "id": 15853,
+            "name_3_8": "CancelQuestFocusModeRequest",
+            "kind_3_8": "Request",
+            "name_4_0": "FastReturnDungeonRequest",
+            "kind_4_0": "Request"
+          },
+          {
+            "id": 15861,
+            "name_3_8": "UseSkillFailRequest",
+            "kind_3_8": "Request",
+            "name_4_0": "TrapDefenseStepUpdateNotify",
+            "kind_4_0": "Notify"
+          },
+          {
+            "id": 15873,
+            "name_3_8": "UseSkillRequest",
+            "kind_3_8": "Request",
+            "name_4_0": "RoleFavorListRequest",
+            "kind_4_0": "Request"
+          },
+          {
+            "id": 15892,
+            "name_3_8": "SetFocusModeDeterConditionResponse",
+            "kind_3_8": "Response",
+            "name_4_0": "FriendApplyHandleRequest",
+            "kind_4_0": "Request"
+          },
+          {
+            "id": 15914,
+            "name_3_8": "BulletPatternPush",
+            "kind_3_8": "Push",
+            "name_4_0": "BtRollbackRequest",
+            "kind_4_0": "Request"
+          }
+        ]
+      },
+      "kept_same_id_known_messages": [
+        {
+          "id": 103,
+          "name": "LoginRequest",
+          "kind_3_8": "Request",
+          "kind_4_0": "Request",
+          "fields_3_8": 26,
+          "fields_4_0": 30,
+          "wire_diff": {
+            "category": "wire_structure_changed",
+            "added_tags": [
+              4,
+              12,
+              18,
+              31
+            ],
+            "removed_tags": [],
+            "changed_tags": []
+          }
+        },
+        {
+          "id": 104,
+          "name": "LoginResponse",
+          "kind_3_8": "Response",
+          "kind_4_0": "Response",
+          "fields_3_8": 8,
+          "fields_4_0": 8,
+          "wire_diff": {
+            "category": "wire_match_except_3_8_enum_as_int32",
+            "added_tags": [],
+            "removed_tags": [],
+            "changed_tags": []
+          }
+        },
+        {
+          "id": 105,
+          "name": "EnterGameRequest",
+          "kind_3_8": "Request",
+          "kind_4_0": "Request",
+          "fields_3_8": 4,
+          "fields_4_0": 4,
+          "wire_diff": {
+            "category": "wire_exact_match_name_only_diff",
+            "added_tags": [],
+            "removed_tags": [],
+            "changed_tags": []
+          }
+        },
+        {
+          "id": 106,
+          "name": "EnterGameResponse",
+          "kind_3_8": "Response",
+          "kind_4_0": "Response",
+          "fields_3_8": 4,
+          "fields_4_0": 4,
+          "wire_diff": {
+            "category": "wire_match_except_3_8_enum_as_int32",
+            "added_tags": [],
+            "removed_tags": [],
+            "changed_tags": []
+          }
+        },
+        {
+          "id": 107,
+          "name": "ReconnectRequest",
+          "kind_3_8": "Request",
+          "kind_4_0": "Request",
+          "fields_3_8": 4,
+          "fields_4_0": 4,
+          "wire_diff": {
+            "category": "wire_exact_match_name_only_diff",
+            "added_tags": [],
+            "removed_tags": [],
+            "changed_tags": []
+          }
+        },
+        {
+          "id": 108,
+          "name": "ReconnectResponse",
+          "kind_3_8": "Response",
+          "kind_4_0": "Response",
+          "fields_3_8": 4,
+          "fields_4_0": 4,
+          "wire_diff": {
+            "category": "wire_match_except_3_8_enum_as_int32",
+            "added_tags": [],
+            "removed_tags": [],
+            "changed_tags": []
+          }
+        },
+        {
+          "id": 110,
+          "name": "LogoutNotify",
+          "kind_3_8": "Notify",
+          "kind_4_0": "Notify",
+          "fields_3_8": 2,
+          "fields_4_0": 3,
+          "wire_diff": {
+            "category": "wire_structure_changed",
+            "added_tags": [
+              3
+            ],
+            "removed_tags": [],
+            "changed_tags": []
+          }
+        },
+        {
+          "id": 111,
+          "name": "ProtoKeyRequest",
+          "kind_3_8": "Request",
+          "kind_4_0": "Request",
+          "fields_3_8": 2,
+          "fields_4_0": 2,
+          "wire_diff": {
+            "category": "wire_exact_match_name_only_diff",
+            "added_tags": [],
+            "removed_tags": [],
+            "changed_tags": []
+          }
+        },
+        {
+          "id": 112,
+          "name": "ProtoKeyResponse",
+          "kind_3_8": "Response",
+          "kind_4_0": "Response",
+          "fields_3_8": 3,
+          "fields_4_0": 3,
+          "wire_diff": {
+            "category": "wire_match_except_3_8_enum_as_int32",
+            "added_tags": [],
+            "removed_tags": [],
+            "changed_tags": []
+          }
+        },
+        {
+          "id": 1650,
+          "name": "HeartbeatRequest",
+          "kind_3_8": "Request",
+          "kind_4_0": "Request",
+          "fields_3_8": 1,
+          "fields_4_0": 1,
+          "wire_diff": {
+            "category": "wire_exact_match_name_only_diff",
+            "added_tags": [],
+            "removed_tags": [],
+            "changed_tags": []
+          }
+        }
+      ]
+    },
+    "by_real_message_name_3_8_known_subset": {
+      "known_3_8_realnames_total": 794,
+      "kept_same_msgid": 10,
+      "moved_to_different_msgid_in_4_0": 653,
+      "not_found_by_exact_name_in_4_0": 131,
+      "missing_from_3_8_schema_despite_realname": 0,
+      "wire_level_diff_on_matched_names": {
+        "wire_structure_changed": 638,
+        "wire_match_except_3_8_enum_as_int32": 11,
+        "wire_exact_match_name_only_diff": 14
+      },
+      "matched_name_field_deltas": {
+        "tags_added_in_4_0": 1109,
+        "tags_removed_from_3_8": 1069,
+        "tags_wire_type_or_cardinality_changed": 186
+      }
+    },
+    "enum_comparison": {
+      "enums_3_8_proto": 321,
+      "enums_4_0_schema": 369,
+      "enums_4_0_reflected_real_total_incl_2_dropped": 371,
+      "exact_member_name_and_value_set_matches_ignoring_Proto_prefix": 167,
+      "error_code_Q4n_vs_ErrorCode": {
+        "3_8_Q4n_member_count": 5226,
+        "4_0_ErrorCode_member_count": 5438,
+        "shared_numeric_codes": 5226,
+        "added_numeric_codes_in_4_0": 212,
+        "removed_numeric_codes_from_3_8": 0
+      }
+    },
+    "carried_forward_from_3_8": {
+      "in_candidate_4_0_protocol_files": 0,
+      "in_root_ProtocolData_files": 3919,
+      "in_4_0_runtime_skeleton_handler_plan": 1324
+    }
+  },
+  "section_e_server_consumption": {
+    "v4_profile_activation": "WUWA_PROTOCOL=4.0 (src/Runtime.cs:33,49,53; src/Services/LoginRole.cs:10)",
+    "runtime_schema_path_in_v4": "ProtocolData/candidate_4_0/protocol_schema.json",
+    "runtime_netdef_path_in_v4": "data/candidate_4_0/netdef.json",
+    "proto_file_consumed_at_runtime": false,
+    "tsv_file_consumed_at_runtime": false,
+    "schema_json_consumed_at_runtime": true,
+    "netdef_json_consumed_at_runtime": true,
+    "total_4_0_message_ids": 4145,
+    "registered_v4_request_handlers": 12,
+    "registered_v4_responding_requests": 11,
+    "registered_v4_noop_requests": [
+      1650
+    ],
+    "active_v4_response_ids": [
+      102,
+      104,
+      106,
+      108,
+      112,
+      17824,
+      20301,
+      24350,
+      24683,
+      25131,
+      25498
+    ],
+    "paired_but_unsent_response_ids": [
+      1651
+    ],
+    "active_v4_notify_ids": [
+      17182,
+      19931,
+      24142
+    ],
+    "active_v4_client_push_ids": [],
+    "total_actively_consumed_msg_ids": 26,
+    "actively_consumed_ratio_pct": 0.63,
+    "protocol_defined_only_msg_ids": 4119,
+    "protocol_defined_only_ratio_pct": 99.37,
+    "registered_handlers_detail": [
+      {
+        "req_id": 111,
+        "req_type": ".Aki.Protocol.ProtoKeyRequest",
+        "req_kind": "Request",
+        "rsp_id": 112,
+        "rsp_type": ".Aki.Protocol.ProtoKeyResponse",
+        "sends_response": true
+      },
+      {
+        "req_id": 103,
+        "req_type": ".Aki.Protocol.LoginRequest",
+        "req_kind": "Request",
+        "rsp_id": 104,
+        "rsp_type": ".Aki.Protocol.LoginResponse",
+        "sends_response": true
+      },
+      {
+        "req_id": 101,
+        "req_type": ".Aki.Protocol.CreateCharacterRequest",
+        "req_kind": "Request",
+        "rsp_id": 102,
+        "rsp_type": ".Aki.Protocol.CreateCharacterResponse",
+        "sends_response": true
+      },
+      {
+        "req_id": 105,
+        "req_type": ".Aki.Protocol.EnterGameRequest",
+        "req_kind": "Request",
+        "rsp_id": 106,
+        "rsp_type": ".Aki.Protocol.EnterGameResponse",
+        "sends_response": true
+      },
+      {
+        "req_id": 107,
+        "req_type": ".Aki.Protocol.ReconnectRequest",
+        "req_kind": "Request",
+        "rsp_id": 108,
+        "rsp_type": ".Aki.Protocol.ReconnectResponse",
+        "sends_response": true
+      },
+      {
+        "req_id": 1650,
+        "req_type": ".Aki.Protocol.HeartbeatRequest",
+        "req_kind": "Request",
+        "rsp_id": 1651,
+        "rsp_type": ".Aki.Protocol.HeartbeatResponse",
+        "sends_response": false
+      },
+      {
+        "req_id": 27989,
+        "req_type": ".Aki.Protocol.PlayerBasicInfoGetRequest",
+        "req_kind": "Request",
+        "rsp_id": 25498,
+        "rsp_type": ".Aki.Protocol.PlayerBasicInfoGetResponse",
+        "sends_response": true
+      },
+      {
+        "req_id": 20879,
+        "req_type": ".Aki.Protocol.PbGetRoleListRequest",
+        "req_kind": "Request",
+        "rsp_id": 20301,
+        "rsp_type": ".Aki.Protocol.PbGetRoleListResponse",
+        "sends_response": true
+      },
+      {
+        "req_id": 18882,
+        "req_type": ".Aki.Protocol.NormalItemRequest",
+        "req_kind": "Request",
+        "rsp_id": 17824,
+        "rsp_type": ".Aki.Protocol.NormalItemResponse",
+        "sends_response": true
+      },
+      {
+        "req_id": 17800,
+        "req_type": ".Aki.Protocol.ValidTimeItemRequest",
+        "req_kind": "Request",
+        "rsp_id": 24683,
+        "rsp_type": ".Aki.Protocol.ValidTimeItemResponse",
+        "sends_response": true
+      },
+      {
+        "req_id": 25867,
+        "req_type": ".Aki.Protocol.WeaponItemRequest",
+        "req_kind": "Request",
+        "rsp_id": 24350,
+        "rsp_type": ".Aki.Protocol.WeaponItemResponse",
+        "sends_response": true
+      },
+      {
+        "req_id": 15964,
+        "req_type": ".Aki.Protocol.ItemUseRequest",
+        "req_kind": "Request",
+        "rsp_id": 25131,
+        "rsp_type": ".Aki.Protocol.ItemUseResponse",
+        "sends_response": true
+      }
+    ],
+    "active_notify_detail": [
+      {
+        "msg_id": 17182,
+        "type": ".Aki.Protocol.PbGetRoleListNotify",
+        "kind": "Notify"
+      },
+      {
+        "msg_id": 19931,
+        "type": ".Aki.Protocol.NormalItemRemoveNotify",
+        "kind": "Notify"
+      },
+      {
+        "msg_id": 24142,
+        "type": ".Aki.Protocol.NormalItemUpdateNotify",
+        "kind": "Notify"
+      }
+    ],
+    "nested_field_mismatches": {},
+    "error_code_constant_checks": {
+      "Success": {
+        "hardcoded": 0,
+        "enum_value": 0,
+        "matches_4_0_enum": true
+      },
+      "InvalidToken": {
+        "hardcoded": 7,
+        "enum_value": 7,
+        "matches_4_0_enum": true
+      },
+      "GateLoginUserIdErr": {
+        "hardcoded": 26,
+        "enum_value": 26,
+        "matches_4_0_enum": true
+      },
+      "GateEnterGameCreatePlayerErr": {
+        "hardcoded": 32,
+        "enum_value": 32,
+        "matches_4_0_enum": true
+      },
+      "CreateCharacterFailed": {
+        "hardcoded": 100004,
+        "enum_value": 100004,
+        "matches_4_0_enum": true
+      },
+      "CharacterAlreadyCreated": {
+        "hardcoded": 1100205,
+        "enum_value": 1100205,
+        "matches_4_0_enum": true
+      },
+      "ErrRoleInvalidNameLength": {
+        "hardcoded": 200019,
+        "enum_value": 200019,
+        "matches_4_0_enum": true
+      },
+      "ErrItemNotEnough": {
+        "hardcoded": 200099,
+        "enum_value": 200099,
+        "matches_4_0_enum": true
+      },
+      "ErrItemInvalidParams": {
+        "hardcoded": 200103,
+        "enum_value": 200103,
+        "matches_4_0_enum": true
+      },
+      "ErrSavePlayerData": {
+        "hardcoded": 2600148,
+        "enum_value": 2600148,
+        "matches_4_0_enum": true
+      }
+    },
+    "client_push_transport_blocked": true,
+    "skeleton_pollution_from_3_8_handler_plan": {
+      "installed_in_v4_mode": true,
+      "handler_plan_3_8_entries": 1324,
+      "status_in_4_0_registry": {
+        "Request": 128,
+        "NOT_IN_4.0": 944,
+        "Response": 135,
+        "Notify": 101,
+        "Push": 16
+      },
+      "of_128_landing_on_4_0_request": {
+        "same_real_name": 5,
+        "different_real_name_collision": 23,
+        "unknown_3_8_real_name": 100
+      },
+      "default_strict_mode_returns_exception": true
+    },
+    "runtime_defects_found": [
+      {
+        "id": "E-DEFECT-1",
+        "severity": "medium",
+        "location": "src/Runtime.cs:56 + src/Net.cs:132-193",
+        "summary": "Dispatcher.InstallSkeletons() loads 1,324 3.8 handler_plan.json MsgIDs in 4.0 mode (944 non-existent in 4.0, 252 colliding onto 4.0 Response/Notify/Push IDs, only 128 landing on 4.0 Request IDs of which most are unrelated messages)."
+      },
+      {
+        "id": "E-DEFECT-2",
+        "severity": "medium",
+        "location": "src/Runtime.cs:76-101 + src/Services/MailService.cs",
+        "summary": "SweepExpiredMails() pushes hardcoded 3.8 MsgID 29079 (which does not exist in 4.0 protocol_schema.json) even when ProtocolV4=true."
+      },
+      {
+        "id": "E-DEFECT-3",
+        "severity": "medium",
+        "location": "src/Net.cs:226-230",
+        "summary": "GameLink.OnFrame drops all frames with f.Type != Wire.TYPE_REQUEST, leaving all 117 4.0 EPushMessageId client->server push messages unreceivable."
+      },
+      {
+        "id": "E-DEFECT-4",
+        "severity": "low",
+        "location": "src/Services/ProtocolV4Service.cs:182",
+        "summary": "HeartbeatRequest (1650) is registered as an empty no-op `_ => { }` and never sends paired HeartbeatResponse (1651)."
+      },
+      {
+        "id": "E-DEFECT-5",
+        "severity": "medium",
+        "location": "src/Pb.cs:40-98,119-140",
+        "summary": "PbSchema.Load performs no startup validation of netdef.json vs schema messages or dangling type/enum refs, ignores oneof exclusivity, encodes repeated scalars unpacked, and silently skips unresolved message refs on encode."
+      }
+    ],
+    "pb_schema_loads_oneofs": false,
+    "services_registerall_branches_on_v4": true
+  },
+  "section_f_status_classification": {
+    "note": "Strict classification per R4-00 Section 3: inferred and carried_forward_unverified are NEVER counted into confirmed_4_0_live. Note also that all confirmed_4_0_live items here are traced to official PC 4.0.0 LIVE Aki.Protocol.dll reflection metadata (committed JSON snapshot), NOT yet verified against Android 4.0.1 hotpatch or raw DLL IL in this repo.",
+    "candidate_4_0_msgid_registration_4145": {
+      "confirmed_4_0_live": 4100,
+      "verified_unchanged_from_3_8": 0,
+      "carried_forward_unverified": 0,
+      "inferred": 45,
+      "missing": 0,
+      "conflicting": 0,
+      "not_applicable": 0
+    },
+    "candidate_4_0_message_wire_structure_4145": {
+      "confirmed_4_0_live": 1871,
+      "verified_unchanged_from_3_8": 2,
+      "carried_forward_unverified": 0,
+      "inferred": 2272,
+      "missing": 0,
+      "conflicting": 0,
+      "not_applicable": 0
+    },
+    "candidate_4_0_fields_all_classes_14605": {
+      "confirmed_4_0_live": 7000,
+      "verified_unchanged_from_3_8": 0,
+      "carried_forward_unverified": 0,
+      "inferred": 7605,
+      "missing": 0,
+      "conflicting": 0,
+      "not_applicable": 0
+    },
+    "candidate_4_0_reflected_enums_491": {
+      "confirmed_4_0_live": 369,
+      "verified_unchanged_from_3_8": 0,
+      "carried_forward_unverified": 0,
+      "inferred": 0,
+      "missing": 0,
+      "conflicting": 2,
+      "not_applicable": 120
+    },
+    "root_protocoldata_legacy_3_8_messages_3919": {
+      "confirmed_4_0_live": 0,
+      "verified_unchanged_from_3_8": 0,
+      "carried_forward_unverified": 3919,
+      "inferred": 0,
+      "missing": 32,
+      "conflicting": 0,
+      "not_applicable": 0
+    },
+    "protocol_metadata_items": {
+      "protoVersion": "missing",
+      "configVersion": "missing",
+      "configMd5": "missing",
+      "android_4_0_1_cross_platform_parity": "missing",
+      "raw_Aki_Protocol_dll_binary_in_repo": "missing",
+      "dropped_nested_enums_PbMapMarkType_and_SceneMonsterState": "conflicting"
+    },
+    "confirmed_coverage_rates_pct": {
+      "candidate_4_0_msgid_direct_confirmed_pct": 98.91,
+      "candidate_4_0_message_strict_wire_confirmed_or_verified_unchanged_pct": 45.19,
+      "candidate_4_0_message_inferred_pct": 54.81,
+      "candidate_4_0_field_unambiguous_confirmed_pct": 47.93,
+      "candidate_4_0_field_clr_int_inferred_pct": 52.07
+    }
+  },
+  "phase_decision": {
+    "decision": "CONTINUE_BOUNDED_PROTOCOL_WORK",
+    "allowed_values": [
+      "CLOSE_PROTOCOL_PHASE",
+      "CONTINUE_BOUNDED_PROTOCOL_WORK",
+      "BLOCKED_MISSING_SOURCE_EVIDENCE"
+    ],
+    "rationale": "PC 4.0.0 LIVE Aki.Protocol.dll reflection gives complete MsgID registration (4,145/4,145), Request/Response pairing (1,387/1,387), 5,910 classes, and deterministic artifact builds (12/12 SHA-256 verified). However, three bounded protocol-layer defects/gaps directly risk wire corruption or runtime failures before broad 4.0 business development: (1) ProtocolDump only reflected CLR PropertyTypes, leaving 7,544 integer fields + 190 int map keys (51.65%) unable to distinguish int*/sint*/fixed*/sfixed* (and missing Has* optional/packed) — whereas 3.8 LIVE proves Kuro uses sint32/sint64/fixed32/fixed64/sfixed32/sfixed64; (2) 2 real nested enums (PbMapMarkType+Types+ENUMS, SceneMonsterState+Types+ENUMS) were dropped by build_protocol40.py; and (3) 4.0 runtime still loads 1,324 3.8 handler_plan.json skeletons (944 non-existent, 252 colliding onto non-Request IDs), pushes removed 3.8 MsgID 29079 in mail sweep, blocks all 117 EPushMessageId frames in GameLink.OnFrame, and lacks Android 4.0.1 vs PC 4.0.0 cross-platform parity verification and protoVersion/configVersion.",
+    "bounded_next_work_items": [
+      "Extend ProtocolDump to inspect WriteTo/InternalWriteTo IL (or FieldCodec) on official Aki.Protocol.dll to resolve int*/sint*/fixed*/sfixed*, packed repeated, and Has* proto3 optional semantics (eliminating the 51.65% CLR-int ambiguity).",
+      "Fix build_protocol40.py nested enum filter so real `+Types+ENUMS` enums (PbMapMarkType, SceneMonsterState) are emitted into protocol_schema.json and protocol_final.proto.",
+      "Isolate 4.0 runtime from 3.8 protocol leftovers (stop installing 3.8 handler_plan.json in 4.0 mode, guard/remove 3.8 MsgID 29079 in SweepExpiredMails, support EPushMessageId framing or explicitly track it, and make 1650 HeartbeatRequest send 1651).",
+      "Extract Android 4.0.1 hotpatch Aki.Protocol.dll (or capture live 4.0.1 client traffic) to verify PC 4.0.0 vs Android 4.0.1 parity and locate protoVersion/configVersion."
+    ],
+    "blocks_isolated_core_business_dev": false,
+    "blocks_real_client_e2e_and_broad_migration": true
+  }
+}

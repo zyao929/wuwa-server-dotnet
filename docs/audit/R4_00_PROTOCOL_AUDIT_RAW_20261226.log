@@ -1,0 +1,52 @@
+=== R4-00 Protocol Extraction Completeness Audit (audit_protocol40.py/1.0.0) ===
+Branch: upgrade/wuwa-4.0-live  HEAD: be16c401df855be098e364d34d5d002857ee407d
+Python: 3.12.16
+
+[A] Provenance & Reproducibility
+  Android baseline APK: 4.0.1 (187841710) sha256=8846b66e75354a860ee47e81a39ecbeb39960818e1815a4bf0875779ecaef8aa [NOT in repo]
+  Android base APK/OBB pak resources checked: 64918 (Aki.Protocol.dll=False, JS protocol=False)
+  PC protocol source: pakchunk18-WindowsNoEditor.pak (4.0.0) sha256=352c12e525eb6d6f65ef59185b90d1b74fcfb8c487e766b7c046163da7f15f26 -> Aki.Protocol.dll sha256=f722491861b1281b35fff6cf1507947b5f0a800afd709ae3f3ab25fed17841ff [NOT in repo]
+  Reflection JSON in repo: sha256=240583884fad755bca6bc72ad798afbcf76dd247e312c2b30b95b061b4a16761 (matches assembly sha256=True)
+  Root ProtocolData/* is still 3.8 LIVE (3,919 MsgIDs); 4.0 candidate is in ProtocolData/candidate_4_0/
+  netdef.json two copies identical: True
+  Step 2 build_protocol40.py repro: exit=0 matched=12/12
+
+[B] Message Inventory Completeness
+  4.0 candidate: EMessageId=4145 (Req=1387, Rsp=1387, Notify=1254, Push=117)
+  4.0 counts: TSV=4145 JSON=4145 Proto_msgs=5910(+5 wrappers) netdef=4145 | duplicates=0 broken_refs=0 mismatches=0
+  4.0 Request<->Response pairing: 1387/1387 matched (adjacent=7, non_adjacent=1380)
+  4.0 Types: total=5910 mapped=4145 reachable_submsg=1720 unreachable_orphans=45
+  3.8 root: TSV=3919 JSON=3919 Proto_msgs=5400 netdef=3951 (missing_in_3.8_schema=32)
+
+[C] Proto Structure & Field Accuracy
+  4.0 Proto parse: unparsed_lines=0 schema_vs_proto_msg_diffs=0 field_diffs=0
+  4.0 Enums: reflected=491 -> top_real=369 oneof_helpers=120 DROPPED_NESTED_REAL=2 (Aki.Protocol.PbMapMarkType+Types+ENUMS, Aki.Protocol.SceneMonsterState+Types+ENUMS)
+  4.0 Enum quirks: synthetic_zero_in_proto=9 negative_vals=6 aliases=0
+  4.0 Fields: total=14605 (mapped=7803) repeated=2499 maps=207 oneof_groups=120 (1101 fields)
+  4.0 Tags: min=1 max=10001 <=0=0 reserved=0 dup_msgs=0 wire_key_confusion=False
+  4.0 CLR-int ambiguity: 7605/14605 fields (52.07%) + 190 int map keys; 3.8 proves 14 sint/fixed/sfixed fields exist
+  4.0 Topology: empty_mapped=273 empty_unmapped=42 self_recursive=0 mutual_cycles=2
+
+[D] 3.8 LIVE vs 4.0 PC LIVE Diff
+  By numeric MsgID (3.8 schema 3919 vs 4.0 4145): added=3009 removed=2783 overlap=1136
+    Overlap wire breakdown: {'wire_exact_match_name_only_diff': 7, 'wire_match_except_3_8_enum_as_int32': 6, 'wire_structure_changed': 1120, 'both_empty': 3}
+    Overlap realname check (237 known): same_name=10 DIFF_NAME_COLLISION=227 unknown=899
+  By 3.8 known realnames (794): kept_same_id=10 moved_to_new_id=653 gone=131
+    Name-aligned wire diff (663 msgs): {'wire_structure_changed': 638, 'wire_match_except_3_8_enum_as_int32': 11, 'wire_exact_match_name_only_diff': 14}
+  Enums: 3.8_proto=321 vs 4.0_schema=369 (+2 dropped); Q4n(5226) vs ErrorCode(5438) shared_codes=5226
+
+[E] Server Runtime Consumption (WUWA_PROTOCOL=4.0)
+  Actively consumed MsgIDs: 26/4145 (0.63%) [12 Req (1 noop: 1650), 11 Rsp (+1 unsent: 1651), 3 Notify, 0/117 Push]
+  Protocol-defined only: 4119 (99.37%)
+  3.8 handler_plan.json skeleton pollution in 4.0: 1324 -> {'Request': 128, 'NOT_IN_4.0': 944, 'Response': 135, 'Notify': 101, 'Push': 16}
+  Runtime defects flagged: 5 (3.8 skeletons, mail sweep 29079, Push frame blocked, Heartbeat 1650 noop, PbSchema no startup validation/oneof)
+
+[F] Mandatory Status Classification
+  4.0 MsgID registration (4145): {'confirmed_4_0_live': 4100, 'verified_unchanged_from_3_8': 0, 'carried_forward_unverified': 0, 'inferred': 45, 'missing': 0, 'conflicting': 0, 'not_applicable': 0}
+  4.0 Message wire structure (4145): {'confirmed_4_0_live': 1871, 'verified_unchanged_from_3_8': 2, 'carried_forward_unverified': 0, 'inferred': 2272, 'missing': 0, 'conflicting': 0, 'not_applicable': 0}
+  4.0 Fields all classes (14605): {'confirmed_4_0_live': 7000, 'verified_unchanged_from_3_8': 0, 'carried_forward_unverified': 0, 'inferred': 7605, 'missing': 0, 'conflicting': 0, 'not_applicable': 0}
+  4.0 Reflected enums (491): {'confirmed_4_0_live': 369, 'verified_unchanged_from_3_8': 0, 'carried_forward_unverified': 0, 'inferred': 0, 'missing': 0, 'conflicting': 2, 'not_applicable': 120}
+  3.8 Root ProtocolData (3919+32): {'confirmed_4_0_live': 0, 'verified_unchanged_from_3_8': 0, 'carried_forward_unverified': 3919, 'inferred': 0, 'missing': 32, 'conflicting': 0, 'not_applicable': 0}
+
+Phase Decision: CONTINUE_BOUNDED_PROTOCOL_WORK
+Wrote summary JSON: ProtocolData/audit/protocol_audit_summary.json
