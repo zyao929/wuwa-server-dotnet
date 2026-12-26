@@ -1,0 +1,176 @@
+R4-01 runtime validation raw log
+Tested code commit: 7f09aa0079e05a7b95911e295961d2662ece2abc
+Validation run date: 2026-12-26 (UTC)
+Environment note: Android aarch64 proot container. Official .NET commands were run with DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 and CLR_ICU_VERSION_OVERRIDE=74.2. To work around the proot realpath-empty bug in .NET hostpolicy, /root/.dotnet/shared/Microsoft.NETCore.App/9.0.23/libhostpolicy.so was locally patched (backup: /tmp/libhostpolicy.so.bak); the repository was not modified.
+
+================ ENVIRONMENT ================
+$ date '+%F %T %Z'
+2026-12-26 01:58:02 UTC
+$ uname -a
+Linux localhost 6.1.145-android14-11-maybe-dirty #1 SMP PREEMPT Thu Jan  1 00:00:00 UTC 1970 aarch64 aarch64 aarch64 GNU/Linux
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.3 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.3 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+$ git rev-parse HEAD
+7f09aa0079e05a7b95911e295961d2662ece2abc
+$ git status --short --branch
+## HEAD (no branch)
+$ dotnet --info
+deps: cannot find liblttng-ust.so.0 (needed by /data/data/dsh.android.client/files/linux/ubuntu/root/.dotnet/shared/Microsoft.NETCore.App/9.0.23/libcoreclrtraceptprovider.so)
+.NET SDK:
+ Version:           9.0.321
+ Commit:            47cfea2824
+ Workload version:  9.0.300-manifests.7a6b3a52
+ MSBuild version:   17.14.60+43b635718
+
+Runtime Environment:
+ OS Name:     ubuntu
+ OS Version:  24.04
+ OS Platform: Linux
+ RID:         linux-arm64
+ Base Path:   /root/.dotnet/sdk/9.0.321/
+
+.NET workloads installed:
+There are no installed workloads to display.
+Configured to use loose manifests when installing new manifests.
+
+Host:
+  Version:      9.0.23
+  Architecture: arm64
+  Commit:       9d2830390d
+
+.NET SDKs installed:
+  9.0.321 [/root/.dotnet/sdk]
+
+.NET runtimes installed:
+  Microsoft.AspNetCore.App 9.0.23 [/root/.dotnet/shared/Microsoft.AspNetCore.App]
+  Microsoft.NETCore.App 9.0.23 [/root/.dotnet/shared/Microsoft.NETCore.App]
+
+Other architectures found:
+  None
+
+Environment variables:
+  DOTNET_ROOT       [/root/.dotnet]
+
+global.json file:
+  Not found
+
+Learn more:
+  https://aka.ms/dotnet/info
+
+Download .NET:
+  https://aka.ms/dotnet/download
+exit=0
+
+================ RESTORE ================
+$ dotnet restore ./WuwaServer.csproj
+deps: cannot find liblttng-ust.so.0 (needed by /data/data/dsh.android.client/files/linux/ubuntu/root/.dotnet/shared/Microsoft.NETCore.App/9.0.23/libcoreclrtraceptprovider.so)
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+exit=0
+
+================ BUILD ================
+$ dotnet build ./WuwaServer.csproj --configuration Release --no-restore
+deps: cannot find liblttng-ust.so.0 (needed by /data/data/dsh.android.client/files/linux/ubuntu/root/.dotnet/shared/Microsoft.NETCore.App/9.0.23/libcoreclrtraceptprovider.so)
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Pb.cs(146,48): warning CS8604: Possible null reference argument for parameter 'v' in 'void PbSchema.WriteRawScalarField(MemoryStream ms, int fieldId, string type, JsonNode v)'. [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Services/MailService.cs(259,21): warning CS8602: Dereference of a possibly null reference. [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Services/QuestService.cs(167,78): warning CS8602: Dereference of a possibly null reference. [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Services/LoginRole.cs(327,21): warning CS8321: The local function 'OwnedRole' is declared but never used [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Services/LoginRole.cs(336,17): warning CS8321: The local function 'BreachStages' is declared but never used [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Services/MailService.cs(402,17): warning CS0219: The variable 'expiredAny' is assigned but its value is never used [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Kcp.cs(26,56): warning CS0169: The field 'Kcp.ts_lastack' is never used [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Kcp.cs(26,45): warning CS0169: The field 'Kcp.ts_recent' is never used [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Kcp.cs(27,51): warning CS0169: The field 'Kcp.incr' is never used [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+  WuwaServer -> /root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/bin/Release/net9.0/wuwa-server.dll
+
+Build succeeded.
+
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Pb.cs(146,48): warning CS8604: Possible null reference argument for parameter 'v' in 'void PbSchema.WriteRawScalarField(MemoryStream ms, int fieldId, string type, JsonNode v)'. [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Services/MailService.cs(259,21): warning CS8602: Dereference of a possibly null reference. [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Services/QuestService.cs(167,78): warning CS8602: Dereference of a possibly null reference. [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Services/LoginRole.cs(327,21): warning CS8321: The local function 'OwnedRole' is declared but never used [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Services/LoginRole.cs(336,17): warning CS8321: The local function 'BreachStages' is declared but never used [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Services/MailService.cs(402,17): warning CS0219: The variable 'expiredAny' is assigned but its value is never used [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Kcp.cs(26,56): warning CS0169: The field 'Kcp.ts_lastack' is never used [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Kcp.cs(26,45): warning CS0169: The field 'Kcp.ts_recent' is never used [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/src/Kcp.cs(27,51): warning CS0169: The field 'Kcp.incr' is never used [/root/Documents/deepseek-harness/default-workspace/wuwa-server-dotnet/WuwaServer.csproj]
+    9 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.31
+exit=0
+
+================ V4 SELFTEST ================
+$ WUWA_SELFTEST_V4=1 dotnet run --project ./WuwaServer.csproj --configuration Release --no-build
+deps: cannot find liblttng-ust.so.0 (needed by /data/data/dsh.android.client/files/linux/ubuntu/root/.dotnet/shared/Microsoft.NETCore.App/9.0.23/libcoreclrtraceptprovider.so)
+deps: cannot find liblttng-ust.so.0 (needed by /data/data/dsh.android.client/files/linux/ubuntu/root/.dotnet/shared/Microsoft.NETCore.App/9.0.23/libcoreclrtraceptprovider.so)
+[v4-selftest] temp players=/tmp/wuwa_v4_selftest_0c2eef885e8e4e82b24a94cdca89542b
+ok   WUWA_PROTOCOL=4.0 selects v4 profile
+ok   4.0 PbSchema loaded: 4145 message IDs / 5910 types
+ok   4.0 netdef binds role/item request->response IDs
+ok   msg 111->112 produced encoded/decoded response
+ok   111 ProtoKey returns Code/Type/32-byte base64 Key under 4.0 field names
+ok   msg 103->104 produced encoded/decoded response
+ok   103 invalid token rejected with 4.0 ErrorCode.InvalidToken=7
+ok   msg 103->104 produced encoded/decoded response
+ok   103 valid token authenticates account; new player has no role yet
+ok   msg 101->102 produced encoded/decoded response
+ok   101 creates player 100000001 with CreateTime
+ok   101 persisted starter role + items atomically to new save
+ok   msg 105->106 produced encoded/decoded response
+ok   105 enters game, persists session, pushes 17182 role list
+ok   105 persisted lastLoginAt
+ok   msg 27989->25498 produced encoded/decoded response
+ok   27989 returns persisted PlayerDetails (PlayerId/Name/world level)
+ok   msg 20879->20301 produced encoded/decoded response
+ok   20879 returns real persisted roleInfo list (starter 1402 Lv1)
+ok   msg 18882->17824 produced encoded/decoded response
+ok   18882 NormalItem list matches persisted starter inventory
+ok   msg 17800->24683 produced encoded/decoded response
+ok   17800 ValidTimeItem response decodes with 4.0 schema
+ok   msg 25867->24350 produced encoded/decoded response
+ok   25867 returns persisted starter weapon with real IncrId/levels
+ok   msg 15964->25131 produced encoded/decoded response
+ok   15964 consumes 3x50001, responds Success and pushes NormalItemUpdateNotify count=97
+ok   15964 persisted 50001 count 100 -> 97 on disk
+ok   msg 18882->17824 produced encoded/decoded response
+ok   18882 after use reports persisted count=97
+ok   msg 15964->25131 produced encoded/decoded response
+ok   msg 15964->25131 produced encoded/decoded response
+ok   msg 15964->25131 produced encoded/decoded response
+ok   15964 rejects negative(200103), insufficient(200099), unknown item(200103) using 4.0 ErrorCode
+ok   rejected uses did not mutate persisted count
+ok   msg 101->102 produced encoded/decoded response
+ok   101 second character rejected with 4.0 CharacterAlreadyCreated=1100205
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 18882->17824 produced encoded/decoded response
+ok   msg 27989->25498 produced encoded/decoded response
+ok   restart: re-login finds same player; item count 97 and profile survive from disk
+ok   msg 107->108 produced encoded/decoded response
+ok   107 reconnect accepts issued token + bound PlayerId and resyncs roles
+ok   msg 107->108 produced encoded/decoded response
+ok   107 reconnect rejects wrong token with 4.0 ErrorCode 26
+01:58:07 WARN save 100000001 failed: injected PlayerStore.Save failure
+ok   msg 105->106 produced encoded/decoded response
+ok   R4-01 105 Save failure returns ErrSavePlayerData=2600148, no 17182 push/InGame, lastLoginAt rolled back
+ok   R4-01 105 Save failure leaves in-memory player identical to disk
+ok   msg 15964->25131 produced encoded/decoded response
+ok   R4-01 15964 Save failure returns ErrSavePlayerData=2600148, no item push, count rolled back
+ok   R4-01 15964 Save failure leaves in-memory player identical to disk
+ok   msg 101->102 produced encoded/decoded response
+ok   R4-01 101 final Save failure returns ErrSavePlayerData=2600148, no success session, starter grants rolled back
+ok   R4-01 101 final Save failure leaves base in-memory player identical to disk
+[v4-selftest] PASS passed=55 failed=0
+exit=0
