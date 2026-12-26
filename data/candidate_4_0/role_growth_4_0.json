@@ -1,0 +1,2296 @@
+{
+  "breachCaps": {
+    "100900": {
+      "0": 90
+    },
+    "1102": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1103": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1104": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1105": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1106": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1107": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1108": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1109": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1110": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1202": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1203": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1204": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1205": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1206": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1207": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1208": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1209": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1210": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1211": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1212": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1213": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1301": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1302": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1303": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1304": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1305": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1306": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1307": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1308": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1309": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1310": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1311": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1312": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1402": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1403": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1404": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1405": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1406": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1407": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1408": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1409": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1410": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1411": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1412": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1413": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1501": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1502": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1503": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1504": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1505": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1506": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1507": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1508": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1509": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1510": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1511": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1512": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1513": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1601": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1602": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1603": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1604": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1605": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1606": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1607": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1608": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "1610": {
+      "0": 20,
+      "1": 40,
+      "2": 50,
+      "3": 60,
+      "4": 70,
+      "5": 80,
+      "6": 90
+    },
+    "5001": {
+      "0": 90
+    },
+    "5002": {
+      "0": 90
+    },
+    "5003": {
+      "0": 90
+    },
+    "5004": {
+      "0": 90
+    },
+    "5005": {
+      "0": 90
+    },
+    "5006": {
+      "0": 90
+    },
+    "5007": {
+      "0": 90
+    },
+    "5008": {
+      "0": 90
+    },
+    "5009": {
+      "0": 90
+    },
+    "5011": {
+      "0": 90
+    },
+    "5012": {
+      "0": 90
+    },
+    "5013": {
+      "0": 90
+    },
+    "5014": {
+      "0": 90
+    },
+    "5015": {
+      "0": 90
+    },
+    "5017": {
+      "0": 90
+    },
+    "50171": {
+      "0": 90
+    },
+    "50173": {
+      "0": 90
+    },
+    "5018": {
+      "0": 90
+    },
+    "50183": {
+      "0": 90
+    },
+    "5021": {
+      "0": 90
+    },
+    "5022": {
+      "0": 90
+    },
+    "5035": {
+      "0": 90
+    },
+    "5045": {
+      "0": 90
+    },
+    "5050": {
+      "0": 90
+    },
+    "5051": {
+      "0": 90
+    },
+    "5053": {
+      "0": 90
+    },
+    "5054": {
+      "0": 90
+    },
+    "5058": {
+      "0": 90
+    },
+    "5062": {
+      "0": 90
+    },
+    "5063": {
+      "0": 90
+    },
+    "5064": {
+      "0": 90
+    },
+    "5067": {
+      "0": 90
+    },
+    "5068": {
+      "0": 90
+    },
+    "5069": {
+      "0": 90
+    },
+    "5070": {
+      "0": 90
+    },
+    "5073": {
+      "0": 90
+    },
+    "7101001": {
+      "0": 90
+    }
+  },
+  "executor": "Gemini Neon",
+  "expConversionCount": 350,
+  "expConversionDivisor": 1000,
+  "levelCurves": {
+    "10001": {
+      "1": 0,
+      "10": 1300,
+      "100": 184500,
+      "11": 1500,
+      "12": 1700,
+      "13": 2000,
+      "14": 2200,
+      "15": 2400,
+      "16": 2700,
+      "17": 3000,
+      "18": 3300,
+      "19": 3600,
+      "2": 400,
+      "20": 3900,
+      "21": 4300,
+      "22": 4600,
+      "23": 5000,
+      "24": 5400,
+      "25": 5800,
+      "26": 6300,
+      "27": 6700,
+      "28": 7200,
+      "29": 7700,
+      "3": 400,
+      "30": 8200,
+      "31": 8700,
+      "32": 9300,
+      "33": 9800,
+      "34": 10400,
+      "35": 11000,
+      "36": 11700,
+      "37": 12300,
+      "38": 13000,
+      "39": 13700,
+      "4": 500,
+      "40": 14400,
+      "41": 15100,
+      "42": 15900,
+      "43": 16700,
+      "44": 17500,
+      "45": 18300,
+      "46": 19200,
+      "47": 20000,
+      "48": 20900,
+      "49": 21900,
+      "5": 600,
+      "50": 22800,
+      "51": 23800,
+      "52": 24800,
+      "53": 25800,
+      "54": 26900,
+      "55": 28000,
+      "56": 29100,
+      "57": 30300,
+      "58": 31400,
+      "59": 32600,
+      "6": 700,
+      "60": 33900,
+      "61": 35100,
+      "62": 36400,
+      "63": 37700,
+      "64": 39100,
+      "65": 40500,
+      "66": 41900,
+      "67": 43300,
+      "68": 44800,
+      "69": 46300,
+      "7": 900,
+      "70": 47900,
+      "71": 49500,
+      "72": 51100,
+      "73": 52800,
+      "74": 54500,
+      "75": 56200,
+      "76": 58000,
+      "77": 59800,
+      "78": 61600,
+      "79": 63500,
+      "8": 1000,
+      "80": 65400,
+      "81": 67400,
+      "82": 69400,
+      "83": 71400,
+      "84": 73500,
+      "85": 75600,
+      "86": 77800,
+      "87": 80000,
+      "88": 82300,
+      "89": 84600,
+      "9": 1200,
+      "90": 86900,
+      "91": 105600,
+      "92": 107400,
+      "93": 110000,
+      "94": 113600,
+      "95": 118600,
+      "96": 125500,
+      "97": 134900,
+      "98": 147300,
+      "99": 163600
+    },
+    "10002": {
+      "1": 0,
+      "10": 1300,
+      "100": 184500,
+      "11": 1500,
+      "12": 1700,
+      "13": 2000,
+      "14": 2200,
+      "15": 2400,
+      "16": 2700,
+      "17": 3000,
+      "18": 3300,
+      "19": 3600,
+      "2": 400,
+      "20": 3900,
+      "21": 4300,
+      "22": 4600,
+      "23": 5000,
+      "24": 5400,
+      "25": 5800,
+      "26": 6300,
+      "27": 6700,
+      "28": 7200,
+      "29": 7700,
+      "3": 400,
+      "30": 8200,
+      "31": 8700,
+      "32": 9300,
+      "33": 9800,
+      "34": 10400,
+      "35": 11000,
+      "36": 11700,
+      "37": 12300,
+      "38": 13000,
+      "39": 13700,
+      "4": 500,
+      "40": 14400,
+      "41": 15100,
+      "42": 15900,
+      "43": 16700,
+      "44": 17500,
+      "45": 18300,
+      "46": 19200,
+      "47": 20000,
+      "48": 20900,
+      "49": 21900,
+      "5": 600,
+      "50": 22800,
+      "51": 23800,
+      "52": 24800,
+      "53": 25800,
+      "54": 26900,
+      "55": 28000,
+      "56": 29100,
+      "57": 30300,
+      "58": 31400,
+      "59": 32600,
+      "6": 700,
+      "60": 33900,
+      "61": 35100,
+      "62": 36400,
+      "63": 37700,
+      "64": 39100,
+      "65": 40500,
+      "66": 41900,
+      "67": 43300,
+      "68": 44800,
+      "69": 46300,
+      "7": 900,
+      "70": 47900,
+      "71": 49500,
+      "72": 51100,
+      "73": 52800,
+      "74": 54500,
+      "75": 56200,
+      "76": 58000,
+      "77": 59800,
+      "78": 61600,
+      "79": 63500,
+      "8": 1000,
+      "80": 65400,
+      "81": 67400,
+      "82": 69400,
+      "83": 71400,
+      "84": 73500,
+      "85": 75600,
+      "86": 77800,
+      "87": 80000,
+      "88": 82300,
+      "89": 84600,
+      "9": 1200,
+      "90": 86900,
+      "91": 105600,
+      "92": 107400,
+      "93": 110000,
+      "94": 113600,
+      "95": 118600,
+      "96": 125500,
+      "97": 134900,
+      "98": 147300,
+      "99": 163600
+    },
+    "10003": {
+      "1": 0,
+      "10": 1300,
+      "100": 184500,
+      "11": 1500,
+      "12": 1700,
+      "13": 2000,
+      "14": 2200,
+      "15": 2400,
+      "16": 2700,
+      "17": 3000,
+      "18": 3300,
+      "19": 3600,
+      "2": 400,
+      "20": 3900,
+      "21": 4300,
+      "22": 4600,
+      "23": 5000,
+      "24": 5400,
+      "25": 5800,
+      "26": 6300,
+      "27": 6700,
+      "28": 7200,
+      "29": 7700,
+      "3": 400,
+      "30": 8200,
+      "31": 8700,
+      "32": 9300,
+      "33": 9800,
+      "34": 10400,
+      "35": 11000,
+      "36": 11700,
+      "37": 12300,
+      "38": 13000,
+      "39": 13700,
+      "4": 500,
+      "40": 14400,
+      "41": 15100,
+      "42": 15900,
+      "43": 16700,
+      "44": 17500,
+      "45": 18300,
+      "46": 19200,
+      "47": 20000,
+      "48": 20900,
+      "49": 21900,
+      "5": 600,
+      "50": 22800,
+      "51": 23800,
+      "52": 24800,
+      "53": 25800,
+      "54": 26900,
+      "55": 28000,
+      "56": 29100,
+      "57": 30300,
+      "58": 31400,
+      "59": 32600,
+      "6": 700,
+      "60": 33900,
+      "61": 35100,
+      "62": 36400,
+      "63": 37700,
+      "64": 39100,
+      "65": 40500,
+      "66": 41900,
+      "67": 43300,
+      "68": 44800,
+      "69": 46300,
+      "7": 900,
+      "70": 47900,
+      "71": 49500,
+      "72": 51100,
+      "73": 52800,
+      "74": 54500,
+      "75": 56200,
+      "76": 58000,
+      "77": 59800,
+      "78": 61600,
+      "79": 63500,
+      "8": 1000,
+      "80": 65400,
+      "81": 67400,
+      "82": 69400,
+      "83": 71400,
+      "84": 73500,
+      "85": 75600,
+      "86": 77800,
+      "87": 80000,
+      "88": 82300,
+      "89": 84600,
+      "9": 1200,
+      "90": 86900,
+      "91": 105600,
+      "92": 107400,
+      "93": 110000,
+      "94": 113600,
+      "95": 118600,
+      "96": 125500,
+      "97": 134900,
+      "98": 147300,
+      "99": 163600
+    }
+  },
+  "roleExpItems": {
+    "43010001": {
+      "basicExp": 1000,
+      "id": 43010001,
+      "itemType": 1,
+      "mainTypeId": 4,
+      "maxStackableNum": 9999,
+      "showUseButton": false
+    },
+    "43010002": {
+      "basicExp": 3000,
+      "id": 43010002,
+      "itemType": 1,
+      "mainTypeId": 4,
+      "maxStackableNum": 9999,
+      "showUseButton": false
+    },
+    "43010003": {
+      "basicExp": 8000,
+      "id": 43010003,
+      "itemType": 1,
+      "mainTypeId": 4,
+      "maxStackableNum": 9999,
+      "showUseButton": false
+    },
+    "43010004": {
+      "basicExp": 20000,
+      "id": 43010004,
+      "itemType": 1,
+      "mainTypeId": 4,
+      "maxStackableNum": 9999,
+      "showUseButton": false
+    }
+  },
+  "roles": {
+    "1102": {
+      "breachId": 1102,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 1
+    },
+    "1103": {
+      "breachId": 1103,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 1
+    },
+    "1104": {
+      "breachId": 1104,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1105": {
+      "breachId": 1105,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1106": {
+      "breachId": 1106,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 1
+    },
+    "1107": {
+      "breachId": 1107,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1108": {
+      "breachId": 1108,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1109": {
+      "breachId": 1109,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1110": {
+      "breachId": 1110,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1202": {
+      "breachId": 1202,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 1
+    },
+    "1203": {
+      "breachId": 1203,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1204": {
+      "breachId": 1204,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 1
+    },
+    "1205": {
+      "breachId": 1205,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1206": {
+      "breachId": 1206,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1207": {
+      "breachId": 1207,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1208": {
+      "breachId": 1208,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1209": {
+      "breachId": 1209,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1210": {
+      "breachId": 1210,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1211": {
+      "breachId": 1211,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1212": {
+      "breachId": 1212,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1213": {
+      "breachId": 1213,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1301": {
+      "breachId": 1301,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1302": {
+      "breachId": 1302,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1303": {
+      "breachId": 1303,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 1
+    },
+    "1304": {
+      "breachId": 1304,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1305": {
+      "breachId": 1305,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1306": {
+      "breachId": 1306,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1307": {
+      "breachId": 1307,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 1
+    },
+    "1308": {
+      "breachId": 1308,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1309": {
+      "breachId": 1309,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1310": {
+      "breachId": 1310,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1311": {
+      "breachId": 1311,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1312": {
+      "breachId": 1312,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1402": {
+      "breachId": 1402,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 1
+    },
+    "1403": {
+      "breachId": 1403,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 1
+    },
+    "1404": {
+      "breachId": 1404,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1405": {
+      "breachId": 1405,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1406": {
+      "breachId": 1406,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1407": {
+      "breachId": 1407,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1408": {
+      "breachId": 1408,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1409": {
+      "breachId": 1409,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1410": {
+      "breachId": 1410,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1411": {
+      "breachId": 1411,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1412": {
+      "breachId": 1412,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1413": {
+      "breachId": 1413,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1501": {
+      "breachId": 1501,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1502": {
+      "breachId": 1502,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1503": {
+      "breachId": 1503,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1504": {
+      "breachId": 1504,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 1
+    },
+    "1505": {
+      "breachId": 1505,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1506": {
+      "breachId": 1506,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1507": {
+      "breachId": 1507,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1508": {
+      "breachId": 1508,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1509": {
+      "breachId": 1509,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1510": {
+      "breachId": 1510,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1511": {
+      "breachId": 1511,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1512": {
+      "breachId": 1512,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1513": {
+      "breachId": 1513,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1601": {
+      "breachId": 1601,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 1
+    },
+    "1602": {
+      "breachId": 1602,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 1
+    },
+    "1603": {
+      "breachId": 1603,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1604": {
+      "breachId": 1604,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1605": {
+      "breachId": 1605,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1606": {
+      "breachId": 1606,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1607": {
+      "breachId": 1607,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1608": {
+      "breachId": 1608,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "1610": {
+      "breachId": 1610,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 1
+    },
+    "2000": {
+      "breachId": 1408,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "2001": {
+      "breachId": 1406,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "2002": {
+      "breachId": 1604,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "2003": {
+      "breachId": 1605,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "2004": {
+      "breachId": 1502,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "2005": {
+      "breachId": 1501,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5001": {
+      "breachId": 5001,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5002": {
+      "breachId": 5002,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5003": {
+      "breachId": 5003,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5004": {
+      "breachId": 5004,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5005": {
+      "breachId": 5005,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5006": {
+      "breachId": 5006,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5007": {
+      "breachId": 5007,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5008": {
+      "breachId": 5008,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5009": {
+      "breachId": 5009,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5010": {
+      "breachId": 1402,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5011": {
+      "breachId": 5011,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5012": {
+      "breachId": 5012,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5013": {
+      "breachId": 5013,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5014": {
+      "breachId": 5014,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5015": {
+      "breachId": 5015,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5016": {
+      "breachId": 5006,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5017": {
+      "breachId": 5017,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "50171": {
+      "breachId": 50171,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "50173": {
+      "breachId": 50173,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5018": {
+      "breachId": 5018,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "50183": {
+      "breachId": 50183,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5020": {
+      "breachId": 1402,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5021": {
+      "breachId": 5021,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5022": {
+      "breachId": 5022,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5023": {
+      "breachId": 5022,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5024": {
+      "breachId": 1506,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5025": {
+      "breachId": 5017,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5026": {
+      "breachId": 1501,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5027": {
+      "breachId": 1502,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5028": {
+      "breachId": 1608,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5029": {
+      "breachId": 5022,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5030": {
+      "breachId": 5022,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5031": {
+      "breachId": 1407,
+      "levelConsumeId": 10001,
+      "maxLevel": 1,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5032": {
+      "breachId": 1501,
+      "levelConsumeId": 10001,
+      "maxLevel": 1,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5033": {
+      "breachId": 1502,
+      "levelConsumeId": 10001,
+      "maxLevel": 1,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5034": {
+      "breachId": 1608,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5035": {
+      "breachId": 5035,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5036": {
+      "breachId": 1410,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5037": {
+      "breachId": 1208,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5038": {
+      "breachId": 1208,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5039": {
+      "breachId": 1501,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5040": {
+      "breachId": 1502,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5041": {
+      "breachId": 1210,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5042": {
+      "breachId": 1501,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5043": {
+      "breachId": 1502,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5044": {
+      "breachId": 1509,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5045": {
+      "breachId": 5045,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5046": {
+      "breachId": 5011,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5047": {
+      "breachId": 1502,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5048": {
+      "breachId": 1501,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5049": {
+      "breachId": 1506,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5050": {
+      "breachId": 5050,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5051": {
+      "breachId": 5063,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5052": {
+      "breachId": 1402,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5053": {
+      "breachId": 5053,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5054": {
+      "breachId": 5054,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5055": {
+      "breachId": 1309,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5056": {
+      "breachId": 1310,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5057": {
+      "breachId": 5045,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5058": {
+      "breachId": 5058,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5059": {
+      "breachId": 5058,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5060": {
+      "breachId": 5058,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5061": {
+      "breachId": 5053,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5063": {
+      "breachId": 1502,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5064": {
+      "breachId": 5058,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 2
+    },
+    "5065": {
+      "breachId": 5064,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5066": {
+      "breachId": 5064,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5067": {
+      "breachId": 5067,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5068": {
+      "breachId": 5068,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5070": {
+      "breachId": 5070,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5071": {
+      "breachId": 1501,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5072": {
+      "breachId": 1501,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5073": {
+      "breachId": 5073,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 2
+    },
+    "5101": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "5102": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "5103": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "5301": {
+      "breachId": 1501,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5701": {
+      "breachId": 1501,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "5702": {
+      "breachId": 1502,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "7001": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "7002": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "7003": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "7004": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "7005": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "7006": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "7007": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "7008": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "7009": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "7010": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "7011": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "7012": {
+      "breachId": 1102,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 4,
+      "roleType": 4
+    },
+    "7101": {
+      "breachId": 7101001,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 7
+    },
+    "8004": {
+      "breachId": 100900,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "8005": {
+      "breachId": 100900,
+      "levelConsumeId": 10002,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 5
+    },
+    "9990": {
+      "breachId": 1502,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 3
+    },
+    "9991": {
+      "breachId": 1501,
+      "levelConsumeId": 10001,
+      "maxLevel": 90,
+      "qualityId": 5,
+      "roleType": 3
+    }
+  },
+  "schema": "wuwa_4.0.role_growth.v1",
+  "shellCreditItemId": 2,
+  "shellCreditMaxStack": 99999999,
+  "sources": {
+    "client_il_formula_evidence": {
+      "assembly": "Aki.Game.dll (Android 4.0.11 pakchunk18-Android_ASTC_P.pak, sha256=2e91779af58e3d2a1a62c038cb86c1ec0e7582d2c76b7c5e7411eabfe63ef5a2)",
+      "overflow_refund_formula": "RoleModel::CalculateExpBackItem: greedy descending RoleExpItem.BasicExp decomposition",
+      "role_level_up_rpc": "RoleController::SendPbUpLevelRoleRequest -> 22518 PbUpLevelRoleRequest / 23120 PbUpLevelRoleResponse + 20088 PbRoleExpNotify",
+      "shell_credit_formula": "RoleModel::GetMoneyToLevelUp: ceil(effectiveExp * ExpConversionCount / 1000.0)"
+    },
+    "db_common_param.db": {
+      "bytes": 258048,
+      "origin": "official Android 4.0.1 APK pakchunk1-Android_ASTC.pak",
+      "sha256": "87c5abcd27a6ed06438e00847103a97d15f93bc648c2def7cf4a5d2b628701ee",
+      "tables": [
+        "commonparam(ExpConversionCount)"
+      ]
+    },
+    "db_item.db": {
+      "bytes": 2281472,
+      "origin": "official PC 4.0.0 pakchunk44-WindowsNoEditor.pak",
+      "sha256": "341668a477805cf83e661b3ffb02eb43db3a46d20c7a940c0c2ba0c191769d15",
+      "tables": [
+        "iteminfo"
+      ]
+    },
+    "db_role.db": {
+      "bytes": 1089536,
+      "origin": "official PC 4.0.0 pakchunk44-WindowsNoEditor.pak",
+      "sha256": "6c1addaebb65a1b0b27229d00bc70a4dc656f920edbe1f63e4f0c4866fc7f884",
+      "tables": [
+        "roleexpitem",
+        "roleinfo"
+      ]
+    },
+    "db_role_level.db": {
+      "bytes": 126976,
+      "origin": "official PC 4.0.0 pakchunk44-WindowsNoEditor.pak",
+      "sha256": "5f7c99c9884f6094eb8feeee8406d292687ec1e1bbaad2166c4ab6d4d3063d93",
+      "tables": [
+        "rolelevelconsume",
+        "rolebreach"
+      ]
+    }
+  }
+}

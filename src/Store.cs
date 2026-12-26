@@ -13,6 +13,14 @@ public enum PlayerCreateOutcome
     SaveFailed,
 }
 
+public enum PlayerMutateOutcome
+{
+    Committed,
+    NotFound,
+    Rejected,
+    SaveFailed,
+}
+
 public sealed class PlayerStore
 {
     private readonly string _dir;
@@ -304,26 +312,56 @@ public sealed class PlayerStore
 
     public bool Save(JsonObject p)
     {
+        lock (_gate) return SaveUnlocked(p);
+    }
+
+    private bool SaveUnlocked(JsonObject p)
+    {
+        var id = J.Long(p["playerId"]);
+        if (id <= 0) return false;
+        var path = FileOf(id);
+        var tmp = path + "." + Environment.ProcessId + "." + Environment.CurrentManagedThreadId + ".tmp";
+        try
+        {
+            if (SaveFault?.Invoke(p) == true) throw new IOException("injected PlayerStore.Save failure");
+            File.WriteAllText(tmp, J.ToJson(p, true));
+            if (SaveCommitFault?.Invoke(p) == true) throw new IOException("injected PlayerStore.Save commit failure");
+            File.Move(tmp, path, true);
+            return true;
+        }
+        catch (Exception e)
+        {
+            Log.Warn($"save {id} failed: {e.Message}");
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Atomically validate, mutate, persist, and publish a player update under _gate.
+    /// Mutations run on a deep clone; live in-memory state is updated in-place ONLY after Save succeeds.
+    /// </summary>
+    public PlayerMutateOutcome TryUpdatePlayer<TResult>(long playerId, Func<JsonObject, (bool Commit, TResult Result)> mutate, out TResult? result)
+    {
+        result = default;
         lock (_gate)
         {
-            var id = J.Long(p["playerId"]);
-            if (id <= 0) return false;
-            var path = FileOf(id);
-            var tmp = path + "." + Environment.ProcessId + ".tmp";
-            try
-            {
-                if (SaveFault?.Invoke(p) == true) throw new IOException("injected PlayerStore.Save failure");
-                File.WriteAllText(tmp, J.ToJson(p, true));
-                if (SaveCommitFault?.Invoke(p) == true) throw new IOException("injected PlayerStore.Save commit failure");
-                File.Move(tmp, path, true);
-                return true;
-            }
-            catch (Exception e)
-            {
-                Log.Warn($"save {id} failed: {e.Message}");
-                try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
-                return false;
-            }
+            var live = GetUnlocked(playerId);
+            if (live is null) return PlayerMutateOutcome.NotFound;
+
+            var working = (JsonObject)live.DeepClone();
+            var (commit, res) = mutate(working);
+            result = res;
+            if (!commit) return PlayerMutateOutcome.Rejected;
+
+            if (!SaveUnlocked(working)) return PlayerMutateOutcome.SaveFailed;
+
+            foreach (var key in live.Select(kv => kv.Key).ToList())
+                if (!working.ContainsKey(key)) live.Remove(key);
+            foreach (var (key, val) in working)
+                live[key] = val?.DeepClone();
+
+            return PlayerMutateOutcome.Committed;
         }
     }
 

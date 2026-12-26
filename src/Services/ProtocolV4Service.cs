@@ -9,9 +9,13 @@ public static class ProtocolV4Service
     // Values verified by name in the 4.0 Aki.Protocol.ErrorCode enum.
     const int OK = 0, InvalidToken = 7, NoAccount = 26, GateCreate = 32;
     const int CreateCharacterFailed = 100004, CharacterAlreadyCreated = 1100205;
-    const int ErrRoleInvalidNameLength = 200019, ErrItemNotEnough = 200099, ErrItemInvalidParams = 200103;
+    const int ErrRoleNoConfig = 200005, ErrRoleNotActive = 200007, ErrRoleConfigNotRight = 200014, ErrRoleLevelMax = 200015;
+    const int ErrRoleInvalidNameLength = 200019, ErrRoleExpInvalid = 200020;
+    const int ErrRoleItemListEmpty = 200024, ErrRoleItemListCountOutRange = 200025, ErrRoleItemExpError = 200026, ErrRoleItemListNoEnough = 200030;
+    const int ErrItemNotEnough = 200099, ErrItemInvalidParams = 200103, ErrItemUseFail = 200105;
     const int ErrSavePlayerData = 2600148;
     static JsonObject? _catalog;
+    static JsonObject? _roleGrowth;
     static readonly object CatalogGate = new();
 
     static JsonObject Catalog()
@@ -19,6 +23,33 @@ public static class ProtocolV4Service
         lock (CatalogGate)
         {
             return _catalog ??= J.ReadObjFile(Path.Combine(Paths.DataDir, "candidate_4_0", "runtime_catalog.json"));
+        }
+    }
+
+    static JsonObject RoleGrowth()
+    {
+        lock (CatalogGate)
+        {
+            return _roleGrowth ??= J.ReadObjFile(Path.Combine(Paths.DataDir, "candidate_4_0", "role_growth_4_0.json"));
+        }
+    }
+
+    static void BagAddWithCap(JsonObject p, long itemId, long n, long maxStack)
+    {
+        if (n <= 0 || itemId <= 0) return;
+        var items = S.Items(p);
+        var key = itemId.ToString();
+        var cap = maxStack > 0 ? maxStack : 99999999L;
+        if (items.TryGetPropertyValue(key, out var v) && v is not null)
+        {
+            var cur = v is JsonObject o ? J.Long(o["count"]) : J.Long(v);
+            var nv = Math.Min(cap, cur + n);
+            if (v is JsonObject o2) o2["count"] = nv;
+            else items[key] = new JsonObject { ["count"] = nv, ["uniqId"] = Random.Shared.Next(100000, 999999), ["endTime"] = 0 };
+        }
+        else
+        {
+            items[key] = new JsonObject { ["count"] = Math.Min(cap, n), ["uniqId"] = Random.Shared.Next(100000, 999999), ["endTime"] = 0 };
         }
     }
 
@@ -213,29 +244,243 @@ public static class ProtocolV4Service
             var p = ctx.OwnPlayer(); if (p is null) { ctx.Respond(new JsonObject { ["WeaponItemList"] = new JsonArray() }); return; }
             ctx.Respond(new JsonObject { ["WeaponItemList"] = WeaponItems(p) });
         });
+        // 15964 ItemUseRequest -> 25131 ItemUseResponse (schema fields: ItemId=13, Count=8; no RoleId field).
+        // Per 4.0 LIVE client/ConfigDB evidence, Role EXP items (43010001..43010004) have ShowUseButton=false and
+        // are consumed via 22518 PbUpLevelRoleRequest. Unsupported items MUST be rejected with zero state mutation.
         d.Register(15964, ctx =>
         {
             var p = ctx.OwnPlayer(); var id = J.Long(ctx.Req["ItemId"]); var count = J.Long(ctx.Req["Count"]);
             if (p is null || id <= 0 || id > int.MaxValue || count <= 0 || count > int.MaxValue)
             { ctx.Respond(new JsonObject { ["ErrCode"] = ErrItemInvalidParams }); return; }
             var items = Catalog()["items"] as JsonObject;
-            if (items is null || !items.ContainsKey(id.ToString())) { ctx.Respond(new JsonObject { ["ErrCode"] = ErrItemInvalidParams }); return; }
+            if (items is null || !items.ContainsKey(id.ToString()))
+            { ctx.Respond(new JsonObject { ["ErrCode"] = ErrItemInvalidParams }); return; }
             var have = S.BagCount(p, id);
-            if (have < count) { ctx.Respond(new JsonObject { ["ErrCode"] = ErrItemNotEnough }); return; }
-            var snapshot = (JsonObject)p.DeepClone();
-            S.BagSpend(p, id, count);
-            if (!rt.Store.Save(p))
+            if (have < count)
+            { ctx.Respond(new JsonObject { ["ErrCode"] = ErrItemNotEnough }); return; }
+            Log.Warn($"[v4][15964] rejected unsupported item use: player={ctx.Session.PlayerId} itemId={id} count={count} (no verified bag-direct 15964 effect enabled; role EXP items require 22518 PbUpLevelRoleRequest)");
+            ctx.Respond(new JsonObject { ["ErrCode"] = ErrItemUseFail });
+        });
+
+        // 22518 PbUpLevelRoleRequest -> 23120 PbUpLevelRoleResponse + 20088 PbRoleExpNotify + 24142/19931 bag pushes.
+        // Verified 4.0 LIVE vertical slice: consumes confirmed Role EXP items (43010001..43010004) & Shell Credits (2),
+        // enforces rolelevelconsume EXP curve and rolebreach level caps, refunds overflow EXP potions into ItemMap,
+        // and commits atomically via PlayerStore.TryUpdatePlayer.
+        d.Register(22518, ctx =>
+        {
+            var roleId = J.Long(ctx.Req["RoleId"]);
+            var safeRoleId = roleId is > 0 and <= int.MaxValue ? (int)roleId : 0;
+            void Fail(int code, int level = 0, int exp = 0) =>
+                ctx.Respond(new JsonObject { ["Code"] = code, ["RoleId"] = safeRoleId, ["Level"] = level, ["Exp"] = exp, ["ItemMap"] = new JsonObject() });
+
+            var own = ctx.OwnPlayer();
+            if (own is null) { Fail(NoAccount); return; }
+            if (roleId <= 0 || roleId > int.MaxValue) { Fail(ErrItemInvalidParams); return; }
+
+            var rawList = ctx.Req["ItemList"] as JsonArray;
+            if (rawList is null || rawList.Count == 0) { Fail(ErrRoleItemListEmpty); return; }
+
+            var growth = RoleGrowth();
+            var catalogItems = Catalog()["items"] as JsonObject;
+            var expItemsCfg = growth["roleExpItems"] as JsonObject;
+            var rolesCfg = growth["roles"] as JsonObject;
+            var curvesCfg = growth["levelCurves"] as JsonObject;
+            var breachCapsCfg = growth["breachCaps"] as JsonObject;
+            if (catalogItems is null || expItemsCfg is null || rolesCfg is null || curvesCfg is null || breachCapsCfg is null)
+            { Fail(ErrRoleConfigNotRight); return; }
+
+            var shellCreditId = J.Long(growth["shellCreditItemId"], 2);
+            var expConvCount = J.Long(growth["expConversionCount"], 350);
+            var expConvDiv = Math.Max(1L, J.Long(growth["expConversionDivisor"], 1000));
+
+            var requested = new Dictionary<int, long>();
+            long rawGainExp = 0;
+            foreach (var entryNode in rawList)
             {
-                RestorePlayer(p, snapshot);
-                ctx.Respond(new JsonObject { ["ErrCode"] = ErrSavePlayerData });
+                if (entryNode is not JsonObject entry) { Fail(ErrItemInvalidParams); return; }
+                var itemId = J.Long(entry["Key"]);
+                var cnt = J.Long(entry["Value"]);
+                if (itemId <= 0 || itemId > int.MaxValue || cnt <= 0 || cnt > int.MaxValue)
+                { Fail(ErrItemInvalidParams); return; }
+                var key = itemId.ToString();
+                if (!catalogItems.ContainsKey(key))
+                {
+                    Log.Warn($"[v4][22518] rejected unknown itemId={itemId} player={ctx.Session.PlayerId} roleId={roleId}");
+                    Fail(ErrItemInvalidParams);
+                    return;
+                }
+                if (expItemsCfg[key] is not JsonObject expItemObj)
+                {
+                    Log.Warn($"[v4][22518] rejected non-exp/unsupported itemId={itemId} player={ctx.Session.PlayerId} roleId={roleId}");
+                    Fail(ErrRoleItemExpError);
+                    return;
+                }
+                var basicExp = J.Long(expItemObj["basicExp"]);
+                if (basicExp <= 0) { Fail(ErrRoleItemExpError); return; }
+
+                var prevCnt = requested.GetValueOrDefault((int)itemId);
+                if (prevCnt > int.MaxValue - cnt) { Fail(ErrRoleItemListCountOutRange); return; }
+                requested[(int)itemId] = prevCnt + cnt;
+
+                try { rawGainExp = checked(rawGainExp + checked(cnt * basicExp)); }
+                catch (OverflowException) { Fail(ErrRoleExpInvalid); return; }
+            }
+            if (requested.Count == 0 || rawGainExp <= 0) { Fail(ErrRoleItemListEmpty); return; }
+
+            var sortedRefundItems = expItemsCfg
+                .Select(kv => (Id: int.Parse(kv.Key), BasicExp: J.Long(kv.Value?["basicExp"]), MaxStack: J.Long(kv.Value?["maxStackableNum"], 9999)))
+                .Where(x => x.BasicExp > 0)
+                .OrderByDescending(x => x.BasicExp)
+                .ToList();
+
+            var outcome = rt.Store.TryUpdatePlayer(ctx.Session.PlayerId, working =>
+            {
+                var role = S.Role(working, roleId);
+                if (role is null)
+                    return (false, new RoleUpResult(ErrRoleNotActive, 0, 0, new JsonObject(), new JsonArray(), new JsonArray()));
+
+                var curLevel = Math.Max(1L, J.Long(role["level"], 1));
+                var curExp = Math.Max(0L, J.Long(role["exp"], 0));
+                var breach = Math.Max(0L, J.Long(role["breach"], 0));
+
+                if (rolesCfg[roleId.ToString()] is not JsonObject roleCfg)
+                    return (false, new RoleUpResult(ErrRoleNoConfig, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+
+                var roleMaxLevel = J.Long(roleCfg["maxLevel"]);
+                var levelConsumeId = J.Long(roleCfg["levelConsumeId"]).ToString();
+                var breachId = J.Long(roleCfg["breachId"]).ToString();
+
+                if (breachCapsCfg[breachId] is not JsonObject breachMap
+                    || breachMap[breach.ToString()] is null
+                    || curvesCfg[levelConsumeId] is not JsonObject curve)
+                    return (false, new RoleUpResult(ErrRoleConfigNotRight, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+
+                var breachCap = J.Long(breachMap[breach.ToString()]);
+                var effectiveCap = Math.Min(roleMaxLevel, breachCap);
+                if (effectiveCap <= 0)
+                    return (false, new RoleUpResult(ErrRoleConfigNotRight, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+
+                if (curLevel >= effectiveCap)
+                    return (false, new RoleUpResult(ErrRoleLevelMax, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+
+                long expNeededToCap = 0;
+                for (var lv = curLevel + 1; lv <= effectiveCap; lv++)
+                {
+                    var req = J.Long(curve[lv.ToString()]);
+                    if (req <= 0)
+                        return (false, new RoleUpResult(ErrRoleConfigNotRight, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+                    expNeededToCap += req;
+                }
+                expNeededToCap -= curExp;
+                if (expNeededToCap <= 0)
+                    return (false, new RoleUpResult(ErrRoleLevelMax, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+
+                foreach (var (itemId, needCnt) in requested)
+                {
+                    if (S.BagCount(working, itemId) < needCnt)
+                        return (false, new RoleUpResult(ErrRoleItemListNoEnough, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+                }
+
+                var effectiveExp = Math.Min(rawGainExp, expNeededToCap);
+                var overExp = rawGainExp - effectiveExp;
+                var shellCost = (effectiveExp * expConvCount + expConvDiv - 1) / expConvDiv;
+                if (shellCost > 0 && S.BagCount(working, shellCreditId) < shellCost)
+                    return (false, new RoleUpResult(ErrItemNotEnough, (int)curLevel, (int)curExp, new JsonObject(), new JsonArray(), new JsonArray()));
+
+                var affectedItems = new SortedSet<int>();
+                foreach (var (itemId, needCnt) in requested)
+                {
+                    S.BagSpend(working, itemId, needCnt);
+                    affectedItems.Add(itemId);
+                }
+                if (shellCost > 0)
+                {
+                    S.BagSpend(working, shellCreditId, shellCost);
+                    affectedItems.Add((int)shellCreditId);
+                }
+
+                long newLevel = curLevel;
+                long newExp;
+                if (effectiveExp >= expNeededToCap)
+                {
+                    newLevel = effectiveCap;
+                    newExp = 0;
+                }
+                else
+                {
+                    newExp = curExp + effectiveExp;
+                    while (newLevel < effectiveCap)
+                    {
+                        var req = J.Long(curve[(newLevel + 1).ToString()]);
+                        if (req <= 0 || newExp < req) break;
+                        newExp -= req;
+                        newLevel++;
+                    }
+                }
+
+                var refundMap = new JsonObject();
+                if (overExp > 0)
+                {
+                    long rem = overExp;
+                    foreach (var ri in sortedRefundItems)
+                    {
+                        var backCnt = rem / ri.BasicExp;
+                        rem %= ri.BasicExp;
+                        if (backCnt > 0)
+                        {
+                            BagAddWithCap(working, ri.Id, backCnt, ri.MaxStack);
+                            refundMap[ri.Id.ToString()] = (int)Math.Min(backCnt, int.MaxValue);
+                            affectedItems.Add(ri.Id);
+                        }
+                    }
+                }
+
+                role["level"] = newLevel;
+                role["exp"] = newExp;
+                role["breach"] = breach;
+
+                var updatedItems = new JsonArray();
+                var removedItems = new JsonArray();
+                foreach (var aid in affectedItems)
+                {
+                    var remain = S.BagCount(working, aid);
+                    if (remain <= 0) removedItems.Add(aid);
+                    else updatedItems.Add(new JsonObject { ["Id"] = aid, ["Count"] = (int)Math.Min(remain, int.MaxValue) });
+                }
+
+                return (true, new RoleUpResult(OK, (int)newLevel, (int)newExp, refundMap, updatedItems, removedItems));
+            }, out var res);
+
+            if (outcome == PlayerMutateOutcome.NotFound) { Fail(NoAccount); return; }
+            if (outcome == PlayerMutateOutcome.SaveFailed)
+            {
+                var rLive = S.Role(own, roleId);
+                Fail(ErrSavePlayerData, rLive != null ? J.Int(rLive["level"], 1) : 0, rLive != null ? J.Int(rLive["exp"]) : 0);
                 return;
             }
-            var remain = S.BagCount(p, id);
-            ctx.Respond(new JsonObject { ["ErrCode"] = OK });
-            if (remain <= 0)
-                ctx.Push(19931, new JsonObject { ["NormalItemIdList"] = new JsonArray { (int)id } });
-            else
-                ctx.Push(24142, new JsonObject { ["NormalItemList"] = new JsonArray { new JsonObject { ["Id"] = (int)id, ["Count"] = (int)remain } }, ["NoTips"] = true });
+            if (outcome != PlayerMutateOutcome.Committed || res is null)
+            {
+                var code = res?.Code ?? ErrItemInvalidParams;
+                Log.Warn($"[v4][22518] rejected role level-up: player={ctx.Session.PlayerId} roleId={roleId} code={code}");
+                Fail(code, res?.Level ?? 0, res?.Exp ?? 0);
+                return;
+            }
+
+            ctx.Respond(new JsonObject
+            {
+                ["Code"] = OK,
+                ["RoleId"] = (int)roleId,
+                ["Level"] = res.Level,
+                ["Exp"] = res.Exp,
+                ["ItemMap"] = res.RefundMap,
+            });
+            ctx.Push(20088, new JsonObject { ["RoleId"] = (int)roleId, ["Level"] = res.Level, ["Exp"] = res.Exp });
+            if (res.UpdatedItems.Count > 0)
+                ctx.Push(24142, new JsonObject { ["NormalItemList"] = res.UpdatedItems, ["NoTips"] = true });
+            if (res.RemovedItems.Count > 0)
+                ctx.Push(19931, new JsonObject { ["NormalItemIdList"] = res.RemovedItems });
         });
     }
+
+    sealed record RoleUpResult(int Code, int Level, int Exp, JsonObject RefundMap, JsonArray UpdatedItems, JsonArray RemovedItems);
 }
