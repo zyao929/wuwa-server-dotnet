@@ -281,27 +281,60 @@ public static class V4GachaShopMailService
                 var bk = $"{shopId}:{goodsId}";
                 var already = J.Int(bought[bk]);
                 if (limitNum > 0 && already + num > limitNum)
-                    return (false, new ShopBuyRes(V4Data.ErrItemUseFail, already, new JsonArray(), new JsonArray()));
-
-                foreach (var (mid, mnum) in prices)
-                    if (S.BagCount(working, mid) < mnum * num)
-                        return (false, new ShopBuyRes(V4Data.ErrItemNotEnough, already, new JsonArray(), new JsonArray()));
+                    return (false, new ShopBuyRes(V4Data.ErrItemUseFail, already, new JsonArray(), new JsonArray(), null));
 
                 var affected = new SortedSet<int>();
-                foreach (var (mid, mnum) in prices) { S.BagSpend(working, mid, mnum * num); affected.Add(mid); }
-                if (!V4Data.TryAddBagExact(working, itemId, (long)itemNum * num))
-                    return (false, new ShopBuyRes(V4Data.ErrPkgCapacityNotEnough, already, new JsonArray(), new JsonArray()));
-                affected.Add(itemId);
+                JsonObject? energyPush = null;
+
+                // Official 4.0 Waveplate refill shops:
+                // Shop 6 (goods 10..15): Astrite (3) -> 60 Waveplates (5)
+                // Shop 7 (goods 16): Crystal Solvent (10800) -> 60 Waveplates (5)
+                // Shop 7 (goods 17, OverPowerShopItem): Crystal Storage (6) -> 1 Waveplate (5) per unit
+                if (itemId == V4EnergyLivenessGiftService.PowerItemId)
+                {
+                    var isStoreConvert = prices.Count == 1 && prices[0].MoneyId == V4EnergyLivenessGiftService.StoreEnergyItemId;
+                    if (isStoreConvert)
+                    {
+                        var convAmt = checked((int)(prices[0].MoneyNum * num));
+                        if (!V4EnergyLivenessGiftService.TryConvertStoreToPower(working, convAmt, out var eCode))
+                            return (false, new ShopBuyRes(eCode, already, new JsonArray(), new JsonArray(), null));
+                    }
+                    else
+                    {
+                        foreach (var (mid, mnum) in prices)
+                            if (S.BagCount(working, mid) < mnum * num)
+                                return (false, new ShopBuyRes(V4Data.ErrItemNotEnough, already, new JsonArray(), new JsonArray(), null));
+                        var addPower = (long)itemNum * num;
+                        if (addPower <= 0 || addPower > V4EnergyLivenessGiftService.ChargeLimit)
+                            return (false, new ShopBuyRes(V4Data.ErrEnergyMaxCharge, already, new JsonArray(), new JsonArray(), null));
+                        if (!V4EnergyLivenessGiftService.TryAddPower(working, (int)addPower, out var eCode))
+                            return (false, new ShopBuyRes(eCode, already, new JsonArray(), new JsonArray(), null));
+                        foreach (var (mid, mnum) in prices) { S.BagSpend(working, mid, mnum * num); affected.Add(mid); }
+                    }
+                    energyPush = V4EnergyLivenessGiftService.BuildEnergyUpdateNotify(working);
+                }
+                else
+                {
+                    foreach (var (mid, mnum) in prices)
+                        if (S.BagCount(working, mid) < mnum * num)
+                            return (false, new ShopBuyRes(V4Data.ErrItemNotEnough, already, new JsonArray(), new JsonArray(), null));
+                    foreach (var (mid, mnum) in prices) { S.BagSpend(working, mid, mnum * num); affected.Add(mid); }
+                    if (!V4Data.TryAddBagExact(working, itemId, (long)itemNum * num))
+                        return (false, new ShopBuyRes(V4Data.ErrPkgCapacityNotEnough, already, new JsonArray(), new JsonArray(), null));
+                    affected.Add(itemId);
+                }
+
                 var nowBought = already + num;
                 bought[bk] = nowBought;
                 var (upd, rem) = V4Data.BuildBagDeltaPushes(working, affected);
-                return (true, new ShopBuyRes(V4Data.OK, nowBought, upd, rem));
+                return (true, new ShopBuyRes(V4Data.OK, nowBought, upd, rem, energyPush));
             }, out var res);
 
             if (outcome != PlayerMutateOutcome.Committed || res is null)
             { ctx.Respond(new JsonObject { ["ErrorCode"] = outcome == PlayerMutateOutcome.SaveFailed ? V4Data.ErrSavePlayerData : (res?.Code ?? V4Data.ErrItemInvalidParams), ["ShopId"] = shopId, ["Id"] = goodsId, ["BoughtCount"] = res?.Bought ?? 0 }); return; }
 
             ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.OK, ["ShopId"] = shopId, ["Id"] = goodsId, ["BoughtCount"] = res.Bought });
+            if (res.EnergyPush is not null) ctx.Push(15434, res.EnergyPush);
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
         });
 
@@ -506,7 +539,7 @@ public static class V4GachaShopMailService
         V4Data.EnsureArr(p, "mails").OfType<JsonObject>().FirstOrDefault(x => J.Str(x["id"]) == id);
 
     sealed record GachaRes(int Code, JsonArray Results, JsonArray Updated, JsonArray Removed, JsonArray AddedWeapons);
-    sealed record ShopBuyRes(int Code, int Bought, JsonArray Updated, JsonArray Removed);
+    sealed record ShopBuyRes(int Code, int Bought, JsonArray Updated, JsonArray Removed, JsonObject? EnergyPush);
     sealed record MailOpRes(int Code, int State, long ReadTime, long ExpiryTime);
     sealed record MailClaimRes(int Code, JsonObject SuccessMap, JsonArray Updated, JsonArray Removed);
     sealed record MailDelRes(int Code, JsonArray Ids);

@@ -138,6 +138,7 @@ public static class V4WeaponPhantomService
 
                 w["level"] = newLv;
                 w["exp"] = newExp;
+                V4EnergyLivenessGiftService.RecordLivenessProgress(working, V4EnergyLivenessGiftService.TaskUpgradeWeapon, 1);
                 var (upd, remIds) = V4Data.BuildBagDeltaPushes(working, affected);
                 return (true, new WeaponUpResult(V4Data.OK, newLv, (int)newExp, refundMap, upd, remIds, removedWeapons));
             }, out var res);
@@ -152,6 +153,8 @@ public static class V4WeaponPhantomService
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
             if (res.RemovedWeapons.Count > 0)
                 ctx.Push(19768, new JsonObject { ["WeaponItemIncrIdList"] = res.RemovedWeapons });
+            if (ctx.OwnPlayer() is JsonObject liveP)
+                ctx.Push(28216, V4EnergyLivenessGiftService.BuildLivenessUpdateNotify(liveP));
         });
 
         // 25896 WeaponBreachRequest -> 23056 WeaponBreachResponse
@@ -452,6 +455,7 @@ public static class V4WeaponPhantomService
                     rem -= want * be;
                     affected.Add(iid);
                 }
+                V4EnergyLivenessGiftService.RecordLivenessProgress(working, V4EnergyLivenessGiftService.TaskUpgradePhantom, 1);
                 var (upd, remIds) = V4Data.BuildBagDeltaPushes(working, affected);
                 return (true, new PhantomUpRes(V4Data.OK, V4Data.MakePhantomWire(ph), refundMap, upd, remIds));
             }, out var res);
@@ -462,6 +466,8 @@ public static class V4WeaponPhantomService
             ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.OK, ["UpdateInfo"] = res.Wire!.DeepClone(), ["ItemMap"] = res.RefundMap });
             ctx.Push(18567, new JsonObject { ["UpdateInfo"] = res.Wire! });
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
+            if (ctx.OwnPlayer() is JsonObject liveP)
+                ctx.Push(28216, V4EnergyLivenessGiftService.BuildLivenessUpdateNotify(liveP));
         });
 
         // 17720 PhantomPutOnRequest -> 26875 PhantomPutOnResponse + 27692 PhantomEquipInfoNotify
@@ -530,6 +536,7 @@ public static class V4WeaponPhantomService
                     existingPropIds.Add(pid);
                     subs.Add(new JsonObject { ["propId"] = pid, ["val"] = J.Int(pick["val"], 600) });
                 }
+                V4EnergyLivenessGiftService.RecordLivenessProgress(working, V4EnergyLivenessGiftService.TaskTunePhantom, 1);
                 var (upd, rem) = V4Data.BuildBagDeltaPushes(working, new[] { tunerId });
                 return (true, new PhantomSingleRes(V4Data.OK, V4Data.MakePhantomWire(ph), upd, rem));
             }, out var res);
@@ -539,6 +546,8 @@ public static class V4WeaponPhantomService
 
             ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.OK, ["UpdateInfo"] = res.Wire! });
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
+            if (ctx.OwnPlayer() is JsonObject liveP)
+                ctx.Push(28216, V4EnergyLivenessGiftService.BuildLivenessUpdateNotify(liveP));
         });
 
         // 29975 PhantomPolishRequest -> 19231 PhantomPolishResponse (server-side fixed cost, re-rolls main prop).

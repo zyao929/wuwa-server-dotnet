@@ -254,15 +254,17 @@ public static partial class V4SelfTest
             rt.Store.Save(p);
             var mLvOk = Call(rt, s, 24906, new JsonObject { ["ModelId"] = V4MechaMotorService.DefaultMechaModelId, ["TargetLevel"] = 5 });
             var expCost = Num(mLvOk.Wire, "ExpItemCost");
+            var spAfterLv = S.BagCount(p, 88);
             var mSkOk = Call(rt, s, 28594, new JsonObject { ["ModelId"] = V4MechaMotorService.DefaultMechaModelId, ["SkillId"] = 71014001 });
             var mStFree = Call(rt, s, 20078, new JsonObject { ["ModelId"] = V4MechaMotorService.DefaultMechaModelId, ["SlotIndex"] = 0, ["StuntId"] = 71014001 });
             var mStDynBad = Call(rt, s, 20172, new JsonObject { ["ModelId"] = V4MechaMotorService.DefaultMechaModelId, ["TypeId"] = 1, ["StuntId"] = 9999999 });
             var mStDynOk = Call(rt, s, 20172, new JsonObject { ["ModelId"] = V4MechaMotorService.DefaultMechaModelId, ["TypeId"] = 1, ["StuntId"] = 71014001 });
             Check(Num(mLvOk.Wire, "ErrorCode") == 0 && Num(mLvOk.Wire, "Level") == 5 && expCost > 0
                 && S.BagCount(p, 80090001) == 2000 - expCost && mLvOk.Pushes.Any(x => x.Id == 25793)
-                && Num(mSkOk.Wire, "ErrorCode") == 0 && Num(mSkOk.Wire, "Level") == 1 && S.BagCount(p, 88) == 19
+                && spAfterLv >= 20
+                && Num(mSkOk.Wire, "ErrorCode") == 0 && Num(mSkOk.Wire, "Level") == 1 && S.BagCount(p, 88) == spAfterLv - 1
                 && Num(mStFree.Wire, "ErrorCode") == 0 && Num(mStDynBad.Wire, "ErrorCode") == V4Data.ErrMechaConfig && Num(mStDynOk.Wire, "ErrorCode") == 0,
-                "V4-Mecha 24906/28594/20078/20172 level-up (official curve), skill-up (item 88), and stunt equip verified");
+                "V4-Mecha 24906/28594/20078/20172 level-up (official curve + drop rewards), skill-up (item 88), and stunt equip verified");
 
             // 4B. Mecha DIY (Info, UseModel, ChangePart, PaintPart, PaintZoneMulti, SaveSuit, Preset CRUD, Official Preset 9001, SwitchDriver, SyncReward)
             var mDiy = Call(rt, s, 19088, new JsonObject());
@@ -341,5 +343,7 @@ public static partial class V4SelfTest
                 && Num(mtoW, "SceneInUse") == 2,
                 "V4-Mecha+Motor restart preserves exact Mecha Lv5/presets and Motor Lv2/Tree2/Skin3051/Scene2 identically");
         });
+
+        RunV4DailyLoopTests();
     }
 }

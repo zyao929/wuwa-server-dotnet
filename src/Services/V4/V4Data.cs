@@ -15,13 +15,19 @@ public static class V4Data
     public const int ErrRoleNoConfig = 200005, ErrRoleNotActive = 200007, ErrRoleConfigNotRight = 200014, ErrRoleLevelMax = 200015;
     public const int ErrRoleInvalidNameLength = 200019, ErrRoleExpInvalid = 200020;
     public const int ErrRoleItemListEmpty = 200024, ErrRoleItemListCountOutRange = 200025, ErrRoleItemExpError = 200026, ErrRoleItemListNoEnough = 200030;
-    public const int ErrItemNotEnough = 200099, ErrItemInvalidParams = 200103, ErrItemUseFail = 200105, ErrPkgCapacityNotEnough = 200108;
+    public const int ErrItemNotEnough = 200099, ErrItemInvalidParams = 200103, ErrItemUseFail = 200105, ErrExchangeRewardCostItemNotEnough = 200106, ExchangeRewardSuccess = 200107, ErrPkgCapacityNotEnough = 200108;
+    public const int ErrGiftOptionalCount = 200109, ErrGiftOptionalNotExists = 200110, ErrGiftNotExists = 200111, ErrEnergyMaxCharge = 200122;
+    public const int ErrLivenessFuncNotOpen = 200217, ErrLivenessTaskNotFound = 200218, ErrLivenessTaskDataNotFound = 200219, ErrLivenessTaskNotFinish = 200220, ErrLivenessTaskRewarded = 200221, ErrLivenessRewardNotFound = 200222, ErrLivenessGoalNotReach = 200223, ErrLivenessRewardParam = 200224, ErrLivenessTaskRewardParam = 200225;
+    public const int ErrGiftPackType = 200264, ErrGiftPackUseLimit = 200265;
     public const int ErrWeaponConfigNotFound = 200289, ErrCannotDestroyPhantom = 200296, ErrCannotDestroyWeaponForm = 200297;
+    public const int ErrMultiInstExchangeCountErr = 200432;
     public const int ErrCurRoleNotInFormation = 300024;
     public const int ErrMailNotFound = 400004, ErrMailAlreadyRead = 400005, ErrMailNoAttachment = 400007, ErrMailAttachmentIsGet = 400008, ErrMailAttachmentNotGet = 400009, ErrMailNotRead = 400010;
     public const int ErrMailFavoriteCannotDelete = 1900390;
     public const int ErrAlreadyOnFriendList = 400045, ErrAlreadyOnFriendApplyList = 400047, ErrFriendApplyNotExists = 400048, ErrCanNotFriendApplySelf = 400052;
-    public const int ErrGachaConfigNotFound = 1400009, ErrConfSkillNotExist = 1700021;
+    public const int EnergyOverFlow = 1100410, EnergyNotEnough = 1100411, StoreEnergyNotEnough = 1100412;
+    public const int ErrGachaConfigNotFound = 1400009, ErrItemExchangeTotalTimesLimit = 1400021, ErrConfSkillNotExist = 1700021;
+    public const int InstPlayExchangeRewardNotExist = 2000004;
     public const int ErrSavePlayerData = 2600148;
     public const int ErrMechaAlreadyExist = 3500000, ErrMechaConfig = 3500001, ErrMechaCanNotBeDriver = 3500003, ErrMechaInvalidDriverId = 3500004, ErrInvalidMecha = 3500006;
 
@@ -30,6 +36,7 @@ public static class V4Data
     static JsonObject? _roleGrowth;
     static JsonObject? _gameplay;
     static JsonObject? _mechaMotor;
+    static JsonObject? _dailyLoop;
     static JsonObject? _dropRewards;
     static JsonObject? _exchangeCosts;
     static JsonObject? _phantomCosts;
@@ -38,6 +45,7 @@ public static class V4Data
     public static JsonObject RoleGrowth() { lock (Gate) return _roleGrowth ??= J.ReadObjFile(Path.Combine(Paths.DataDir, "candidate_4_0", "role_growth_4_0.json")); }
     public static JsonObject Gameplay() { lock (Gate) return _gameplay ??= J.ReadObjFile(Path.Combine(Paths.DataDir, "candidate_4_0", "v4_gameplay_tables.json")); }
     public static JsonObject MechaMotor() { lock (Gate) return _mechaMotor ??= J.ReadObjFile(Path.Combine(Paths.DataDir, "candidate_4_0", "mecha_motor_4_0.json")); }
+    public static JsonObject DailyLoop() { lock (Gate) return _dailyLoop ??= J.ReadObjFile(Path.Combine(Paths.DataDir, "candidate_4_0", "daily_loop_4_0.json")); }
     public static JsonObject DropRewards() { lock (Gate) return _dropRewards ??= J.ReadObjFile(Path.Combine(Paths.DataDir, "candidate_4_0", "drop_rewards.json")); }
     public static JsonObject ExchangeCosts() { lock (Gate) return _exchangeCosts ??= ReadOptional(Path.Combine(Paths.DataDir, "exchange_costs.json")); }
     public static JsonObject PhantomCosts() { lock (Gate) return _phantomCosts ??= ReadOptional(Path.Combine(Paths.DataDir, "phantom_costs.json")); }
@@ -196,22 +204,66 @@ public static class V4Data
         return item;
     }
 
-    /// <summary>Grants rewards from 4.0 drop_rewards.json into working player state. Returns list of granted (itemId, count).</summary>
-    public static List<(int ItemId, long Count)> GrantDropPackage(JsonObject working, int dropId, SortedSet<int> affectedItems)
+    /// <summary>Mints a real 4.0 Phantom/Echo instance into working["phantoms"] backed by db_phantom.db metadata.</summary>
+    public static JsonObject MintPhantom(JsonObject working, int phantomId)
+    {
+        var phConf = Gameplay()["phantoms"]?[phantomId.ToString()] as JsonObject;
+        var fetterGroupId = 0;
+        if (phConf?["fetterGroups"] is JsonArray fg && fg.Count > 0)
+            fetterGroupId = J.Int(fg[Random.Shared.Next(fg.Count)]);
+        var incrId = NewPhantomIncrId(working);
+        var ph = new JsonObject
+        {
+            ["incrId"] = incrId,
+            ["phantomId"] = phantomId,
+            ["level"] = 0,
+            ["exp"] = 0,
+            ["funcValue"] = 0,
+            ["fetterGroupId"] = fetterGroupId,
+            ["skinId"] = 0,
+            ["stackCount"] = 1,
+            ["addTime"] = S.NowMs() / 1000,
+            ["mainProps"] = new JsonArray { new JsonObject { ["propId"] = 1, ["val"] = 100 } },
+            ["subProps"] = new JsonArray(),
+        };
+        EnsureArr(working, "phantoms").Add(ph);
+        return ph;
+    }
+
+    /// <summary>
+    /// Grants rewards from 4.0 drop_rewards.json into working player state (supports both [itemId, count] array pairs
+    /// and {id, count} objects, multiplied by multiplier). Returns list of granted (itemId, count).
+    /// </summary>
+    public static List<(int ItemId, long Count)> GrantDropPackage(JsonObject working, int dropId, SortedSet<int> affectedItems, int multiplier = 1)
     {
         var granted = new List<(int, long)>();
-        if (dropId <= 0) return granted;
+        if (dropId <= 0 || multiplier <= 0) return granted;
         var dr = DropRewards();
         var pkgs = dr["packages"] as JsonObject ?? dr;
         if (pkgs[dropId.ToString()] is not JsonObject pkg) return granted;
-        var rewards = pkg["rewards"] as JsonArray ?? pkg["items"] as JsonArray;
+        var rewards = pkg["items"] as JsonArray ?? pkg["rewards"] as JsonArray ?? pkg["preview"] as JsonArray;
         if (rewards is null) return granted;
         foreach (var node in rewards)
         {
-            if (node is not JsonObject r) continue;
-            var iid = J.Int(r["id"] ?? r["itemId"]);
-            var cnt = J.Long(r["count"] ?? r["num"], 1);
-            if (iid <= 0 || cnt <= 0) continue;
+            int iid = 0;
+            long baseCnt = 0;
+            if (node is JsonArray pair && pair.Count >= 2)
+            {
+                iid = J.Int(pair[0]);
+                baseCnt = J.Long(pair[1]);
+            }
+            else if (node is JsonObject r)
+            {
+                iid = J.Int(r["id"] ?? r["itemId"]);
+                baseCnt = J.Long(r["count"] ?? r["num"], 1);
+            }
+            if (iid <= 0 || baseCnt <= 0) continue;
+            var cnt = baseCnt * multiplier;
+            if (iid == 1)
+            {
+                // Union EXP (ItemId = 1): accumulate on player exp + mirror in bag so client sees reward.
+                working["exp"] = J.Long(working["exp"]) + cnt;
+            }
             if (TryAddBagExact(working, iid, cnt))
             {
                 affectedItems.Add(iid);

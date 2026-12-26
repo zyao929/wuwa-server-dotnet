@@ -77,6 +77,7 @@ public static class V4RoleInventoryService
 
                 var nextBr = curBr + 1;
                 role["breach"] = nextBr;
+                V4EnergyLivenessGiftService.RecordLivenessProgress(working, V4EnergyLivenessGiftService.TaskUpgradeRole, 1);
                 var (upd, rem) = V4Data.BuildBagDeltaPushes(working, affected);
                 return (true, new BreachResult(V4Data.OK, nextBr, curLv, upd, rem));
             }, out var res);
@@ -87,6 +88,8 @@ public static class V4RoleInventoryService
             ctx.Respond(new JsonObject { ["Code"] = V4Data.OK, ["RoleId"] = (int)roleId, ["Breakthrough"] = res.Breach });
             ctx.Push(27346, new JsonObject { ["RoleId"] = (int)roleId, ["BaseProp"] = V4Data.ComputeRoleProps(roleId, res.Level, res.Breach), ["AddProp"] = new JsonArray() });
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
+            if (ctx.OwnPlayer() is JsonObject liveP)
+                ctx.Push(28216, V4EnergyLivenessGiftService.BuildLivenessUpdateNotify(liveP));
         });
 
         // 23782 RoleLevelUpViewRequest -> 25230 RoleLevelUpViewResponse (read-only 4.0 EXP & refund preview).
@@ -363,81 +366,11 @@ public static class V4RoleInventoryService
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
         });
 
-        // 19316 ItemExchangeInfoRequest -> 26283 ItemExchangeInfoResponse
-        d.Register(19316, ctx =>
-        {
-            var p = ctx.OwnPlayer();
-            if (p is null) { ctx.Respond(new JsonObject { ["ItemExchangeInfos"] = new JsonArray() }); return; }
-            var arr = new JsonArray();
-            var rec = V4Data.EnsureObj(p, "exchangeCounts");
-            foreach (var (k, v) in V4Data.ExchangeCosts())
-            {
-                if (!int.TryParse(k, out var iid) || v is not JsonObject o) continue;
-                arr.Add(new JsonObject
-                {
-                    ["ItemId"] = iid,
-                    ["TodayTimes"] = J.Int(rec[k]),
-                    ["TotalTimes"] = J.Int(rec[k]),
-                    ["DailyLimit"] = J.Int(o["dailyLimit"], 99),
-                    ["TotalLimit"] = J.Int(o["totalLimit"], 999),
-                });
-            }
-            ctx.Respond(new JsonObject { ["ItemExchangeInfos"] = arr });
-        });
-
-        // 25066 ItemExchangeRequest -> 23721 ItemExchangeResponse (disabled unless configured in data/exchange_costs.json, matching 3.8 security policy).
-        d.Register(25066, ctx =>
-        {
-            var itemId = J.Int(ctx.Req["ItemId"]);
-            var times = J.Long(ctx.Req["ExchangeTimes"]);
-            if (ctx.OwnPlayer() is null) { ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.NoAccount }); return; }
-            if (itemId <= 0 || times <= 0 || times > 1000) { ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.ErrItemInvalidParams }); return; }
-            if (V4Data.ExchangeCosts()[itemId.ToString()] is not JsonObject costDef)
-            { ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.ErrItemUseFail, ["ItemId"] = itemId, ["ItemCount"] = 0 }); return; }
-
-            var costItem = J.Int(costDef["costItem"]);
-            var costEach = J.Long(costDef["costCount"]);
-            var gainEach = Math.Max(1L, J.Long(costDef["gainCount"], 1));
-            if (costItem <= 0 || costEach <= 0) { ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.ErrItemUseFail }); return; }
-
-            var outcome = rt.Store.TryUpdatePlayer(ctx.Session.PlayerId, working =>
-            {
-                var totalCost = costEach * times;
-                var totalGain = gainEach * times;
-                if (S.BagCount(working, costItem) < totalCost)
-                    return (false, new ExchangeResult(V4Data.ErrItemNotEnough, 0, new JsonArray(), new JsonArray()));
-                S.BagSpend(working, costItem, totalCost);
-                if (!V4Data.TryAddBagExact(working, itemId, totalGain))
-                    return (false, new ExchangeResult(V4Data.ErrPkgCapacityNotEnough, 0, new JsonArray(), new JsonArray()));
-                var rec = V4Data.EnsureObj(working, "exchangeCounts");
-                rec[itemId.ToString()] = J.Long(rec[itemId.ToString()]) + times;
-                var (upd, rem) = V4Data.BuildBagDeltaPushes(working, new[] { costItem, itemId });
-                return (true, new ExchangeResult(V4Data.OK, (int)totalGain, upd, rem));
-            }, out var res);
-
-            if (outcome != PlayerMutateOutcome.Committed || res is null)
-            { ctx.Respond(new JsonObject { ["ErrorCode"] = outcome == PlayerMutateOutcome.SaveFailed ? V4Data.ErrSavePlayerData : (res?.Code ?? V4Data.ErrItemUseFail), ["ItemId"] = itemId, ["ItemCount"] = 0 }); return; }
-
-            ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.OK, ["ItemId"] = itemId, ["ItemCount"] = res.Gain });
-            V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
-        });
-
-        // 17468 ItemGiftUseRequest -> 18369 ItemGiftUseResponse (strictly rejects unverified gifts with zero deduction).
-        d.Register(17468, ctx =>
-        {
-            var p = ctx.OwnPlayer();
-            var itemId = J.Int(ctx.Req["ItemId"]);
-            var count = J.Long(ctx.Req["Count"]);
-            if (p is null) { ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.NoAccount, ["Infos"] = new JsonArray() }); return; }
-            if (itemId <= 0 || count <= 0) { ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.ErrItemInvalidParams, ["Infos"] = new JsonArray() }); return; }
-            if (S.BagCount(p, itemId) < count) { ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.ErrItemNotEnough, ["Infos"] = new JsonArray() }); return; }
-            ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.ErrItemUseFail, ["Infos"] = new JsonArray() });
-        });
+        // 19316/25066 (ItemExchange) and 17468/22449 (ItemGiftUse/GiftPackPreview) are registered by V4EnergyLivenessGiftService.
     }
 
     sealed record BreachResult(int Code, int Breach, int Level, JsonArray Updated, JsonArray Removed);
     sealed record ChainResult(int Code, int Chain, JsonArray Updated, JsonArray Removed);
     sealed record SkillResult(int Code, JsonObject? RoleWire, JsonArray Updated, JsonArray Removed);
     sealed record BagOpResult(int Code, JsonArray Updated, JsonArray Removed);
-    sealed record ExchangeResult(int Code, int Gain, JsonArray Updated, JsonArray Removed);
 }

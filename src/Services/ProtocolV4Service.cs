@@ -195,6 +195,8 @@ public static class ProtocolV4Service
                 V4WorldDungeonSocialQuestService.EnsureInitialMainQuest(p);
                 V4MechaMotorService.EnsureMecha(p);
                 V4MechaMotorService.EnsureMotor(p);
+                V4EnergyLivenessGiftService.EnsureAndRefreshEnergy(p);
+                V4EnergyLivenessGiftService.EnsureAndRefreshLiveness(p);
                 p["lastLoginAt"] = S.NowMs();
             }, out var p);
             if (outcome == PlayerCreateOutcome.NameTaken)
@@ -218,6 +220,8 @@ public static class ProtocolV4Service
             if (p is null) { ctx.Respond(new JsonObject { ["Code"] = GateCreate }); return; }
             var snapshot = (JsonObject)p.DeepClone();
             p["lastLoginAt"] = S.NowMs();
+            V4EnergyLivenessGiftService.EnsureAndRefreshEnergy(p);
+            V4EnergyLivenessGiftService.EnsureAndRefreshLiveness(p, markDailyLogin: true);
             if (!rt.Store.Save(p))
             {
                 RestorePlayer(p, snapshot);
@@ -228,6 +232,8 @@ public static class ProtocolV4Service
             ctx.Respond(new JsonObject { ["Code"] = OK, ["ClientWaitingMode"] = 0, ["ClientWaitingTime"] = 0, ["ClientAutoInInterval"] = 0 });
             ctx.Push(17182, new JsonObject { ["RoleList"] = RoleList(rt, p) });
             ctx.Push(21469, V4GachaShopMailService.BuildMailListNotify(p));
+            ctx.Push(15434, V4EnergyLivenessGiftService.BuildEnergyUpdateNotify(p));
+            ctx.Push(28216, V4EnergyLivenessGiftService.BuildLivenessUpdateNotify(p));
             foreach (var (qid, qbody) in V4WorldDungeonSocialQuestService.BuildQuestEnterPushes(p))
                 ctx.Push(qid, qbody);
         });
@@ -277,23 +283,7 @@ public static class ProtocolV4Service
             var p = ctx.OwnPlayer(); if (p is null) { ctx.Respond(new JsonObject { ["WeaponItemList"] = new JsonArray() }); return; }
             ctx.Respond(new JsonObject { ["WeaponItemList"] = WeaponItems(p) });
         });
-        // 15964 ItemUseRequest -> 25131 ItemUseResponse (schema fields: ItemId=13, Count=8; no RoleId field).
-        // Per 4.0 LIVE client/ConfigDB evidence, Role EXP items (43010001..43010004) have ShowUseButton=false and
-        // are consumed via 22518 PbUpLevelRoleRequest. Unsupported items MUST be rejected with zero state mutation.
-        d.Register(15964, ctx =>
-        {
-            var p = ctx.OwnPlayer(); var id = J.Long(ctx.Req["ItemId"]); var count = J.Long(ctx.Req["Count"]);
-            if (p is null || id <= 0 || id > int.MaxValue || count <= 0 || count > int.MaxValue)
-            { ctx.Respond(new JsonObject { ["ErrCode"] = ErrItemInvalidParams }); return; }
-            var items = Catalog()["items"] as JsonObject;
-            if (items is null || !items.ContainsKey(id.ToString()))
-            { ctx.Respond(new JsonObject { ["ErrCode"] = ErrItemInvalidParams }); return; }
-            var have = S.BagCount(p, id);
-            if (have < count)
-            { ctx.Respond(new JsonObject { ["ErrCode"] = ErrItemNotEnough }); return; }
-            Log.Warn($"[v4][15964] rejected unsupported item use: player={ctx.Session.PlayerId} itemId={id} count={count} (no verified bag-direct 15964 effect enabled; role EXP items require 22518 PbUpLevelRoleRequest)");
-            ctx.Respond(new JsonObject { ["ErrCode"] = ErrItemUseFail });
-        });
+        // 15964 ItemUseRequest is registered by V4EnergyLivenessGiftService (supports verified 10800 Crystal Solvent; rejects role EXP and unverified items).
 
         // 22518 PbUpLevelRoleRequest -> 23120 PbUpLevelRoleResponse + 20088 PbRoleExpNotify + 24142/19931 bag pushes.
         // Verified 4.0 LIVE vertical slice: consumes confirmed Role EXP items (43010001..43010004) & Shell Credits (2),
@@ -527,6 +517,7 @@ public static class ProtocolV4Service
                 role["level"] = newLevel;
                 role["exp"] = newExp;
                 role["breach"] = breach;
+                V4EnergyLivenessGiftService.RecordLivenessProgress(working, V4EnergyLivenessGiftService.TaskUpgradeRole, 1);
 
                 var updatedItems = new JsonArray();
                 var removedItems = new JsonArray();
@@ -573,6 +564,8 @@ public static class ProtocolV4Service
                 ctx.Push(24142, new JsonObject { ["NormalItemList"] = res.UpdatedItems, ["NoTips"] = true });
             if (res.RemovedItems.Count > 0)
                 ctx.Push(19931, new JsonObject { ["NormalItemIdList"] = res.RemovedItems });
+            if (ctx.OwnPlayer() is JsonObject liveP)
+                ctx.Push(28216, V4EnergyLivenessGiftService.BuildLivenessUpdateNotify(liveP));
         });
 
         V4RoleInventoryService.Register(rt);
@@ -580,6 +573,7 @@ public static class ProtocolV4Service
         V4GachaShopMailService.Register(rt);
         V4WorldDungeonSocialQuestService.Register(rt);
         V4MechaMotorService.Register(rt);
+        V4EnergyLivenessGiftService.Register(rt);
     }
 
     sealed record RoleUpResult(int Code, int Level, int Exp, JsonObject RefundMap, JsonArray UpdatedItems, JsonArray RemovedItems, long OverExp, long RefundedExp, long DiscardedSubUnitExp);
