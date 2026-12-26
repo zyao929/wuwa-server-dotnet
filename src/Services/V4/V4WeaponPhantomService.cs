@@ -154,7 +154,11 @@ public static class V4WeaponPhantomService
             if (res.RemovedWeapons.Count > 0)
                 ctx.Push(19768, new JsonObject { ["WeaponItemIncrIdList"] = res.RemovedWeapons });
             if (ctx.OwnPlayer() is JsonObject liveP)
+            {
+                var eqRole = J.Long(S.Weapons(liveP)[incId.ToString()]?["roleId"]);
+                if (eqRole > 0) ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP, eqRole));
                 ctx.Push(28216, V4EnergyLivenessGiftService.BuildLivenessUpdateNotify(liveP));
+            }
         });
 
         // 25896 WeaponBreachRequest -> 23056 WeaponBreachResponse
@@ -208,6 +212,11 @@ public static class V4WeaponPhantomService
 
             ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.OK, ["IncId"] = incId, ["WeaponBreach"] = res.Breach });
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
+            if (ctx.OwnPlayer() is JsonObject liveP2)
+            {
+                var eqRole = J.Long(S.Weapons(liveP2)[incId.ToString()]?["roleId"]);
+                if (eqRole > 0) ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP2, eqRole));
+            }
         });
 
         // 27855 WeaponResonUpRequest -> 17455 WeaponResonUpResponse (requires duplicate weapon(s) or consume item + gold).
@@ -334,6 +343,11 @@ public static class V4WeaponPhantomService
                 ["ErrorCode"] = outcome == PlayerMutateOutcome.Committed ? V4Data.OK : (outcome == PlayerMutateOutcome.SaveFailed ? V4Data.ErrSavePlayerData : (res?.Code ?? V4Data.ErrItemInvalidParams)),
                 ["DataList"] = res?.List ?? new JsonArray(),
             });
+            if (outcome == PlayerMutateOutcome.Committed && res is not null && ctx.OwnPlayer() is JsonObject liveP)
+            {
+                foreach (var affectedRid in res.List.OfType<JsonObject>().Select(x => J.Long(x["RoleID"])).Where(x => x > 0).Distinct())
+                    ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP, affectedRid));
+            }
         });
 
         // ==================== PHANTOM / ECHO (4.0 db_phantom.db) ====================
@@ -467,10 +481,15 @@ public static class V4WeaponPhantomService
             ctx.Push(18567, new JsonObject { ["UpdateInfo"] = res.Wire! });
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
             if (ctx.OwnPlayer() is JsonObject liveP)
+            {
+                var eqPh = V4Data.EnsureArr(liveP, "phantoms").OfType<JsonObject>().FirstOrDefault(x => J.Int(x["incrId"]) == incId);
+                var eqRid = eqPh != null ? J.Long(eqPh["roleId"]) : 0L;
+                if (eqRid > 0) ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP, eqRid));
                 ctx.Push(28216, V4EnergyLivenessGiftService.BuildLivenessUpdateNotify(liveP));
+            }
         });
 
-        // 17720 PhantomPutOnRequest -> 26875 PhantomPutOnResponse + 27692 PhantomEquipInfoNotify
+        // 17720 PhantomPutOnRequest -> 26875 PhantomPutOnResponse + 27692 PhantomEquipInfoNotify + 27346 PbRolePropsNotify
         d.Register(17720, ctx =>
         {
             var roleId = J.Int(ctx.Req["RoleId"]);
@@ -502,6 +521,8 @@ public static class V4WeaponPhantomService
 
             ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.OK, ["EquipInfoList"] = res.List.DeepClone() });
             ctx.Push(27692, new JsonObject { ["EquipInfo"] = res.List });
+            if (ctx.OwnPlayer() is JsonObject liveP)
+                ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP, roleId));
         });
 
         // 23345 PhantomIdentifyRequest -> 20256 PhantomIdentifyResponse (rolls sub-props from 4.0 phantomSubProps).
@@ -547,7 +568,12 @@ public static class V4WeaponPhantomService
             ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.OK, ["UpdateInfo"] = res.Wire! });
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
             if (ctx.OwnPlayer() is JsonObject liveP)
+            {
+                var eqPh = V4Data.EnsureArr(liveP, "phantoms").OfType<JsonObject>().FirstOrDefault(x => J.Int(x["incrId"]) == incId);
+                var eqRid = eqPh != null ? J.Long(eqPh["roleId"]) : 0L;
+                if (eqRid > 0) ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP, eqRid));
                 ctx.Push(28216, V4EnergyLivenessGiftService.BuildLivenessUpdateNotify(liveP));
+            }
         });
 
         // 29975 PhantomPolishRequest -> 19231 PhantomPolishResponse (server-side fixed cost, re-rolls main prop).
@@ -577,6 +603,12 @@ public static class V4WeaponPhantomService
 
             ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.OK, ["UpdateInfo"] = res.Wire! });
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
+            if (ctx.OwnPlayer() is JsonObject liveP)
+            {
+                var eqPh = V4Data.EnsureArr(liveP, "phantoms").OfType<JsonObject>().FirstOrDefault(x => J.Int(x["incrId"]) == incId);
+                var eqRid = eqPh != null ? J.Long(eqPh["roleId"]) : 0L;
+                if (eqRid > 0) ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP, eqRid));
+            }
         });
 
         // 27681 PhantomBatchRefiningRequest -> 25267 PhantomBatchRefiningResponse (5-for-1 refine).

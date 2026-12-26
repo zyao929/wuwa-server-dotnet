@@ -161,11 +161,23 @@ public static class V4GachaShopMailService
                     if (isRole)
                     {
                         var rk = itemId.ToString();
-                        if (roles.ContainsKey(rk) && roles[rk] is JsonObject existingRole)
+                        if (roles.ContainsKey(rk) && roles[rk] is JsonObject)
                         {
-                            var ch = J.Int(existingRole["chain"]);
-                            if (ch < 6) existingRole["chain"] = ch + 1;
-                            else { V4Data.TryAddBagExact(working, 50003, 20); affected.Add(50003); extra.Add(new JsonObject { ["ItemId"] = 50003, ["ItemCount"] = 20 }); }
+                            var rcCfg = V4Data.RoleStatsSkills();
+                            var cGrp = J.Int(rcCfg["roleLinks"]?[rk]?["resonantChainGroupId"], itemId);
+                            var wbId = J.Int((rcCfg["resonantChains"]?[cGrp.ToString()]?["1"]?["consume"] as JsonArray)?[0]?[0]);
+                            if (wbId > 0)
+                            {
+                                V4Data.TryAddBagExact(working, wbId, 1);
+                                affected.Add(wbId);
+                                extra.Add(new JsonObject { ["ItemId"] = wbId, ["ItemCount"] = 1 });
+                            }
+                            else
+                            {
+                                V4Data.TryAddBagExact(working, 50003, 20);
+                                affected.Add(50003);
+                                extra.Add(new JsonObject { ["ItemId"] = 50003, ["ItemCount"] = 20 });
+                            }
                         }
                         else roles[rk] = S.NewRole(itemId);
                     }

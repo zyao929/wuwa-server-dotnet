@@ -565,7 +565,10 @@ public static class ProtocolV4Service
             if (res.RemovedItems.Count > 0)
                 ctx.Push(19931, new JsonObject { ["NormalItemIdList"] = res.RemovedItems });
             if (ctx.OwnPlayer() is JsonObject liveP)
+            {
+                ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP, roleId));
                 ctx.Push(28216, V4EnergyLivenessGiftService.BuildLivenessUpdateNotify(liveP));
+            }
         });
 
         V4RoleInventoryService.Register(rt);
@@ -574,6 +577,7 @@ public static class ProtocolV4Service
         V4WorldDungeonSocialQuestService.Register(rt);
         V4MechaMotorService.Register(rt);
         V4EnergyLivenessGiftService.Register(rt);
+        V4CraftService.Register(rt);
     }
 
     sealed record RoleUpResult(int Code, int Level, int Exp, JsonObject RefundMap, JsonArray UpdatedItems, JsonArray RemovedItems, long OverExp, long RefundedExp, long DiscardedSubUnitExp);

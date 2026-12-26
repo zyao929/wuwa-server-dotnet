@@ -54,13 +54,20 @@ public static partial class V4SelfTest
             Check(Num(upPast20.Wire, "Code") == 0 && Num(upPast20.Wire, "Level") > 20,
                 "V4-Role real breakthrough unlocks 22518 leveling beyond Lv20");
 
-            // Resonance chain (15231) & Skill level-up (21741)
+            // Resonance chain (15231) using official 4.0 Waveband 10001402 x1 & Skill level-up (21741) using official 1000101 + Breach 2
+            SetBagCount(p, 10001402, 1);
+            S.Role(p, 1402)!["breach"] = 2; // official db_condition 500005 requires Breach >= 2 for Skill Lv2..3
+            SetBagCount(p, 43020011, 10);
+            SetBagCount(p, 41100031, 10);
+            SetBagCount(p, 2, 50000);
+            rt.Store.Save(p);
             var chOk = Call(rt, s, 15231, new JsonObject { ["RoleId"] = 1402 });
-            Check(Num(chOk.Wire, "ErrCode") == 0 && Num(chOk.Wire, "ResonantChainGroupIndex") == 1 && S.BagCount(p, 50003) == 900,
-                "V4-Role 15231 unlocks resonance chain 0->1 (deducts 50003x100)");
-            var skOk = Call(rt, s, 21741, new JsonObject { ["RoleId"] = 1402, ["SkillId"] = 140201, ["TargetLevel"] = 3 });
-            Check(Num(skOk.Wire, "ErrorCode") == 0 && J.Int(S.Role(J.ReadObjFile(savePath), 1402)!["skills"]?["140201"]) == 3,
-                "V4-Role 21741 upgrades skill 140201 Lv1->Lv3 and persists to disk");
+            Check(Num(chOk.Wire, "ErrCode") == 0 && Num(chOk.Wire, "ResonantChainGroupIndex") == 1 && S.BagCount(p, 10001402) == 0,
+                "V4-Role 15231 unlocks resonance chain 0->1 consuming official Waveband 10001402 x1");
+            var skOk = Call(rt, s, 21741, new JsonObject { ["RoleId"] = 1402, ["SkillId"] = 1000101, ["TargetLevel"] = 3 });
+            Check(Num(skOk.Wire, "ErrorCode") == 0 && J.Int(S.Role(J.ReadObjFile(savePath), 1402)!["skills"]?["1000101"]) == 3
+                && S.BagCount(p, 43020011) == 5 && S.BagCount(p, 41100031) == 5,
+                "V4-Role 21741 upgrades official skill 1000101 Lv1->Lv3 consuming exact official materials and persists to disk");
 
             // Inventory: Lock weapon (15008), Decompose preview/exec (17218/28360), Gift reject (17468)
             var wIncr = int.Parse(S.Weapons(p).First().Key);
@@ -345,5 +352,6 @@ public static partial class V4SelfTest
         });
 
         RunV4DailyLoopTests();
+        RunV4Plan3GrowthCraftTests();
     }
 }

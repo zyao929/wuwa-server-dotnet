@@ -86,10 +86,12 @@ public static class V4RoleInventoryService
             { Fail(outcome == PlayerMutateOutcome.SaveFailed ? V4Data.ErrSavePlayerData : (res?.Code ?? V4Data.ErrItemInvalidParams), res?.Breach ?? 0); return; }
 
             ctx.Respond(new JsonObject { ["Code"] = V4Data.OK, ["RoleId"] = (int)roleId, ["Breakthrough"] = res.Breach });
-            ctx.Push(27346, new JsonObject { ["RoleId"] = (int)roleId, ["BaseProp"] = V4Data.ComputeRoleProps(roleId, res.Level, res.Breach), ["AddProp"] = new JsonArray() });
-            V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
             if (ctx.OwnPlayer() is JsonObject liveP)
+            {
+                ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP, roleId));
                 ctx.Push(28216, V4EnergyLivenessGiftService.BuildLivenessUpdateNotify(liveP));
+            }
+            V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
         });
 
         // 23782 RoleLevelUpViewRequest -> 25230 RoleLevelUpViewResponse (read-only 4.0 EXP & refund preview).
@@ -167,28 +169,68 @@ public static class V4RoleInventoryService
             });
         });
 
-        // 15231 ResonantChainUnlockRequest -> 28622 ResonantChainUnlockResponse (max 6, atomic).
+        // 16206 RolePropRequest -> 21978 RolePropResponse (returns official aggregated BaseProp, AddProp, PhantomProp).
+        d.Register(16206, ctx =>
+        {
+            var p = ctx.OwnPlayer();
+            if (p is null) { ctx.Respond(new JsonObject { ["Error"] = V4Data.NoAccount, ["RoleProps"] = new JsonArray() }); return; }
+            var reqIds = (ctx.Req["RoleIds"] as JsonArray)?.Select(x => J.Long(x)).Where(x => x > 0).Distinct().ToList() ?? new List<long>();
+            if (reqIds.Count == 0)
+                reqIds = S.Roles(p).Select(kv => long.TryParse(kv.Key, out var id) ? id : 0L).Where(x => x > 0).ToList();
+            var propsArr = new JsonArray();
+            foreach (var rid in reqIds)
+            {
+                if (S.Role(p, rid) is null) continue;
+                propsArr.Add(V4RoleStatCalculator.BuildRolePropInfo(p, rid));
+            }
+            ctx.Respond(new JsonObject { ["Error"] = V4Data.OK, ["RoleProps"] = propsArr });
+        });
+
+        // 15231 ResonantChainUnlockRequest -> 28622 ResonantChainUnlockResponse
+        // Backed strictly by official 4.0 db_resonate_chain.db :: resonantchain (consumes official Waveband 1000xxxx x1).
         d.Register(15231, ctx =>
         {
             var roleId = J.Long(ctx.Req["RoleId"]);
             if (ctx.OwnPlayer() is null) { ctx.Respond(new JsonObject { ["ErrCode"] = V4Data.NoAccount, ["RoleId"] = (int)roleId }); return; }
             if (roleId <= 0 || roleId > int.MaxValue) { ctx.Respond(new JsonObject { ["ErrCode"] = V4Data.ErrItemInvalidParams }); return; }
 
+            var cfg = V4Data.RoleStatsSkills();
+            var rLink = cfg["roleLinks"]?[roleId.ToString()] as JsonObject;
+            var chainGroupId = J.Int(rLink?["resonantChainGroupId"], (int)roleId);
+            var chainGroup = cfg["resonantChains"]?[chainGroupId.ToString()] as JsonObject;
+            if (chainGroup is null)
+            { ctx.Respond(new JsonObject { ["ErrCode"] = V4Data.ErrRoleConfigNotRight, ["RoleId"] = (int)roleId }); return; }
+
             var outcome = rt.Store.TryUpdatePlayer(ctx.Session.PlayerId, working =>
             {
                 var role = S.Role(working, roleId);
                 if (role is null) return (false, new ChainResult(V4Data.ErrRoleNotActive, 0, new JsonArray(), new JsonArray()));
                 var cur = J.Int(role["chain"], 0);
-                if (cur >= 6) return (false, new ChainResult(V4Data.ErrRoleLevelMax, cur, new JsonArray(), new JsonArray()));
-                // Matches 3.8 prototype cost: 100 Afterglow Coral / 50003 per chain step (or 1 role waveband if owned).
-                const int costItem = 50003;
-                const long costNum = 100;
-                if (S.BagCount(working, costItem) < costNum)
-                    return (false, new ChainResult(V4Data.ErrItemNotEnough, cur, new JsonArray(), new JsonArray()));
-                S.BagSpend(working, costItem, costNum);
                 var next = cur + 1;
+                if (cur >= 6 || chainGroup[next.ToString()] is not JsonObject stepCfg)
+                    return (false, new ChainResult(V4Data.ErrRoleLevelMax, cur, new JsonArray(), new JsonArray()));
+
+                var need = new Dictionary<int, long>();
+                if (stepCfg["consume"] is JsonArray cons)
+                {
+                    foreach (var pair in cons.OfType<JsonArray>())
+                    {
+                        if (pair.Count < 2) continue;
+                        var iid = J.Int(pair[0]);
+                        var cnt = J.Long(pair[1]);
+                        if (iid > 0 && cnt > 0) need[iid] = need.GetValueOrDefault(iid) + cnt;
+                    }
+                }
+                if (need.Count == 0)
+                    return (false, new ChainResult(V4Data.ErrRoleConfigNotRight, cur, new JsonArray(), new JsonArray()));
+                foreach (var (iid, cnt) in need)
+                    if (S.BagCount(working, iid) < cnt)
+                        return (false, new ChainResult(V4Data.ErrItemNotEnough, cur, new JsonArray(), new JsonArray()));
+
+                var affected = new SortedSet<int>();
+                foreach (var (iid, cnt) in need) { S.BagSpend(working, iid, cnt); affected.Add(iid); }
                 role["chain"] = next;
-                var (upd, rem) = V4Data.BuildBagDeltaPushes(working, new[] { costItem });
+                var (upd, rem) = V4Data.BuildBagDeltaPushes(working, affected);
                 return (true, new ChainResult(V4Data.OK, next, upd, rem));
             }, out var res);
 
@@ -199,7 +241,93 @@ public static class V4RoleInventoryService
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
         });
 
-        // 21741 RoleSkillQuickLevelUpRequest -> 23241 RoleSkillQuickLevelUpResponse (atomic skill upgrade).
+        // Shared official 4.0 skill level-up validator & cost calculator (db_skill.db + db_condition.db).
+        static (int Code, int DstLv, Dictionary<int, long> Costs) PlanSkillUpgrade(JsonObject role, long roleId, int skillId, int requestedTargetLv)
+        {
+            var cfg = V4Data.RoleStatsSkills();
+            var rLink = cfg["roleLinks"]?[roleId.ToString()] as JsonObject;
+            var expectedSkillGroup = J.Int(rLink?["skillGroupId"], (int)Math.Clamp(roleId, 0, int.MaxValue));
+            if (cfg["skills"]?[skillId.ToString()] is not JsonObject skCfg)
+                return (V4Data.ErrConfSkillNotExist, 0, new Dictionary<int, long>());
+            if (J.Int(skCfg["groupId"]) != expectedSkillGroup)
+                return (V4Data.ErrRoleGetSkillByIdFailed, 0, new Dictionary<int, long>());
+
+            var maxLv = Math.Max(1, J.Int(skCfg["maxLevel"], 10));
+            var lvGroupId = J.Int(skCfg["levelGroupId"]);
+            var lvTable = cfg["skillLevels"]?[lvGroupId.ToString()] as JsonObject;
+            var breachConds = cfg["skillBreachConds"] as JsonObject ?? new JsonObject();
+
+            var skills = V4Data.EnsureObj(role, "skills");
+            var curLv = Math.Max(1, J.Int(skills[skillId.ToString()], 1));
+            var dstLv = requestedTargetLv > 0 ? Math.Min(maxLv, requestedTargetLv) : curLv + 1;
+            if (curLv >= maxLv || dstLv > maxLv || dstLv <= curLv)
+                return (V4Data.ErrRoleLevelMax, curLv, new Dictionary<int, long>());
+
+            var breach = J.Int(role["breach"], 0);
+            var costs = new Dictionary<int, long>();
+            for (var lv = curLv + 1; lv <= dstLv; lv++)
+            {
+                if (lvTable?[lv.ToString()] is not JsonObject lvCfg)
+                    return (V4Data.ErrConfSkillNotExist, curLv, new Dictionary<int, long>());
+                var condId = J.Int(lvCfg["condId"]);
+                if (condId > 0 && breachConds[condId.ToString()] is not null)
+                {
+                    var minBreach = J.Int(breachConds[condId.ToString()]);
+                    if (breach < minBreach)
+                        return (V4Data.ErrRoleSkillLevel, curLv, new Dictionary<int, long>());
+                }
+                if (lvCfg["consume"] is JsonArray cons)
+                {
+                    foreach (var pair in cons.OfType<JsonArray>())
+                    {
+                        if (pair.Count < 2) continue;
+                        var iid = J.Int(pair[0]);
+                        var cnt = J.Long(pair[1]);
+                        if (iid > 0 && cnt > 0) costs[iid] = costs.GetValueOrDefault(iid) + cnt;
+                    }
+                }
+            }
+            if (costs.Count == 0)
+                return (V4Data.ErrConfSkillNotExist, curLv, new Dictionary<int, long>());
+            return (V4Data.OK, dstLv, costs);
+        }
+
+        // 19397 PbUpLevelSkillRequest -> 27981 PbUpLevelSkillResponse + 20474 PbRoleSkillLevelNotify (official single-level skill upgrade).
+        d.Register(19397, ctx =>
+        {
+            var roleId = J.Long(ctx.Req["RoleId"]);
+            var skillId = J.Int(ctx.Req["SkillId"]);
+            if (ctx.OwnPlayer() is null) { ctx.Respond(new JsonObject { ["Code"] = V4Data.NoAccount, ["RoleId"] = (int)roleId }); return; }
+            if (roleId <= 0 || skillId <= 0) { ctx.Respond(new JsonObject { ["Code"] = V4Data.ErrConfSkillNotExist, ["RoleId"] = (int)roleId }); return; }
+
+            var outcome = rt.Store.TryUpdatePlayer(ctx.Session.PlayerId, working =>
+            {
+                var role = S.Role(working, roleId);
+                if (role is null) return (false, new SkillSingleRes(V4Data.ErrRoleNotActive, 0, new JsonArray(), new JsonArray()));
+                var (code, dstLv, costs) = PlanSkillUpgrade(role, roleId, skillId, 0);
+                if (code != V4Data.OK) return (false, new SkillSingleRes(code, dstLv, new JsonArray(), new JsonArray()));
+
+                foreach (var (iid, cnt) in costs)
+                    if (S.BagCount(working, iid) < cnt)
+                        return (false, new SkillSingleRes(V4Data.ErrItemNotEnough, dstLv, new JsonArray(), new JsonArray()));
+
+                var affected = new SortedSet<int>();
+                foreach (var (iid, cnt) in costs) { S.BagSpend(working, iid, cnt); affected.Add(iid); }
+                V4Data.EnsureObj(role, "skills")[skillId.ToString()] = dstLv;
+                var (upd, rem) = V4Data.BuildBagDeltaPushes(working, affected);
+                return (true, new SkillSingleRes(V4Data.OK, dstLv, upd, rem));
+            }, out var res);
+
+            if (outcome != PlayerMutateOutcome.Committed || res is null)
+            { ctx.Respond(new JsonObject { ["Code"] = outcome == PlayerMutateOutcome.SaveFailed ? V4Data.ErrSavePlayerData : (res?.Code ?? V4Data.ErrItemInvalidParams), ["RoleId"] = (int)roleId }); return; }
+
+            var skWire = new JsonObject { ["Key"] = skillId, ["Value"] = res.Level };
+            ctx.Respond(new JsonObject { ["Code"] = V4Data.OK, ["RoleId"] = (int)roleId, ["SkillInfo"] = skWire.DeepClone() });
+            ctx.Push(20474, new JsonObject { ["RoleId"] = (int)roleId, ["SkillInfo"] = skWire });
+            V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
+        });
+
+        // 21741 RoleSkillQuickLevelUpRequest -> 23241 RoleSkillQuickLevelUpResponse + 20474 PbRoleSkillLevelNotify (official multi-level skill upgrade).
         d.Register(21741, ctx =>
         {
             var roleId = J.Long(ctx.Req["RoleId"]);
@@ -211,28 +339,141 @@ public static class V4RoleInventoryService
             var outcome = rt.Store.TryUpdatePlayer(ctx.Session.PlayerId, working =>
             {
                 var role = S.Role(working, roleId);
-                if (role is null) return (false, new SkillResult(V4Data.ErrRoleNotActive, null, new JsonArray(), new JsonArray()));
-                var skills = V4Data.EnsureObj(role, "skills");
-                var curLv = Math.Max(1, J.Int(skills[skillId.ToString()], 1));
-                var dstLv = targetLv > curLv ? Math.Min(10, targetLv) : curLv + 1;
-                if (curLv >= 10 || dstLv > 10 || dstLv <= curLv)
-                    return (false, new SkillResult(V4Data.ErrRoleLevelMax, null, new JsonArray(), new JsonArray()));
+                if (role is null) return (false, new SkillResult(V4Data.ErrRoleNotActive, 0, null, new JsonArray(), new JsonArray()));
+                var (code, dstLv, costs) = PlanSkillUpgrade(role, roleId, skillId, targetLv);
+                if (code != V4Data.OK) return (false, new SkillResult(code, dstLv, null, new JsonArray(), new JsonArray()));
 
-                long goldCost = 0;
-                for (var lv = curLv + 1; lv <= dstLv; lv++) goldCost += lv * 1500L;
-                if (S.BagCount(working, 2) < goldCost)
-                    return (false, new SkillResult(V4Data.ErrItemNotEnough, null, new JsonArray(), new JsonArray()));
+                foreach (var (iid, cnt) in costs)
+                    if (S.BagCount(working, iid) < cnt)
+                        return (false, new SkillResult(V4Data.ErrItemNotEnough, dstLv, null, new JsonArray(), new JsonArray()));
 
-                S.BagSpend(working, 2, goldCost);
-                skills[skillId.ToString()] = dstLv;
-                var (upd, rem) = V4Data.BuildBagDeltaPushes(working, new[] { 2 });
-                return (true, new SkillResult(V4Data.OK, V4Data.MakeRoleWire(working, roleId, role), upd, rem));
+                var affected = new SortedSet<int>();
+                foreach (var (iid, cnt) in costs) { S.BagSpend(working, iid, cnt); affected.Add(iid); }
+                V4Data.EnsureObj(role, "skills")[skillId.ToString()] = dstLv;
+                var (upd, rem) = V4Data.BuildBagDeltaPushes(working, affected);
+                return (true, new SkillResult(V4Data.OK, dstLv, V4Data.MakeRoleWire(working, roleId, role), upd, rem));
             }, out var res);
 
             if (outcome != PlayerMutateOutcome.Committed || res is null)
             { ctx.Respond(new JsonObject { ["ErrorCode"] = outcome == PlayerMutateOutcome.SaveFailed ? V4Data.ErrSavePlayerData : (res?.Code ?? V4Data.ErrItemInvalidParams) }); return; }
 
             ctx.Respond(new JsonObject { ["ErrorCode"] = V4Data.OK, ["RoleInfo"] = res.RoleWire! });
+            ctx.Push(20474, new JsonObject { ["RoleId"] = (int)roleId, ["SkillInfo"] = new JsonObject { ["Key"] = skillId, ["Value"] = res.Level } });
+            V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
+        });
+
+        // 18473 RoleSkillLevelUpViewRequest -> 19547 RoleSkillLevelUpViewResponse (official next-level material cost preview).
+        d.Register(18473, ctx =>
+        {
+            var p = ctx.OwnPlayer();
+            var roleId = J.Long(ctx.Req["RoleId"]);
+            var skillId = J.Int(ctx.Req["SkillId"]);
+            if (p is null) { ctx.Respond(new JsonObject { ["Code"] = V4Data.NoAccount, ["CostList"] = new JsonArray() }); return; }
+            var role = S.Role(p, roleId);
+            if (role is null) { ctx.Respond(new JsonObject { ["Code"] = V4Data.ErrRoleNotActive, ["CostList"] = new JsonArray() }); return; }
+            var (code, _, costs) = PlanSkillUpgrade(role, roleId, skillId, 0);
+            var costArr = new JsonArray();
+            foreach (var (iid, cnt) in costs.OrderBy(kv => kv.Key))
+                costArr.Add(new JsonObject { ["Key"] = iid, ["Value"] = (int)Math.Min(cnt, int.MaxValue) });
+            ctx.Respond(new JsonObject { ["Code"] = code, ["CostList"] = costArr, ["SkillEffectList"] = new JsonArray() });
+        });
+
+        // 21550 RoleActivateSkillRequest -> 15009 RoleActivateSkillResponse + 19963 RoleSkillNodeNotify + 27346 PbRolePropsNotify.
+        // Backed strictly by official 4.0 db_skillTree.db :: skilltree (parents, RoleBreach condition, consume materials, NodeType=4 stat bonuses).
+        d.Register(21550, ctx =>
+        {
+            var roleId = J.Long(ctx.Req["RoleId"]);
+            var nodeId = J.Int(ctx.Req["SkillNodeId"]);
+            if (ctx.OwnPlayer() is null) { ctx.Respond(new JsonObject { ["Code"] = V4Data.NoAccount, ["RoleId"] = (int)roleId }); return; }
+            if (roleId <= 0 || nodeId <= 0) { ctx.Respond(new JsonObject { ["Code"] = V4Data.ErrRolSkillNodeType, ["RoleId"] = (int)roleId }); return; }
+
+            var cfg = V4Data.RoleStatsSkills();
+            var rLink = cfg["roleLinks"]?[roleId.ToString()] as JsonObject;
+            var expectedTreeGroup = J.Int(rLink?["skillTreeGroupId"], (int)roleId);
+            var trees = cfg["skillTrees"] as JsonObject ?? new JsonObject();
+            var breachConds = cfg["skillBreachConds"] as JsonObject ?? new JsonObject();
+
+            if (trees[nodeId.ToString()] is not JsonObject nodeCfg || J.Int(nodeCfg["nodeGroup"]) != expectedTreeGroup)
+            { ctx.Respond(new JsonObject { ["Code"] = V4Data.ErrRolSkillNodeType, ["RoleId"] = (int)roleId }); return; }
+
+            // Build NodeIndex -> Node lookup within this role's skillTree group to verify parent prerequisites.
+            var byNodeIndex = new Dictionary<int, JsonObject>();
+            foreach (var (_, v) in trees)
+                if (v is JsonObject n && J.Int(n["nodeGroup"]) == expectedTreeGroup)
+                    byNodeIndex[J.Int(n["nodeIndex"])] = n;
+
+            var outcome = rt.Store.TryUpdatePlayer(ctx.Session.PlayerId, working =>
+            {
+                var role = S.Role(working, roleId);
+                if (role is null) return (false, new NodeActRes(V4Data.ErrRoleNotActive, 0, new JsonArray(), new JsonArray(), new JsonArray()));
+
+                var activeNodes = V4Data.EnsureObj(role, "skillNodes");
+                bool IsNodeActive(JsonObject n)
+                {
+                    var nid = J.Int(n["id"]);
+                    var ntype = J.Int(n["nodeType"]);
+                    var parents = n["parents"] as JsonArray;
+                    if ((ntype is 1 or 2) && (parents is null || parents.Count == 0)) return true;
+                    return J.Bool(activeNodes[nid.ToString()]);
+                }
+
+                if (IsNodeActive(nodeCfg))
+                    return (false, new NodeActRes(V4Data.ErrRolSkillNodeTypeActive, 0, new JsonArray(), new JsonArray(), new JsonArray()));
+
+                if (nodeCfg["parents"] is JsonArray reqParents)
+                {
+                    foreach (var pNode in reqParents)
+                    {
+                        var pIdx = J.Int(pNode);
+                        if (pIdx > 0 && byNodeIndex.TryGetValue(pIdx, out var parentCfg) && !IsNodeActive(parentCfg))
+                            return (false, new NodeActRes(V4Data.ErrRolSkillNodeTypeUlock, 0, new JsonArray(), new JsonArray(), new JsonArray()));
+                    }
+                }
+
+                var unlockCond = J.Int(nodeCfg["unlockCond"]);
+                if (unlockCond > 0 && breachConds[unlockCond.ToString()] is not null)
+                {
+                    var minBreach = J.Int(breachConds[unlockCond.ToString()]);
+                    if (J.Int(role["breach"], 0) < minBreach)
+                        return (false, new NodeActRes(V4Data.ErrRolSkillNodeTypeUlock, 0, new JsonArray(), new JsonArray(), new JsonArray()));
+                }
+
+                var need = new Dictionary<int, long>();
+                if (nodeCfg["consume"] is JsonArray cons)
+                {
+                    foreach (var pair in cons.OfType<JsonArray>())
+                    {
+                        if (pair.Count < 2) continue;
+                        var iid = J.Int(pair[0]);
+                        var cnt = J.Long(pair[1]);
+                        if (iid > 0 && cnt > 0) need[iid] = need.GetValueOrDefault(iid) + cnt;
+                    }
+                }
+                foreach (var (iid, cnt) in need)
+                    if (S.BagCount(working, iid) < cnt)
+                        return (false, new NodeActRes(V4Data.ErrItemNotEnough, 0, new JsonArray(), new JsonArray(), new JsonArray()));
+
+                var affected = new SortedSet<int>();
+                foreach (var (iid, cnt) in need) { S.BagSpend(working, iid, cnt); affected.Add(iid); }
+                activeNodes[nodeId.ToString()] = true;
+                var skillId = J.Int(nodeCfg["skillId"]);
+                if (skillId > 0) V4Data.EnsureObj(role, "skills")[skillId.ToString()] = Math.Max(1, J.Int(V4Data.EnsureObj(role, "skills")[skillId.ToString()], 1));
+                var (upd, rem) = V4Data.BuildBagDeltaPushes(working, affected);
+                return (true, new NodeActRes(V4Data.OK, skillId, V4Data.BuildSkillNodeStateWire(roleId, role), upd, rem));
+            }, out var res);
+
+            if (outcome != PlayerMutateOutcome.Committed || res is null)
+            { ctx.Respond(new JsonObject { ["Code"] = outcome == PlayerMutateOutcome.SaveFailed ? V4Data.ErrSavePlayerData : (res?.Code ?? V4Data.ErrRolSkillNodeType), ["RoleId"] = (int)roleId }); return; }
+
+            ctx.Respond(new JsonObject
+            {
+                ["Code"] = V4Data.OK,
+                ["RoleId"] = (int)roleId,
+                ["SkillInfo"] = new JsonObject { ["Key"] = res.SkillId, ["Value"] = 1 },
+            });
+            ctx.Push(19963, new JsonObject { ["RoleId"] = (int)roleId, ["SkillNodeState"] = res.NodesWire });
+            if (ctx.OwnPlayer() is JsonObject liveP)
+                ctx.Push(27346, V4RoleStatCalculator.BuildRolePropsNotify(liveP, roleId));
             V4Data.EmitBagDeltaPushes(ctx, res.Updated, res.Removed);
         });
 
@@ -241,9 +482,12 @@ public static class V4RoleInventoryService
         {
             var p = ctx.OwnPlayer();
             if (p is null) { ctx.Respond(new JsonObject { ["Code"] = V4Data.NoAccount }); return; }
-            var role = S.Role(p, J.Long(ctx.Req["RoleId"]));
+            var roleId = J.Long(ctx.Req["RoleId"]);
+            var skillId = J.Int(ctx.Req["SkillId"]);
+            var role = S.Role(p, roleId);
             if (role is null) { ctx.Respond(new JsonObject { ["Code"] = V4Data.ErrRoleNotActive }); return; }
-            ctx.Respond(new JsonObject { ["Code"] = V4Data.OK, ["SkillEffectList"] = new JsonArray(), ["PreSkillEffectList"] = new JsonArray(), ["IsConditionFinish"] = true });
+            var (code, _, _) = PlanSkillUpgrade(role, roleId, skillId, 0);
+            ctx.Respond(new JsonObject { ["Code"] = V4Data.OK, ["SkillEffectList"] = new JsonArray(), ["PreSkillEffectList"] = new JsonArray(), ["IsConditionFinish"] = code == V4Data.OK });
         });
 
         // 15873 RoleFavorListRequest, 19809 RoleSkinRequest, 15511 RoleSkinChangeRequest
@@ -371,6 +615,8 @@ public static class V4RoleInventoryService
 
     sealed record BreachResult(int Code, int Breach, int Level, JsonArray Updated, JsonArray Removed);
     sealed record ChainResult(int Code, int Chain, JsonArray Updated, JsonArray Removed);
-    sealed record SkillResult(int Code, JsonObject? RoleWire, JsonArray Updated, JsonArray Removed);
+    sealed record SkillSingleRes(int Code, int Level, JsonArray Updated, JsonArray Removed);
+    sealed record SkillResult(int Code, int Level, JsonObject? RoleWire, JsonArray Updated, JsonArray Removed);
+    sealed record NodeActRes(int Code, int SkillId, JsonArray NodesWire, JsonArray Updated, JsonArray Removed);
     sealed record BagOpResult(int Code, JsonArray Updated, JsonArray Removed);
 }

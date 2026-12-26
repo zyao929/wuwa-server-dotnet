@@ -1,0 +1,627 @@
+=== STEP: BUILD_RELEASE ===
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Pb.cs(146,48): warning CS8604: Possible null reference argument for parameter 'v' in 'void PbSchema.WriteRawScalarField(MemoryStream ms, int fieldId, string type, JsonNode v)'. [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Services/MailService.cs(259,21): warning CS8602: Dereference of a possibly null reference. [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Services/QuestService.cs(167,78): warning CS8602: Dereference of a possibly null reference. [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Services/MailService.cs(402,17): warning CS0219: The variable 'expiredAny' is assigned but its value is never used [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Services/LoginRole.cs(327,21): warning CS8321: The local function 'OwnedRole' is declared but never used [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Services/LoginRole.cs(336,17): warning CS8321: The local function 'BreachStages' is declared but never used [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Kcp.cs(26,45): warning CS0169: The field 'Kcp.ts_recent' is never used [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Kcp.cs(27,51): warning CS0169: The field 'Kcp.incr' is never used [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Kcp.cs(26,56): warning CS0169: The field 'Kcp.ts_lastack' is never used [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+  WuwaServer -> /home/antigravity/zyao929/wuwa-server-dotnet/bin/Release/net9.0/wuwa-server.dll
+
+Build succeeded.
+
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Pb.cs(146,48): warning CS8604: Possible null reference argument for parameter 'v' in 'void PbSchema.WriteRawScalarField(MemoryStream ms, int fieldId, string type, JsonNode v)'. [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Services/MailService.cs(259,21): warning CS8602: Dereference of a possibly null reference. [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Services/QuestService.cs(167,78): warning CS8602: Dereference of a possibly null reference. [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Services/MailService.cs(402,17): warning CS0219: The variable 'expiredAny' is assigned but its value is never used [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Services/LoginRole.cs(327,21): warning CS8321: The local function 'OwnedRole' is declared but never used [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Services/LoginRole.cs(336,17): warning CS8321: The local function 'BreachStages' is declared but never used [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Kcp.cs(26,45): warning CS0169: The field 'Kcp.ts_recent' is never used [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Kcp.cs(27,51): warning CS0169: The field 'Kcp.incr' is never used [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+/home/antigravity/zyao929/wuwa-server-dotnet/src/Kcp.cs(26,56): warning CS0169: The field 'Kcp.ts_lastack' is never used [/home/antigravity/zyao929/wuwa-server-dotnet/WuwaServer.csproj]
+    9 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.78
+EXIT_CODE=0
+=== STEP: V4_SELFTEST ===
+[v4-selftest] temp players=/tmp/wuwa_v4_selftest_e3088b3824f8433e9908bd242038f549
+ok   WUWA_PROTOCOL=4.0 selects v4 profile
+ok   4.0 PbSchema loaded: 4145 message IDs / 5910 types
+ok   4.0 netdef binds role/item/role-level-up request->response IDs
+ok   msg 111->112 produced encoded/decoded response
+ok   111 ProtoKey returns Code/Type/32-byte base64 Key under 4.0 field names
+ok   msg 103->104 produced encoded/decoded response
+ok   103 invalid token rejected with 4.0 ErrorCode.InvalidToken=7
+ok   msg 103->104 produced encoded/decoded response
+ok   103 valid token authenticates account; new player has no role yet
+ok   msg 101->102 produced encoded/decoded response
+ok   101 creates player 100000001 with CreateTime
+ok   101 persisted starter role + items atomically to new save
+ok   msg 105->106 produced encoded/decoded response
+ok   105 enters game, persists session, pushes 17182 role list
+ok   105 persisted lastLoginAt
+ok   msg 27989->25498 produced encoded/decoded response
+ok   27989 returns persisted PlayerDetails (PlayerId/Name/world level)
+ok   msg 20879->20301 produced encoded/decoded response
+ok   20879 returns real persisted roleInfo list (starter 1402 Lv1)
+ok   msg 18882->17824 produced encoded/decoded response
+ok   18882 NormalItem list matches persisted starter inventory
+ok   msg 17800->24683 produced encoded/decoded response
+ok   17800 ValidTimeItem response decodes with 4.0 schema
+ok   msg 25867->24350 produced encoded/decoded response
+ok   25867 returns persisted starter weapon with real IncrId/levels
+13:32:43 WARN [v4][15964] rejected unsupported item use: player=100000001 itemId=50001 count=3 (only verified 10800 Crystal Solvent supported on 15964; role EXP requires 22518; gifts require 17468)
+ok   msg 15964->25131 produced encoded/decoded response
+ok   R4-03 15964 rejects unsupported item 50001 (ErrItemUseFail=200105) with zero deduction and no push
+ok   msg 15964->25131 produced encoded/decoded response
+ok   msg 15964->25131 produced encoded/decoded response
+ok   msg 15964->25131 produced encoded/decoded response
+ok   msg 15964->25131 produced encoded/decoded response
+ok   15964 rejects zero(200103), negative(200103), insufficient(200099), unknown item(200103) using 4.0 ErrorCode
+ok   rejected 15964 uses did not mutate persisted count
+ok   msg 101->102 produced encoded/decoded response
+ok   101 second character rejected with 4.0 CharacterAlreadyCreated=1100205
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 18882->17824 produced encoded/decoded response
+ok   msg 27989->25498 produced encoded/decoded response
+ok   restart: re-login finds same player; starter inventory and profile survive from disk
+ok   msg 107->108 produced encoded/decoded response
+ok   107 reconnect accepts issued token + bound PlayerId and resyncs roles
+ok   msg 107->108 produced encoded/decoded response
+ok   107 reconnect rejects wrong token with 4.0 ErrorCode 26
+13:32:44 WARN save 100000001 failed: injected PlayerStore.Save failure
+ok   msg 105->106 produced encoded/decoded response
+ok   R4-01 105 Save failure returns ErrSavePlayerData=2600148, no 17182 push/InGame, lastLoginAt rolled back
+ok   R4-01 105 Save failure leaves in-memory player identical to disk
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-01/R4-03 22518 Save failure returns ErrSavePlayerData=2600148, no pushes, role & bag unchanged in memory and disk
+ok   R4-01/R4-03 22518 Save failure leaves in-memory player identical to disk
+ok   msg 101->102 produced encoded/decoded response
+ok   R4-02 101 Save failure leaves no base/partial player or account/name index; ID is reserved as documented gap
+ok   R4-02 restart after 101 Save failure discovers no incomplete character
+13:32:44 WARN save 100000001 failed: injected PlayerStore.Save failure
+ok   msg 101->102 produced encoded/decoded response
+ok   R4-02 101 pre-commit Save failure leaves no player file/index and reserves ID 100000001 as gap
+ok   R4-02 restart after pre-commit failure discovers no partial character
+ok   R4-02 restart after gap creates player 100000002 without collision or reuse
+13:32:45 WARN save 100000001 failed: injected PlayerStore.Save commit failure
+ok   msg 101->102 produced encoded/decoded response
+ok   R4-02 101 commit failure after temp write leaves no partial player, index, or temp file
+ok   R4-02 restart after commit failure discovers no incomplete character
+ok   msg 101->102 produced encoded/decoded response
+ok   R4-02 retry after commit failure persists one complete player at reserved ID 100000002
+13:32:45 WARN persist next_id failed: injected next_id persist failure
+ok   msg 101->102 produced encoded/decoded response
+ok   R4-02 next_id persistence failure leaves no player file/index and no next_id mutation
+ok   R4-02 restart after next_id failure discovers no partial character
+ok   msg 101->102 produced encoded/decoded response
+ok   R4-02 retry after next_id failure creates complete player 100000001 without ID gap
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   R4-02 handler duplicate name=100004 and duplicate account=1100205 add no second player
+ok   R4-02 starter initialization failure leaves no player file, index, or next_id mutation
+ok   R4-02 restart after starter initialization failure discovers no partial character
+ok   R4-02 after initializer failure the next create reuses unallocated ID 100000001 safely
+ok   R4-02 concurrent same-account creates: one Created, seven AccountExists, one persisted file
+ok   R4-02 concurrent duplicate-name creates: one Created, seven NameTaken, one persisted file
+ok   R4-02 startup cleanup removes stale player/next_id temp files
+ok   msg 103->104 produced encoded/decoded response
+ok   R4-03 login player A
+ok   msg 101->102 produced encoded/decoded response
+ok   R4-03 create player A
+ok   msg 105->106 produced encoded/decoded response
+ok   R4-03 enter game player A
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+13:32:45 WARN [v4][15964] rejected unsupported item use: player=100000001 itemId=43010001 count=1 (only verified 10800 Crystal Solvent supported on 15964; role EXP requires 22518; gifts require 17468)
+ok   msg 15964->25131 produced encoded/decoded response
+ok   R4-03 15964 rejects role EXP item 43010001 (ErrItemUseFail=200105) without mutating bag
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03 #1 valid 1x43010001: Lv1(0)->Lv3(200), 43010001 5->4, credits 20000->19650, 20088+24142 pushes valid
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03 #2 rejects empty(200024), zero(200103), negative(200103), over-owned & duplicate-over-owned(200030) with zero mutation
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03 #3 rejects unknown item(200103) and non-EXP items 50001/2(200026) with zero mutation
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03 #4 rejects invalid RoleId(200103), nonexistent & other-player RoleId 1501(200007) with zero mutation
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03 #6 multi-item batch + duplicate aggregation: Lv3(200)+7000->Lv10(1000), credits 19650->17200
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03 #5a breach=0 cap Lv20 reached with Exp=0, credits 17200->8345, overflow ItemMap={43010004:1,43010003:1,43010002:2}
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03 #5b at breach=0 Lv20 gate rejects further EXP use (ErrRoleLevelMax=200015) with zero deduction
+ok   msg 103->104 produced encoded/decoded response
+ok   R4-03 #9 restart re-login
+ok   msg 105->106 produced encoded/decoded response
+ok   R4-03 #9 restart enter game
+ok   msg 20879->20301 produced encoded/decoded response
+ok   msg 18882->17824 produced encoded/decoded response
+ok   R4-03 #9 restart preserves role Lv20(0), refunded potions, and credits 8345 identically
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03 #5c [boundary fixture breach=1] Lv20->40 cap gate: +8000 EXP -> Lv21(3700), credits 8345->5545
+13:32:46 WARN [v4][22518] rejected role level-up: player=100000001 roleId=1402 code=200099
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03 #5d insufficient Shell Credits rejected (ErrItemNotEnough=200099) with zero mutation
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03 #5e [boundary fixture breach=6] max level Lv90 rejects EXP use (ErrRoleLevelMax=200015) with zero mutation
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03 #8 SaveCommitFault leaves role & bag untouched in memory and disk with zero .tmp files
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+13:32:50 WARN [v4][22518] rejected role level-up: player=100000001 roleId=1402 code=200030
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03 #7 8-way concurrent race on 1x43010001: 1 succeeds (19931 remove, empty ItemMap), 7 fail (200030), disk+mem identical
+ok   R4-03-REM fixture loaded 196 distinct non-currency normal catalog items
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03-REM #1a target 43010004 at MaxCapcity=999999999: omitted from ItemMap, rolls down 20000 EXP with 1-to-1 disk parity
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03-REM #1b target 43010004 at 999999998: ItemMap reports exact 1 (not 2), rolls down 20000 EXP, disk+mem 100% conserved
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03-REM #1c stack at MaxStackableNum=9999 with 200/200 slots full: rolls down 29000 EXP into existing partial stacks
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03-REM #2a multi-stack boundary cross 9998+2=10000 (2 slots) + 43010001=1: ItemMap, 24142 push, and disk exact
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03-REM #2b full stack 9999+2=10001 spills to 2nd stack + 43010001=1: ItemMap, 24142 push, and disk exact
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 18882->17824 produced encoded/decoded response
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 18882->17824 produced encoded/decoded response
+ok   R4-03-REM #2c restart preserves multi-stack counts 10000 and 10001 identically via 18882
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+13:32:51 WARN [v4][22518] rejected role level-up: player=100000001 roleId=1402 code=200108
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03-REM #3a bag 200/200 full rejects with ErrPkgCapacityNotEnough=200108, zero partial consume/level-up/refund
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03-REM #3b bag 199/200 (fits 1st refund tier, fails 2nd): atomic rollback 200108, zero partial refund/consume
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03-REM #3c all 4 EXP tiers at MaxCapcity=999999999: atomic reject 200108, zero state mutation
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03-REM #4a pure sub-unit overflow 700 (<1000): ItemMap={}, credits 20000->18845, conservation 4000=3300+0+700
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03-REM #4b mixed overflow 34700: refunds 34000 (exact disk parity), explicit sub-unit rem=700, 60000=25300+34000+700
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03-REM #5 4-tier multi-denomination refund (32000 EXP, rem=0): 100% value conserved across ItemMap, pushes, disk+mem
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 18882->17824 produced encoded/decoded response
+ok   msg 20879->20301 produced encoded/decoded response
+ok   R4-03-REM #5b restart preserves exact 4-tier refund state and Lv20(0)
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+13:32:52 WARN save 100000001 failed: injected PlayerStore.Save commit failure
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03-REM #6a SaveCommitFault on 4-tier refund upgrade: full atomic rollback (role, consumed, credits, refunds, 0 .tmp)
+ok   msg 22518->23120 produced encoded/decoded response
+ok   R4-03-REM #6b retry after SaveCommitFault succeeds cleanly with exact 4-tier refund & persisted parity
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 23782->25230 produced encoded/decoded response
+ok   V4-Role 23782 RoleLevelUpViewRequest previews Lv1->Lv3(200) accurately
+ok   msg 19795->18578 produced encoded/decoded response
+ok   V4-Role 19795 rejects breakthrough before reaching Lv20 cap
+ok   msg 22518->23120 produced encoded/decoded response
+ok   V4-Role reached Lv20 gate via 22518
+ok   msg 19795->18578 produced encoded/decoded response
+ok   V4-Role 19795 rejects breakthrough without official 41100031x4
+ok   msg 19795->18578 produced encoded/decoded response
+ok   V4-Role 19795 real 4.0 breakthrough consumes 41100031x4+5000 credits, sets breach=1, pushes 27346
+ok   msg 22518->23120 produced encoded/decoded response
+ok   V4-Role real breakthrough unlocks 22518 leveling beyond Lv20
+ok   msg 15231->28622 produced encoded/decoded response
+ok   V4-Role 15231 unlocks resonance chain 0->1 consuming official Waveband 10001402 x1
+ok   msg 21741->23241 produced encoded/decoded response
+ok   V4-Role 21741 upgrades official skill 1000101 Lv1->Lv3 consuming exact official materials and persists to disk
+ok   msg 15008->21764 produced encoded/decoded response
+ok   V4-Inv 15008 locks owned weapon instance
+ok   msg 15008->21764 produced encoded/decoded response
+ok   msg 17218->16781 produced encoded/decoded response
+ok   msg 28360->22876 produced encoded/decoded response
+ok   msg 17468->18369 produced encoded/decoded response
+ok   V4-Inv 17218/28360 decompose works atomically and 17468 rejects unverified gift without deducting
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 18952->16863 produced encoded/decoded response
+ok   V4-Weapon 18952 levels weapon to Lv20 cap with overflow ItemMap refund
+ok   msg 27855->17455 produced encoded/decoded response
+ok   msg 27855->17455 produced encoded/decoded response
+ok   V4-Weapon 27855 rejects empty consume, consumes duplicate weapon -> refine Lv2
+ok   msg 24059->20376 produced encoded/decoded response
+ok   V4-Weapon 24059 equips weapon onto owned role 1402
+ok   msg 15670->20277 produced encoded/decoded response
+ok   V4-Phantom 15670 lists 6 phantoms
+ok   msg 23167->21902 produced encoded/decoded response
+ok   V4-Phantom 23167 upgrades phantom using official 36000004
+ok   msg 23345->20256 produced encoded/decoded response
+ok   V4-Phantom 23345 identifies sub-prop from 4.0 phantomSubProps
+ok   msg 17720->26875 produced encoded/decoded response
+ok   V4-Phantom 17720 equips phantom onto role 1402 pos 1 and pushes 27692
+ok   msg 29975->19231 produced encoded/decoded response
+ok   V4-Phantom 29975 main-prop polish deducts fixed server cost
+ok   msg 27681->25267 produced encoded/decoded response
+ok   V4-Phantom 27681 5-for-1 batch refine consumes 5 and grants 1 (6 -> 2 persisted)
+ok   msg 29614->25327 produced encoded/decoded response
+ok   msg 19499->29599 produced encoded/decoded response
+ok   V4-Phantom 29614/19499 PhantomEquipGroup CRUD works atomically
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 24769->24599 produced encoded/decoded response
+ok   msg 15674->24377 produced encoded/decoded response
+ok   V4-Gacha 24769/15674 10-pull deducts 10 tickets and returns 10 persisted results
+ok   msg 20590->29662 produced encoded/decoded response
+ok   msg 20138->27283 produced encoded/decoded response
+ok   V4-Shop 20590/20138 buys 2x41100011 at official 1500 credits each and persists BoughtCount=2
+ok   msg 18676->16001 produced encoded/decoded response
+ok   msg 18676->16001 produced encoded/decoded response
+ok   msg 22282->19182 produced encoded/decoded response
+ok   msg 22282->19182 produced encoded/decoded response
+ok   msg 25889->24045 produced encoded/decoded response
+ok   msg 27716->28819 produced encoded/decoded response
+ok   msg 25889->24045 produced encoded/decoded response
+ok   msg 27716->28819 produced encoded/decoded response
+ok   V4-Mail 18676/22282/25889/27716 full lifecycle (read, atomic claim, fav guard, delete) verified
+ok   msg 24960->21423 produced encoded/decoded response
+ok   msg 18936->23734 produced encoded/decoded response
+ok   msg 28178->28871 produced encoded/decoded response
+ok   msg 18837->23958 produced encoded/decoded response
+ok   msg 18837->23958 produced encoded/decoded response
+ok   msg 28048->22285 produced encoded/decoded response
+ok   msg 17077->28766 produced encoded/decoded response
+ok   msg 17077->28766 produced encoded/decoded response
+ok   msg 29759->28800 produced encoded/decoded response
+ok   msg 21887->24378 produced encoded/decoded response
+ok   msg 16178->15862 produced encoded/decoded response
+ok   V4-World/Dungeon/Social full cycle (formation, enter/settle/idempotent/leave, friend CRUD, battlepass)
+ok   msg 28263->26568 produced encoded/decoded response
+ok   msg 18135->25865 produced encoded/decoded response
+ok   msg 23670->22689 produced encoded/decoded response
+ok   V4-Quest 28263/18135/23670 completes 139000025 -> auto-chains 139000026 -> abandon persists identically
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 17558->24956 produced encoded/decoded response
+ok   msg 19955->18463 produced encoded/decoded response
+ok   msg 24906->16201 produced encoded/decoded response
+ok   V4-Mecha 17558/19955/24906 deploy, growth query, and insufficient 80090001 reject verified
+ok   msg 24906->16201 produced encoded/decoded response
+ok   msg 28594->26505 produced encoded/decoded response
+ok   msg 20078->21657 produced encoded/decoded response
+ok   msg 20172->24449 produced encoded/decoded response
+ok   msg 20172->24449 produced encoded/decoded response
+ok   V4-Mecha 24906/28594/20078/20172 level-up (official curve + drop rewards), skill-up (item 88), and stunt equip verified
+ok   msg 19088->28526 produced encoded/decoded response
+ok   msg 22049->16646 produced encoded/decoded response
+ok   msg 22027->18725 produced encoded/decoded response
+ok   msg 22944->27478 produced encoded/decoded response
+ok   msg 20582->28675 produced encoded/decoded response
+ok   msg 25693->24696 produced encoded/decoded response
+ok   msg 25496->20559 produced encoded/decoded response
+ok   msg 18420->29820 produced encoded/decoded response
+ok   msg 21744->29197 produced encoded/decoded response
+ok   msg 21744->29197 produced encoded/decoded response
+ok   msg 26648->18074 produced encoded/decoded response
+ok   msg 26648->18074 produced encoded/decoded response
+ok   V4-Mecha DIY (parts/paint/presets/official 9001), SwitchDriver (21744+22800), and SyncReward idempotency verified
+ok   msg 25016->27483 produced encoded/decoded response
+ok   msg 27261->26454 produced encoded/decoded response
+ok   msg 16662->22236 produced encoded/decoded response
+ok   msg 22573->28407 produced encoded/decoded response
+ok   msg 24916->28021 produced encoded/decoded response
+ok   msg 24916->28021 produced encoded/decoded response
+ok   msg 25912->27615 produced encoded/decoded response
+ok   msg 27613->28912 produced encoded/decoded response
+ok   msg 27613->28912 produced encoded/decoded response
+ok   msg 19105->28517 produced encoded/decoded response
+ok   msg 19879->22555 produced encoded/decoded response
+ok   msg 21443->16400 produced encoded/decoded response
+ok   msg 21049->26496 produced encoded/decoded response
+ok   msg 16312->16719 produced encoded/decoded response
+ok   msg 26267->27296 produced encoded/decoded response
+ok   V4-Motor/Vehicle full cycle (tech upgrade/item 61, skins 3051, presets, scene, vehicle enter/passenger/sharing/finish) verified
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 19955->18463 produced encoded/decoded response
+ok   msg 19088->28526 produced encoded/decoded response
+ok   msg 25016->27483 produced encoded/decoded response
+ok   msg 25912->27615 produced encoded/decoded response
+ok   V4-Mecha+Motor restart preserves exact Mecha Lv5/presets and Motor Lv2/Tree2/Skin3051/Scene2 identically
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 16179->23716 produced encoded/decoded response
+ok   V4-Energy 16179 initializes at 240 Waveplates (Id=5) and 0 Crystal Storage (Id=6)
+ok   msg 16179->23716 produced encoded/decoded response
+ok   V4-Energy 16179 regenerates 230->240 (1/360s) and rolls remaining time into Crystal Storage (0->3, 1/720s)
+ok   msg 15964->25131 produced encoded/decoded response
+ok   V4-Energy 15964 Crystal Solvent (10800 x2) adds +120 Waveplates (240->360) and pushes 15434
+ok   msg 15964->25131 produced encoded/decoded response
+ok   V4-Energy 15964 rejects Waveplate top-up above 2400 cap (200122) with zero solvent deduction
+ok   msg 20138->27283 produced encoded/decoded response
+ok   msg 20138->27283 produced encoded/decoded response
+ok   msg 20138->27283 produced encoded/decoded response
+ok   msg 20138->27283 produced encoded/decoded response
+ok   msg 20138->27283 produced encoded/decoded response
+ok   V4-Energy 20138 Shop 6 (Astrite->Waveplate limit 1) & Shop 7 (Solvent/CrystalStorage->Waveplate) verified
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 28178->28871 produced encoded/decoded response
+ok   msg 18837->23958 produced encoded/decoded response
+ok   msg 18837->23958 produced encoded/decoded response
+ok   msg 16638->26788 produced encoded/decoded response
+ok   V4-Dungeon 18837 2x claim deducts 80 Waveplates (240->160), emits 15434/23955/26493, updates 16638
+ok   msg 21886->20505 produced encoded/decoded response
+ok   msg 18837->23958 produced encoded/decoded response
+ok   msg 21886->20505 produced encoded/decoded response
+ok   msg 18837->23958 produced encoded/decoded response
+ok   msg 21886->20505 produced encoded/decoded response
+ok   msg 18837->23958 produced encoded/decoded response
+ok   V4-Dungeon 18837 rejects insufficient Waveplates (1100411) atomically with zero deduction
+ok   msg 15964->25131 produced encoded/decoded response
+ok   msg 28178->28871 produced encoded/decoded response
+ok   msg 18837->23958 produced encoded/decoded response
+ok   msg 21886->20505 produced encoded/decoded response
+ok   msg 18837->23958 produced encoded/decoded response
+ok   msg 21886->20505 produced encoded/decoded response
+ok   msg 18837->23958 produced encoded/decoded response
+ok   msg 16638->26788 produced encoded/decoded response
+ok   V4-Dungeon weekly boss shared limit (sharedId=1, max 3) enforced atomically with zero extra Waveplate spend
+ok   msg 20713->22390 produced encoded/decoded response
+ok   V4-Liveness 20713 automatically tracks Login (100), Dungeon (102), and Waveplate Spend 180 (127)
+ok   msg 18666->17331 produced encoded/decoded response
+ok   msg 18666->17331 produced encoded/decoded response
+ok   msg 18666->17331 produced encoded/decoded response
+ok   V4-Liveness 18666 validates finished/idempotency and awards 100 Liveness points (20+20+60)
+ok   msg 20597->19798 produced encoded/decoded response
+ok   msg 20597->19798 produced encoded/decoded response
+ok   V4-Liveness 20597 claims tiers 1..5 -> grants official +60 Astrite (3) & Echo Box 50000063, rejects duplicate
+ok   msg 22449->28954 produced encoded/decoded response
+ok   msg 17468->18369 produced encoded/decoded response
+ok   V4-Gift 22449/17468 previews and opens Liveness 100 Echo Box 50000063 -> mints real Phantom + pushes 27892/19009
+ok   msg 17468->18369 produced encoded/decoded response
+ok   V4-Gift 17468 Type 0 fixed pack (50000038 -> gift 508) grants exact official contents
+ok   msg 17468->18369 produced encoded/decoded response
+ok   msg 17468->18369 produced encoded/decoded response
+ok   msg 17468->18369 produced encoded/decoded response
+ok   V4-Gift 17468 Type 1 optional weapon selector validates SelectedId and mints selected weapon 21010074
+ok   msg 19316->26283 produced encoded/decoded response
+ok   msg 25066->23721 produced encoded/decoded response
+ok   V4-ItemExchange 19316/25066 executes official db_item_exchange.db (320 Astrite -> 2 Radiant Tides)
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 16179->23716 produced encoded/decoded response
+ok   msg 20713->22390 produced encoded/decoded response
+ok   msg 16638->26788 produced encoded/decoded response
+ok   V4-DailyLoop restart pushes 15434/28216 and preserves Energy, Liveness=100 (5 tiers), and SharedDict=3 identically
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 16206->21978 produced encoded/decoded response
+ok   V4-Stats 16206 Yangyang (1402) Lv1/Br0 matches exact official db_property.db (HP=816, ATK=20, DEF=90, Crit=500, CDmg=15000)
+ok   msg 16206->21978 produced encoded/decoded response
+ok   V4-Stats Yangyang Lv90/Br6 matches exact official rolepropertygrowth (HP=10200, ATK=250, DEF=1099)
+ok   msg 24059->20376 produced encoded/decoded response
+ok   V4-Stats 24059 equip 21010015 Lv90/Br6 computes exact Base ATK=838 (250+588) & Bonus ATK=305 (36.45%) and pushes 27346
+ok   msg 15231->28622 produced encoded/decoded response
+ok   msg 15231->28622 produced encoded/decoded response
+ok   V4-Chain 15231 enforces official db_resonate_chain.db Waveband 10001402 x1
+ok   msg 19397->27981 produced encoded/decoded response
+ok   msg 18473->19547 produced encoded/decoded response
+ok   msg 19397->27981 produced encoded/decoded response
+ok   V4-Skill 18473/19397 enforces official Breach>=2 (500005) and exact db_skill.db costs (43020011x2, 41100031x2, 1500 credits)
+ok   msg 21550->15009 produced encoded/decoded response
+ok   msg 21550->15009 produced encoded/decoded response
+ok   msg 21550->15009 produced encoded/decoded response
+ok   msg 21550->15009 produced encoded/decoded response
+ok   msg 21550->15009 produced encoded/decoded response
+ok   V4-SkillTree 21550 enforces parent chain/idempotency/official mats and applies exact stat bonuses (+600 Aero, +1.8% ATK -> 321)
+ok   msg 17720->26875 produced encoded/decoded response
+ok   msg 17720->26875 produced encoded/decoded response
+ok   msg 17720->26875 produced encoded/decoded response
+ok   V4-Sonata enforces distinct Echo species for 2pc Freezing Frost (+1000 Glacio DMG) and aggregates Crit/ATK into 27346
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 101->102 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 21698->27603 produced encoded/decoded response
+ok   msg 19177->15578 produced encoded/decoded response
+ok   msg 20649->29383 produced encoded/decoded response
+ok   msg 20649->29383 produced encoded/decoded response
+ok   msg 19177->15578 produced encoded/decoded response
+ok   msg 26306->24787 produced encoded/decoded response
+ok   V4-Synthesis 21698/20649/19177/26306 enforces locked unlock, official 3->1 mats, and atomic batch synthesis
+ok   msg 25946->19580 produced encoded/decoded response
+ok   msg 25946->19580 produced encoded/decoded response
+ok   msg 25946->19580 produced encoded/decoded response
+ok   msg 20436->25369 produced encoded/decoded response
+ok   V4-MaterialReplace 25946/20436 enforces official group/ratio (2:1) and atomic single/batch conversion
+ok   msg 24509->16936 produced encoded/decoded response
+ok   msg 29192->28144 produced encoded/decoded response
+ok   msg 29192->28144 produced encoded/decoded response
+ok   V4-Forge 24509/29192 deducts exact db_forge.db materials and mints real Weapon 21010034 + 26478 push
+ok   msg 20107->29974 produced encoded/decoded response
+ok   msg 24427->21982 produced encoded/decoded response
+ok   msg 23335->26821 produced encoded/decoded response
+ok   msg 24427->21982 produced encoded/decoded response
+ok   msg 24427->21982 produced encoded/decoded response
+ok   V4-Cook 20107/23335/24427 unlocks recipe, cooks exact official dishes + proficiency, and processes 30000
+ok   msg 103->104 produced encoded/decoded response
+ok   msg 105->106 produced encoded/decoded response
+ok   msg 21698->27603 produced encoded/decoded response
+ok   msg 20107->29974 produced encoded/decoded response
+ok   msg 25867->24350 produced encoded/decoded response
+ok   V4-Craft restart preserves unlocked formula 4, Cook proficiency=20, and forged Weapon 21010034 identically
+[v4-selftest] PASS passed=471 failed=0
+EXIT_CODE=0
+=== STEP: REGR_38_SEQ ===
+  ok   seq 0 rejected
+  ok   first seq 1 accepted
+  ok   duplicate seq 1 rejected
+  ok   seq 2 accepted
+  ok   boundary first seq 1000
+  ok   forward gap 64 accepted
+  ok   diff 63 out-of-order accepted
+  ok   diff 63 duplicate rejected
+  ok   diff 64 old seq rejected
+  ok   pre-wrap first
+  ok   Int32Max accepted
+  ok   wrap to seq 1 accepted
+  ok   post-wrap seq 2 accepted
+  ok   stale pre-wrap max rejected after wrap
+  ok   post-wrap duplicate seq 1 rejected
+  ok   post-wrap seq 3 accepted
+  ok   jump first
+  ok   forward gap > 1,000,000 rejected
+  ok   normal seq 11 after rejected jump
+  ok   duplicate seq 11 rejected
+  ok   wrap first max
+  ok   wrap first 1
+  ok   stale high seq after wrap (gap > cap) rejected
+[seq-selftest] 23 通过 / 0 失败
+EXIT_CODE=0
+=== STEP: REGR_38_WIRE ===
+  ok   batch: non-empty CRC frame then zero-CRC frame in same chunk -> only first accepted
+  ok   empty-payload CRC=0 does not lock mode; following non-empty zero-CRC sets zero mode
+  ok   required mode: empty payload CRC=0 and valid frames accepted, bad CRC dropped
+  ok   legacy WUWA_ALLOW_ZERO_CRC mode accepts zero CRC
+[wire-crc-selftest] 4 通过 / 0 失败
+EXIT_CODE=0
+=== STEP: REGR_38_ENC ===
+  ok   112 明文返回 h5n=2  h5n=2
+  ok   112 Z4n 为 32 字节 key  len=32
+  ok   收到 104 响应  len=48
+  ok   104 用 AES 会话密钥解密成功  plain=32B
+  ok   104 Cvs=0 且绑定账号角色  Cvs=0 p7n=100000001
+
+[encryption] 5 通过 / 0 失败
+EXIT_CODE=0
+=== STEP: REGR_38_MAIL ===
+  ok   登录+进游戏成功  p7n=100000001
+  ok   进世界收到 20632 邮件列表推送（初始为空）  mails=0
+  ok   管理发件无 token 被拒  {"code":403,"msg":"forbidden"}
+  ok   管理发件未知玩家 → 404  {"code":404,"msg":"player not found"}
+  ok   管理发件 compensation 成功并推送  mailId=1798291991 pushed=1
+  ok   21273 新邮件推送字段正确（官服文案/附件/状态）  title=未領取獎勵補發 sender=《鳴潮》項目組 state=0 att=[{"s5n":50003,"m9n":100}]
+  ok   20227 阅读成功（Q4n=0, Y4n=1, ebs>0, jb_保留）  {"jb_":1800883990,"s5n":"1798291991","Y4n":1,"Q4n":0,"ebs":1798291990}
+  ok   20227 重复阅读 → 400005 (MailAlreadyRead)  Q4n=400005
+  ok   15409 领取附件成功（lbs map = 状态位 3）  {"lbs":{"1798291991":3},"Q4n":0}
+  ok   附件 50003×100 已入账  0 → 100
+  ok   15409 重复领取 → 400008 (MailAttachmentIsGet)  Q4n=400008
+  ok   15409 未读领附件 → 400010 (MailNotRead)  Q4n=400010
+  ok   15409 无附件邮件 → 400007 (MailNoAttachment)  Q4n=400007
+  ok   20816 收藏成功（Y4n bit2=4, 保留已读位=5）  {"Q4n":0,"jb_":1800883990,"s5n":"1798291992","Y4n":5}
+  ok   23960 收藏邮件不可删除 → 400011 (NoMailCanDelete)  Q4n=400011
+  ok   20816 取消收藏成功（Y4n=1）  {"Q4n":0,"jb_":1800883990,"s5n":"1798291992","Y4n":1}
+  ok   23960 未领附件删除 → 400009 (MailAttachmentNotGet)  Q4n=400009
+  ok   23960 未读删除 → 400010 (MailNotRead)  Q4n=400010
+  ok   23960 已读+已领+非收藏删除成功并回 _bs  {"_bs":["1798291992"],"Q4n":0}
+  ok   删除后邮件不存在 → 400004  Q4n=400004
+  ok   15409 批量领取 2 封（含同物品合并堆叠）  Q4n=0 delta=112
+  ok   20227 未知邮件 → 400004
+  ok   玩家 1 访问玩家 2 的邮件 → 400004  otherMail=1798291997 Q4n=400004
+  ok   15409 超过批量上限(100) → 400015 (MailTakeLimit)  Q4n=400015
+  ok   15409 背包堆叠已满 → 400012 且物品/邮件状态不变  Q4n=400012 count=999
+  ok   领取失败后附件仍未领，删除 → 400009  Q4n=400009
+  ok   过期邮件阅读 → 10000 (MailOutOfDate)  Q4n=10000
+  ok   过期邮件领附件 → 10000 (MailOutOfDate)  Q4n=10000
+  ok   20816 收藏达到上限后 → 400014 (MailOverSize)  favOk=100 limitCode=1
+  ok   新角色自动收到 welcome 邮件（20632 含附件 2×20000）  id=1798292102 att=[{"s5n":2,"m9n":20000}]
+
+[mail] 30 通过 / 0 失败
+  ok   管理端发送 1 秒过期邮件  mailId=1798292103
+  ok   过期扫描推送 29079 (x9n=0 Proto_OverTime, s5n=mailId)  {"x9n":0,"s5n":"1798292103"}
+
+[mail-sweep] 2 通过 / 0 失败
+  saved mails=107 states=[3, 1, 0, 3, 3, 1]
+EXIT_CODE=0
+=== STEP: REGR_38_QUEST ===
+  ok   进世界收到 18320 任务列表，起始主线 139000025 进行中  JBs=1 q25=2
+  ok   收到 16786 创建行为树（hps=1, sEs=139000025）  treeId=1001
+  ok   初始活动节点包含根 Sequence 与首个 ChildQuest
+  ok   自动追踪推送 25995 指向 139000025
+  ok   21759 未知树 → 600067  BEs=600067
+  ok   21759 非 ChildQuest 节点 → 500032  BEs=500032
+  ok   21759 提交驱动主线 139000025 完成  submits=46 errors=21
+  ok   完成推送 25205(Y4n=3) / 17785 完成列表 / 28831 删除行为树  {"Y4n":3,"B5n":139000025}
+  ok   下一主线 139000026 由 PreQuest 自动接取（25205 Y4n=2）
+  ok   下一主线 139000026 创建行为树（16786）  treeId=1002
+  ok   官方奖励包 20110 按表精确入包（5 种物品）  1=1000 2=40000 3=100 43010002=10 43020002=7
+  ok   26774 追踪任务成功  BEs=0
+  ok   26774 取消追踪成功  BEs=0
+  ok   16174 设置专注任务成功并推送 28873  Q4n=0 push=true
+  ok   15853 取消专注任务成功  Q4n=0
+  ok   23749 设置专注条件成功  Q4n=0
+  ok   28280 红点请求成功  BEs=0
+
+[quest-phase1] 17 通过 / 0 失败
+  ok   重启后 18320 恢复进行中的主线 139000026  [{"id":139000026,"st":2}]
+  ok   重启后 17785 恢复完成列表含 139000025
+  ok   重启后 16786 恢复同一棵行为树（treeId 与活动节点一致）  treeId=1002 node=82 active=2
+  ok   17608 提交活动节点成功并推进（Q4n=0 + 22070 Finished）  Q4n=0
+  ok   27030 放弃任务成功（25205 Y4n=4 + 28831 移除行为树）  Q4n=0
+  ok   放弃后提交旧树节点 → 600067  BEs=600067
+
+[quest-phase2] 6 通过 / 0 失败
+  saved states: {'139000025': 3, '139000026': 4} trees: [] tracked: 0
+EXIT_CODE=0
+=== ALL_7_OF_7_PASSED ===
